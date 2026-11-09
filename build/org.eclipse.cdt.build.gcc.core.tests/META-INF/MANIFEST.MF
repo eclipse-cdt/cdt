@@ -4,13 +4,13 @@ Bundle-Name: %pluginName
 Bundle-Vendor: %providerName
 Bundle-SymbolicName: org.eclipse.cdt.build.gcc.core.tests; singleton:=true
 Bundle-Version: 1.1.0.qualifier
+Import-Package: org.junit.jupiter.api;version="[5.14.5,6.0.0)"
 Require-Bundle: org.eclipse.core.resources,
  org.eclipse.cdt.core,
  org.junit,
  org.eclipse.jdt.junit4.runtime,
  org.eclipse.core.runtime,
- org.eclipse.cdt.build.gcc.core,
- junit-jupiter-api
+ org.eclipse.cdt.build.gcc.core
 Automatic-Module-Name: org.eclipse.cdt.build.gcc.core.tests
 Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-ActivationPolicy: lazy

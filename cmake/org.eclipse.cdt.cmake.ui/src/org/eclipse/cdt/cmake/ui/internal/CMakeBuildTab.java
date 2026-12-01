@@ -83,7 +83,7 @@ public class CMakeBuildTab extends CommonBuildTab {
 			public void widgetSelected(SelectionEvent e) {
 				showDefaultsInUi();
 				updateEnablement();
-				updateLaunchConfigurationDialog();
+				updateMessages();
 			}
 
 		});
@@ -97,11 +97,11 @@ public class CMakeBuildTab extends CommonBuildTab {
 		generatorCombo.setToolTipText(Messages.CMakeBuildTab_GeneratorComboTooltip);
 		generatorCombo.setItems(generatorNames);
 		generatorCombo.select(0);
-		generatorCombo.addModifyListener(e -> updateLaunchConfigurationDialog());
+		generatorCombo.addModifyListener(e -> updateMessages());
 		generatorCombo.addSelectionListener(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent e) {
-				updateLaunchConfigurationDialog();
+				updateMessages();
 			}
 		});
 
@@ -112,7 +112,7 @@ public class CMakeBuildTab extends CommonBuildTab {
 		cmakeArgsText = new Text(cmakeGroup, SWT.BORDER);
 		cmakeArgsText.setToolTipText(Messages.CMakeBuildTab_cmakeArgsTooltip);
 		cmakeArgsText.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-		cmakeArgsText.addModifyListener(e -> updateLaunchConfigurationDialog());
+		cmakeArgsText.addModifyListener(e -> updateMessages());
 
 		buildCommandLabel = new Label(cmakeGroup, SWT.NONE);
 		buildCommandLabel.setText(Messages.CMakeBuildTab_BuildCommand);
@@ -121,7 +121,7 @@ public class CMakeBuildTab extends CommonBuildTab {
 		buildCommandText = new Text(cmakeGroup, SWT.BORDER);
 		buildCommandText.setToolTipText(Messages.CMakeBuildTab_buildCommandTooltip);
 		buildCommandText.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-		buildCommandText.addModifyListener(e -> updateLaunchConfigurationDialog());
+		buildCommandText.addModifyListener(e -> updateMessages());
 
 		allTargetLabel = new Label(cmakeGroup, SWT.NONE);
 		allTargetLabel.setText(Messages.CMakeBuildTab_AllTarget);
@@ -130,7 +130,7 @@ public class CMakeBuildTab extends CommonBuildTab {
 		allTargetText = new Text(cmakeGroup, SWT.BORDER);
 		allTargetText.setToolTipText(Messages.CMakeBuildTab_allTargetTooltip);
 		allTargetText.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-		allTargetText.addModifyListener(e -> updateLaunchConfigurationDialog());
+		allTargetText.addModifyListener(e -> updateMessages());
 
 		cleanTargetLabel = new Label(cmakeGroup, SWT.NONE);
 		cleanTargetLabel.setText(Messages.CMakeBuildTab_CleanTarget);
@@ -139,7 +139,7 @@ public class CMakeBuildTab extends CommonBuildTab {
 		cleanTargetText = new Text(cmakeGroup, SWT.BORDER);
 		cleanTargetText.setToolTipText(Messages.CMakeBuildTab_cleanTargetTooltip);
 		cleanTargetText.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-		cleanTargetText.addModifyListener(e -> updateLaunchConfigurationDialog());
+		cleanTargetText.addModifyListener(e -> updateMessages());
 
 		Composite buildTypeComp = new Composite(cmakeGroup, SWT.NONE);
 		buildTypeComp.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
@@ -152,11 +152,11 @@ public class CMakeBuildTab extends CommonBuildTab {
 		buildTypeCombo = new Combo(buildTypeComp, SWT.DROP_DOWN);
 		buildTypeCombo.setItems(buildTypes);
 		buildTypeCombo.setToolTipText(Messages.CMakeBuildTab_BuildTypeCombo_Tooltip);
-		buildTypeCombo.addModifyListener(e -> updateLaunchConfigurationDialog());
+		buildTypeCombo.addModifyListener(e -> updateMessages());
 		buildTypeCombo.addSelectionListener(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent e) {
-				updateLaunchConfigurationDialog();
+				updateMessages();
 			}
 		});
 		usedForLaunchModeLabel = new Label(buildTypeComp, SWT.NONE);
@@ -205,6 +205,16 @@ public class CMakeBuildTab extends CommonBuildTab {
 		}
 		buildConfig.setProperty(CMakeBuildConfiguration.CMAKE_USE_DEFAULT_CMAKE_SETTINGS,
 				CMakeBuildConfiguration.CMAKE_USE_DEFAULT_CMAKE_SETTINGS_DEFAULT);
+	}
+
+	@Override
+	public void activated(ILaunchConfigurationWorkingCopy workingCopy) {
+		// Upon being activate, keep the user's pending edits
+	}
+
+	@Override
+	public void deactivated(ILaunchConfigurationWorkingCopy workingCopy) {
+		// Upon being deactivate, keep the user's pending edits
 	}
 
 	@Override
@@ -340,6 +350,18 @@ public class CMakeBuildTab extends CommonBuildTab {
 	private String getDefaultBuildType() {
 		return ILaunchManager.DEBUG_MODE.equals(getBuildConfiguration().getLaunchMode()) ? buildTypes[0]
 				: buildTypes[1];
+	}
+
+	/**
+	 * Validates without applying.
+	 * <p>
+	 * Avoid calling to {@link #updateLaunchConfigurationDialog()} as it calls updateButtons(),
+	 * which applies the tab and writes to the build configuration before OK is pressed.
+	 */
+	private void updateMessages() {
+		if (getLaunchConfigurationDialog() != null) {
+			getLaunchConfigurationDialog().updateMessage();
+		}
 	}
 
 }

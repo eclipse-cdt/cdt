@@ -27,6 +27,7 @@ public class LaunchBarPreferenceInitializer extends AbstractPreferenceInitialize
 		store.setDefault(Activator.PREF_ENABLE_BUILDBUTTON, true);
 		store.setDefault(Activator.PREF_ALWAYS_TARGETSELECTOR, false);
 		store.setDefault(Activator.PREF_LAUNCH_HISTORY_SIZE, 3);
+		store.setDefault(Activator.PREF_LINK_PROJECT_EXPLORER, false);
 	}
 
 }

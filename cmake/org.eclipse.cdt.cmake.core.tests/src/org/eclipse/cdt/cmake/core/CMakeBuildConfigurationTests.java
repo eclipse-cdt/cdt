@@ -13,10 +13,14 @@ package org.eclipse.cdt.cmake.core;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -31,20 +35,24 @@ import org.eclipse.cdt.core.CProjectNature;
 import org.eclipse.cdt.core.build.IToolChain;
 import org.eclipse.cdt.core.testplugin.ResourceHelper;
 import org.eclipse.cdt.core.testplugin.util.BaseTestCase5;
+import org.eclipse.cdt.core.testplugin.util.HeadlessConsoleExtension;
 import org.eclipse.cdt.utils.CommandLineUtil;
 import org.eclipse.core.resources.IBuildConfiguration;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IProjectDescription;
+import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.debug.core.ILaunchManager;
 import org.eclipse.launchbar.core.target.ILaunchTarget;
 import org.eclipse.launchbar.core.target.ILaunchTargetManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Tests a new API added to the CMake Build Configuration which allows default CMake properties to be set.
  * See the new interface {@link ICMakeBuildConfiguration}.
  */
+@ExtendWith(HeadlessConsoleExtension.class)
 public class CMakeBuildConfigurationTests extends BaseTestCase5 {
 	private static final String LAUNCH_MODE = "run";
 	private static final ILaunchTarget LOCAL_LAUNCH_TARGET = Activator.getService(ILaunchTargetManager.class)
@@ -393,6 +401,125 @@ public class CMakeBuildConfigurationTests extends BaseTestCase5 {
 		ICMakeProperties cMakeProperties = cmBuildConfig.getCMakeProperties();
 		assertThat(cMakeProperties.getExtraArguments(),
 				is(List.of("-Da=something with space and quotes", "-Danother=quoted")));
+	}
+
+	/**
+	 * Test that {@link CMakeBuildConfiguration#isConfigured()} can check if a CMakeBuildConfiguration is configured
+	 */
+	@Test
+	public void isConfigured() throws Exception {
+		CMakeBuildConfiguration cmBuildConfig = new CMakeBuildConfiguration(buildConfig, "cmBuildConfigName",
+				mockToolchain, null, LAUNCH_MODE, LOCAL_LAUNCH_TARGET);
+		cmBuildConfig.setProperty(CMakeBuildConfiguration.CMAKE_USE_DEFAULT_CMAKE_SETTINGS, "false");
+		cmBuildConfig.setProperty(CMakeBuildConfiguration.CMAKE_GENERATOR, CMakeGenerator.UnixMakefiles.getCMakeName());
+		Path buildDir = cmBuildConfig.getBuildDirectory();
+		Files.createDirectories(buildDir);
+		// Only CMakeCache.txt file existed
+		Files.createFile(buildDir.resolve("CMakeCache.txt"));
+		assertThat(cmBuildConfig.isConfigured(), is(false));
+		// Both CMakeCache.txt and Generator file existed
+		Files.createFile(buildDir.resolve(CMakeGenerator.UnixMakefiles.getMakefileName()));
+		assertThat(cmBuildConfig.isConfigured(), is(true));
+		// Only Generator file existed
+		Files.delete(buildDir.resolve("CMakeCache.txt"));
+		assertThat(cmBuildConfig.isConfigured(), is(false));
+		// A build file from an unknown custom generator
+		Files.createFile(buildDir.resolve("CMakeCache.txt"));
+		cmBuildConfig.setProperty(CMakeBuildConfiguration.CMAKE_GENERATOR, "My Custom Generator");
+		assertThat(cmBuildConfig.isConfigured(), is(false));
+	}
+
+	/**
+	 * Test that a modified CMakeLists.txt makes {@link CMakeBuildConfiguration#isConfigured()} false even with all
+	 * configuration files present.
+	 */
+	@Test
+	public void isConfiguredFalseWhenCMakeListsModified() throws Exception {
+		CMakeBuildConfiguration cmBuildConfig = new CMakeBuildConfiguration(buildConfig, "cmBuildConfigName",
+				mockToolchain, null, LAUNCH_MODE, LOCAL_LAUNCH_TARGET);
+		cmBuildConfig.setProperty(CMakeBuildConfiguration.CMAKE_USE_DEFAULT_CMAKE_SETTINGS, "false");
+		cmBuildConfig.setProperty(CMakeBuildConfiguration.CMAKE_GENERATOR, CMakeGenerator.UnixMakefiles.getCMakeName());
+		Path buildDir = cmBuildConfig.getBuildDirectory();
+		Files.createDirectories(buildDir);
+		Files.createFile(buildDir.resolve("CMakeCache.txt"));
+		Files.createFile(buildDir.resolve(CMakeGenerator.UnixMakefiles.getMakefileName()));
+		assertThat(cmBuildConfig.isConfigured(), is(true));
+		// Simulate CMakeLists.txt modified
+		Field cmakeListsModified = CMakeBuildConfiguration.class.getDeclaredField("cmakeListsModified");
+		cmakeListsModified.setAccessible(true);
+		cmakeListsModified.setBoolean(cmBuildConfig, true);
+		assertThat(cmBuildConfig.isConfigured(), is(false));
+	}
+
+	/**
+	 * Test that a non-forced {@link CMakeBuildConfiguration#scheduleConfigure(boolean)} schedules a job when not configured,
+	 * and skips while that job is pending; a forced one is never skipped.
+	 */
+	@Test
+	public void scheduleConfigureSkipsWhilePending() throws Exception {
+		CMakeBuildConfiguration cmBuildConfig = new CMakeBuildConfiguration(buildConfig, "cmBuildConfigName",
+				mockToolchain, null, LAUNCH_MODE, LOCAL_LAUNCH_TARGET);
+		IProject project = cmBuildConfig.getProject();
+		Job first;
+		Job forced;
+		// holding the project rule keeps the scheduled jobs waiting
+		Job.getJobManager().beginRule(project, null);
+		try {
+			first = cmBuildConfig.scheduleConfigure(false);
+			assertThat(first, is(notNullValue()));
+			// Non-forced job is skipped
+			assertThat(cmBuildConfig.scheduleConfigure(false), is(nullValue()));
+			forced = cmBuildConfig.scheduleConfigure(true);
+			// Forced one is not
+			assertThat(forced, is(notNullValue()));
+		} finally {
+			Job.getJobManager().endRule(project);
+		}
+		first.join(60_000, null);
+		forced.join(60_000, null);
+	}
+
+	/**
+	 * Test that a non-forced {@link CMakeBuildConfiguration#scheduleConfigure(boolean)} schedules nothing when already configured.
+	 */
+	@Test
+	public void scheduleConfigureSkipsWhenConfigured() throws Exception {
+		CMakeBuildConfiguration cmBuildConfig = new CMakeBuildConfiguration(buildConfig, "cmBuildConfigName",
+				mockToolchain, null, LAUNCH_MODE, LOCAL_LAUNCH_TARGET);
+		cmBuildConfig.setProperty(CMakeBuildConfiguration.CMAKE_USE_DEFAULT_CMAKE_SETTINGS, "false");
+		cmBuildConfig.setProperty(CMakeBuildConfiguration.CMAKE_GENERATOR, CMakeGenerator.UnixMakefiles.getCMakeName());
+		Path buildDir = cmBuildConfig.getBuildDirectory();
+		Files.createDirectories(buildDir);
+		Files.createFile(buildDir.resolve("CMakeCache.txt"));
+		Files.createFile(buildDir.resolve(CMakeGenerator.UnixMakefiles.getMakefileName()));
+		// All configure file exists, job is skipped
+		assertThat(cmBuildConfig.scheduleConfigure(false), is(nullValue()));
+	}
+
+	/**
+	 * Test that {@link CMakeBuildConfiguration#setActive()} schedules configuring only when the project has a
+	 * CMakeLists.txt.
+	 */
+	@Test
+	public void setActiveConfiguresOnlyWithCMakeLists() throws Exception {
+		CMakeBuildConfiguration cmBuildConfig = new CMakeBuildConfiguration(buildConfig, "cmBuildConfigName",
+				mockToolchain, null, LAUNCH_MODE, LOCAL_LAUNCH_TARGET);
+		IProject project = cmBuildConfig.getProject();
+		// holding the project rule keeps a scheduled job waiting, so it can be found
+		Job.getJobManager().beginRule(project, null);
+		try {
+			cmBuildConfig.setActive();
+			assertThat(Job.getJobManager().find(CMakeBuildConfiguration.class).length, is(0));
+
+			project.getFile("CMakeLists.txt").create(new byte[0], true, false, null);
+			cmBuildConfig.setActive();
+			assertThat(Job.getJobManager().find(CMakeBuildConfiguration.class).length, is(1));
+		} finally {
+			// Only scheduling matters here, so don't let CMake run
+			Job.getJobManager().cancel(CMakeBuildConfiguration.class);
+			Job.getJobManager().endRule(project);
+		}
+		Job.getJobManager().join(CMakeBuildConfiguration.class, null);
 	}
 
 	private IProject createCMakeProject() throws Exception {

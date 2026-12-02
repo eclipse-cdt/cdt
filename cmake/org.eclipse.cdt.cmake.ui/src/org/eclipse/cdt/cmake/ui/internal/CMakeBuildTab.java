@@ -11,19 +11,28 @@
 package org.eclipse.cdt.cmake.ui.internal;
 
 import java.text.MessageFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.eclipse.cdt.cmake.core.CMakeBuildConfiguration;
 import org.eclipse.cdt.cmake.core.CMakeBuildConfigurationProvider;
+import org.eclipse.cdt.cmake.core.internal.CMakeUtils;
 import org.eclipse.cdt.cmake.core.properties.CMakeGenerator;
+import org.eclipse.cdt.cmake.core.properties.ICMakeProperties;
 import org.eclipse.cdt.core.build.ICBuildConfiguration;
 import org.eclipse.cdt.launch.ui.corebuild.CommonBuildTab;
+import org.eclipse.core.resources.IProject;
+import org.eclipse.core.runtime.CoreException;
+import org.eclipse.core.runtime.ILog;
 import org.eclipse.debug.core.DebugPlugin;
 import org.eclipse.debug.core.ILaunchConfiguration;
 import org.eclipse.debug.core.ILaunchConfigurationWorkingCopy;
 import org.eclipse.debug.core.ILaunchManager;
 import org.eclipse.debug.core.ILaunchMode;
+import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.SelectionAdapter;
 import org.eclipse.swt.events.SelectionEvent;
@@ -33,6 +42,7 @@ import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Group;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Text;
@@ -55,6 +65,7 @@ public class CMakeBuildTab extends CommonBuildTab {
 	private Combo buildTypeCombo;
 	private Label buildTypeLabel;
 	private Label usedForLaunchModeLabel;
+	private ICBuildConfiguration initialBuildConfig;
 
 	@Override
 	protected String getBuildConfigProviderId() {
@@ -162,6 +173,46 @@ public class CMakeBuildTab extends CommonBuildTab {
 		usedForLaunchModeLabel = new Label(buildTypeComp, SWT.NONE);
 	}
 
+	private List<Object> getCMakeConfigureValues(ICBuildConfiguration config) {
+		List<Object> values = new ArrayList<>();
+		try {
+			if (config instanceof CMakeBuildConfiguration cmakeConfig) {
+				values.add(cmakeConfig.getToolChain());
+				ICMakeProperties properties = cmakeConfig.getCMakeProperties();
+				values.add(properties.getGenerator().getCMakeName());
+				values.add(properties.getExtraArguments());
+				values.add(properties.getBuildType());
+				values.add(properties.getCommand());
+			}
+		} catch (CoreException e) {
+			ILog.of(getClass()).error(Messages.CMakeBuildTab_FailedToGetCMakeProperties, e);
+		}
+		return values;
+	}
+
+	/**
+	 * Once the dialog has closed with OK and CMake settings are changed, Configure files
+	 * are now assumed out-dated. Asks whether to re-configure from scratch.
+	 */
+	private void scheduleConfigure() {
+		if (!CMakeUtils.isAutoConfigureEnabled()
+				|| !(getBuildConfiguration() instanceof CMakeBuildConfiguration config)) {
+			return;
+		}
+		IProject prj = config.getProject();
+		Display display = Display.getCurrent();
+		display.asyncExec(() -> {
+			try {
+				if (MessageDialog.openQuestion(display.getActiveShell(), Messages.CMakeAutoConfigure_PromptTitle,
+						MessageFormat.format(Messages.CMakeAutoConfigure_PromptMessage, prj.getName()))) {
+					config.scheduleConfigure(true);
+				}
+			} catch (CoreException e) {
+				ILog.of(getClass()).error(MessageFormat.format(Messages.CMakeAutoConfigure_Error, prj.getName()), e);
+			}
+		});
+	}
+
 	/**
 	 * When use CMake defaults is selected, restore the defaults
 	 */
@@ -226,6 +277,10 @@ public class CMakeBuildTab extends CommonBuildTab {
 			updateEnablement();
 			return;
 		}
+		// Grab the initial build configuration for later check whether settings are changed
+		if (initialBuildConfig == null) {
+			initialBuildConfig = buildConfig;
+		}
 
 		boolean isDefaultCMakeProperties = Boolean
 				.valueOf(buildConfig.getProperty(CMakeBuildConfiguration.CMAKE_USE_DEFAULT_CMAKE_SETTINGS));
@@ -244,11 +299,11 @@ public class CMakeBuildTab extends CommonBuildTab {
 	public void performApply(ILaunchConfigurationWorkingCopy configuration) {
 		super.performApply(configuration);
 
+		List<Object> before = getCMakeConfigureValues(initialBuildConfig);
 		ICBuildConfiguration buildConfig = getBuildConfiguration();
 		if (buildConfig == null) {
 			return;
 		}
-
 		String generator = generatorCombo.getText().trim();
 		buildConfig.setProperty(CMakeBuildConfiguration.CMAKE_GENERATOR, generator);
 
@@ -289,6 +344,12 @@ public class CMakeBuildTab extends CommonBuildTab {
 			buildConfig.setProperty(CMakeBuildConfiguration.CMAKE_BUILD_TYPE, buildType);
 		} else {
 			buildConfig.removeProperty(CMakeBuildConfiguration.CMAKE_BUILD_TYPE);
+		}
+
+		// If settings are changed, schedule Configure if needed
+		List<Object> after = getCMakeConfigureValues(buildConfig);
+		if (!Objects.equals(before, after)) {
+			scheduleConfigure();
 		}
 	}
 

@@ -20,6 +20,7 @@ import java.util.Map;
 import org.eclipse.cdt.cmake.core.ICMakeToolChainFile;
 import org.eclipse.cdt.cmake.core.ICMakeToolChainManager;
 import org.eclipse.cdt.cmake.core.internal.CMakeToolChainManager;
+import org.eclipse.cdt.cmake.core.internal.CMakeUtils;
 import org.eclipse.cdt.core.build.IToolChain;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.jface.dialogs.MessageDialog;
@@ -51,6 +52,7 @@ public class CMakePreferencePage extends PreferencePage implements IWorkbenchPre
 	private ICMakeToolChainManager manager;
 	private Table filesTable;
 	private Button removeButton;
+	private Button autoConfigureButton;
 
 	private Map<Path, ICMakeToolChainFile> filesToAdd = new HashMap<>();
 	private Map<Path, ICMakeToolChainFile> filesToRemove = new HashMap<>();
@@ -64,6 +66,11 @@ public class CMakePreferencePage extends PreferencePage implements IWorkbenchPre
 	protected Control createContents(Composite parent) {
 		Composite control = new Composite(parent, SWT.NONE);
 		control.setLayout(new GridLayout());
+
+		autoConfigureButton = new Button(control, SWT.CHECK);
+		autoConfigureButton.setText(Messages.CMakePreferencePage_AutoConfigure);
+		autoConfigureButton.setToolTipText(Messages.CMakePreferencePage_AutoConfigureTooltip);
+		autoConfigureButton.setSelection(CMakeUtils.isAutoConfigureEnabled());
 
 		Group filesGroup = new Group(control, SWT.NONE);
 		filesGroup.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
@@ -193,7 +200,15 @@ public class CMakePreferencePage extends PreferencePage implements IWorkbenchPre
 	}
 
 	@Override
+	protected void performDefaults() {
+		autoConfigureButton.setSelection(true);
+		super.performDefaults();
+	}
+
+	@Override
 	public boolean performOk() {
+		CMakeUtils.setAutoConfigureEnabled(autoConfigureButton.getSelection());
+
 		for (ICMakeToolChainFile file : filesToRemove.values()) {
 			manager.removeToolChainFile(file);
 		}

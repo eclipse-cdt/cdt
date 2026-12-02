@@ -11,16 +11,22 @@
 package org.eclipse.cdt.cmake.ui.internal.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Array;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.eclipse.cdt.cmake.core.CMakeBuildConfiguration;
 import org.eclipse.cdt.cmake.core.CMakeNature;
+import org.eclipse.cdt.cmake.core.internal.CMakeUtils;
 import org.eclipse.cdt.core.build.ICBuildConfiguration;
 import org.eclipse.cdt.core.build.ICBuildConfigurationManager;
 import org.eclipse.cdt.core.build.IToolChain;
@@ -32,18 +38,24 @@ import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.NullProgressMonitor;
+import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.debug.core.DebugPlugin;
 import org.eclipse.debug.core.ILaunchConfiguration;
 import org.eclipse.debug.core.ILaunchConfigurationType;
 import org.eclipse.debug.core.ILaunchConfigurationWorkingCopy;
 import org.eclipse.debug.core.ILaunchManager;
+import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.launchbar.core.target.ILaunchTarget;
 import org.eclipse.launchbar.core.target.ILaunchTargetManager;
 import org.eclipse.launchbar.core.target.ILaunchTargetWorkingCopy;
 import org.eclipse.launchbar.ui.ILaunchBarLaunchConfigDialog;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import org.junit.jupiter.api.AfterEach;
@@ -57,6 +69,8 @@ import org.osgi.framework.FrameworkUtil;
 /**
  * Tests that edits in the Build tab of a CMake launch configuration stay drafts until OK is pressed.
  * <p>
+ * Also tests the CMake automatic configure prompt shown when OK changes the CMake settings.
+ * <p>
  * The tab is exercised through {@link CoreBuildTab}, as the launch bar does.
  */
 public class CMakeBuildTabPendingEditsTest {
@@ -69,6 +83,8 @@ public class CMakeBuildTabPendingEditsTest {
 	private static final String TARGET_ARCH = "no-such-arch";
 	private static final String TOOLCHAIN_TYPE = "org.eclipse.cdt.cmake.ui.tests.toolChainType";
 	private static final String TOOLCHAIN_ID = "org.eclipse.cdt.cmake.ui.tests.toolChain";
+	private static final String OTHER_TOOLCHAIN_ID = "org.eclipse.cdt.cmake.ui.tests.otherToolChain";
+	private static final String PROMPT_TITLE = "CMake settings changed";
 
 	private IProject project;
 	private ILaunchTargetManager targetManager;
@@ -77,6 +93,7 @@ public class CMakeBuildTabPendingEditsTest {
 	private ILaunchConfigurationWorkingCopy wc;
 	private IToolChainManager toolChainManager;
 	private IToolChain testToolChain;
+	private IToolChain otherToolChain;
 	private ICBuildConfigurationManager bcManager;
 
 	private Shell shell;
@@ -84,6 +101,8 @@ public class CMakeBuildTabPendingEditsTest {
 
 	@BeforeEach
 	public void setUp() throws Exception {
+		// The preference persists in the test workspace
+		CMakeUtils.setAutoConfigureEnabled(true);
 		project = ResourcesPlugin.getWorkspace().getRoot().getProject(PROJECT_NAME);
 		project.create(null);
 		project.open(null);
@@ -116,18 +135,20 @@ public class CMakeBuildTabPendingEditsTest {
 		// init toolChainManager via getAllToolChains()
 		toolChainManager.getAllToolChains();
 		bcManager = context.getService(context.getServiceReference(ICBuildConfigurationManager.class));
-		testToolChain = createToolChain();
+		testToolChain = createToolChain(TOOLCHAIN_ID, "Test toolchain");
 		toolChainManager.addToolChain(testToolChain);
 
 	}
 
 	@AfterEach
 	public void tearDown() throws Throwable {
+		CMakeUtils.setAutoConfigureEnabled(true);
 		runOnUiThread(() -> {
 			if (shell != null) {
 				shell.dispose();
 			}
 		});
+		waitForCMakeJobs();
 		if (launchConfig != null) {
 			launchConfig.delete();
 		}
@@ -139,6 +160,9 @@ public class CMakeBuildTabPendingEditsTest {
 		}
 		if (testToolChain != null) {
 			toolChainManager.removeToolChain(testToolChain);
+		}
+		if (otherToolChain != null) {
+			toolChainManager.removeToolChain(otherToolChain);
 		}
 	}
 
@@ -197,6 +221,138 @@ public class CMakeBuildTabPendingEditsTest {
 		});
 	}
 
+	/**
+	 * This test verifies that applying the tab (as OK does) after changing the CMake settings asks whether to reconfigure CMake.
+	 */
+	@Test
+	public void cmakeSettingsChangePrompts() throws Throwable {
+		runOnUiThread(() -> {
+			createAndInitializeTab();
+			Button useDefaults = findControls(shell, Button.class).get(0);
+			useDefaults.setSelection(false);
+			useDefaults.notifyListeners(SWT.Selection, new Event());
+			Text cmakeArgs = findControls(shell, Text.class).get(0);
+			cmakeArgs.setText(cmakeArgs.getText() + " -DEDITED=1");
+			assertTrue(applyAndAnswerPrompt(IDialogConstants.NO_LABEL), "No prompt after CMake settings changed");
+		});
+	}
+
+	/**
+	 * This test verifies that answering Yes to the prompt configures CMake from scratch.
+	 */
+	@Test
+	public void promptYesReconfiguresFromScratch() throws Throwable {
+		runOnUiThread(() -> {
+			Path stale = switchToolchain();
+			assertTrue(applyAndAnswerPrompt(IDialogConstants.YES_LABEL), "No prompt after toolchain changed");
+			waitForCMakeJobs();
+			assertFalse(Files.exists(stale), "CMakeFiles is not deleted after Yes is answered");
+		});
+	}
+
+	/**
+	 * This test verifies that answering No to the prompt leaves the CMake build files alone.
+	 */
+	@Test
+	public void promptNoKeepsCMakeFiles() throws Throwable {
+		runOnUiThread(() -> {
+			Path stale = switchToolchain();
+			assertTrue(applyAndAnswerPrompt(IDialogConstants.NO_LABEL), "No prompt after toolchain changed");
+			waitForCMakeJobs();
+			assertTrue(Files.exists(stale), "CMakeFiles is deleted after No is answered");
+		});
+	}
+
+	/**
+	 * This test verifies that applying the tab (as OK does) without changing anything does not prompt.
+	 */
+	@Test
+	public void noPromptWhenNothingChanged() throws Throwable {
+		runOnUiThread(() -> {
+			createAndInitializeTab();
+			assertFalse(applyAndAnswerPrompt(IDialogConstants.NO_LABEL), "Prompt shown although nothing changed");
+		});
+	}
+
+	/**
+	 * This test verifies that nothing prompts when CMake automatic configure is disabled in the preferences.
+	 */
+	@Test
+	public void noPromptWhenAutoConfigureDisabled() throws Throwable {
+		CMakeUtils.setAutoConfigureEnabled(false);
+		runOnUiThread(() -> {
+			switchToolchain();
+			assertFalse(applyAndAnswerPrompt(IDialogConstants.NO_LABEL),
+					"Prompt shown although automatic configure is disabled");
+		});
+	}
+
+	/**
+	 * Opens the tab and selects the second toolchain, which changes the build configuration. Must be called on the UI
+	 * thread.
+	 *
+	 * @return a stale file in the CMakeFiles folder of the selected build configuration
+	 */
+	private Path switchToolchain() throws Exception {
+		otherToolChain = createToolChain(OTHER_TOOLCHAIN_ID, "Other toolchain");
+		toolChainManager.addToolChain(otherToolChain);
+		// Without it, nothing is configured
+		project.getFile("CMakeLists.txt").create(new byte[0], true, false, null);
+		createAndInitializeTab();
+		Combo toolchains = findControls(shell, Combo.class).get(0);
+		// Item 0 is the default toolchain, which is the same as item 1
+		toolchains.select(2);
+		toolchains.notifyListeners(SWT.Selection, new Event());
+		IToolChain selected = otherToolChain.getName().equals(toolchains.getItem(2)) ? otherToolChain : testToolChain;
+		CMakeBuildConfiguration config = (CMakeBuildConfiguration) bcManager.getBuildConfiguration(project, selected,
+				ILaunchManager.RUN_MODE, target, new NullProgressMonitor());
+		Path stale = config.getBuildDirectory().resolve("CMakeFiles").resolve("stale.txt");
+		Files.createDirectories(stale.getParent());
+		Files.createFile(stale);
+		return stale;
+	}
+
+	/**
+	 * Applies the tab (as OK does), then presses the button labelled {@code answer} on the CMake configure prompt if it opens. Must be
+	 * called on the UI thread.
+	 *
+	 * @return whether the prompt opened
+	 */
+	private boolean applyAndAnswerPrompt(String answer) {
+		Display display = Display.getCurrent();
+		AtomicBoolean prompted = new AtomicBoolean();
+		tab.performApply(wc);
+		// Queued after the runnable that opens the prompt, so it runs inside the prompt's event loop
+		display.asyncExec(() -> {
+			for (Shell s : display.getShells()) {
+				if (PROMPT_TITLE.equals(s.getText())) {
+					prompted.set(true);
+					// Never throw here: the prompt would stay open and block the test
+					findControls(s, Button.class).stream().filter(b -> answer.equals(b.getText())).findFirst()
+							.ifPresentOrElse(b -> b.notifyListeners(SWT.Selection, new Event()), s::close);
+				}
+			}
+		});
+		while (display.readAndDispatch()) {
+			// run the queued runnables
+		}
+		return prompted.get();
+	}
+
+	/**
+	 * Waits for the CMake configure jobs, running the UI events meanwhile when called on the UI thread.
+	 */
+	private static void waitForCMakeJobs() throws InterruptedException {
+		Display display = Display.getCurrent();
+		long end = System.currentTimeMillis() + 60_000;
+		while (Job.getJobManager().find(CMakeBuildConfiguration.class).length > 0) {
+			assertTrue(System.currentTimeMillis() < end, "CMake configure jobs still running");
+			if (display == null || !display.readAndDispatch()) {
+				Thread.sleep(50);
+			}
+		}
+	}
+
 	private ICBuildConfiguration getBuildConfiguration() throws CoreException {
 		return bcManager.getBuildConfiguration(project, testToolChain, ILaunchManager.RUN_MODE, target,
 				new NullProgressMonitor());
@@ -240,17 +396,17 @@ public class CMakeBuildTabPendingEditsTest {
 	 * Creates a toolchain that matches the launch target. Only the properties used to match a toolchain to a launch
 	 * target and to identify it are implemented.
 	 */
-	private static IToolChain createToolChain() {
+	private static IToolChain createToolChain(String id, String name) {
 		return (IToolChain) Proxy.newProxyInstance(CMakeBuildTabPendingEditsTest.class.getClassLoader(),
 				new Class<?>[] { IToolChain.class }, (proxy, method, args) -> {
 					switch (method.getName()) {
 					case "getId":
-						return TOOLCHAIN_ID;
+						return id;
 					case "getTypeId":
 						return TOOLCHAIN_TYPE;
 					case "getName":
 					case "toString":
-						return "Test toolchain";
+						return name;
 					case "getVersion":
 						return "1";
 					case "getProperty":

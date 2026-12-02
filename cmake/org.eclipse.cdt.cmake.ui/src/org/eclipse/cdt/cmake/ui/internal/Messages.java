@@ -62,7 +62,9 @@ public class Messages extends NLS {
 	public static String NewCMakeToolChainFilePage_Select;
 	public static String NewCMakeToolChainFilePage_Title;
 	public static String NewCMakeToolChainFilePage_Toolchain;
-
+	public static String CMakeAutoConfigure_PromptTitle;
+	public static String CMakeAutoConfigure_PromptMessage;
+	public static String CMakeAutoConfigure_Error;
 	static {
 		// initialize resource bundle
 		NLS.initializeMessages("org.eclipse.cdt.cmake.ui.internal.messages", Messages.class); //$NON-NLS-1$

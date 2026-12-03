@@ -37,6 +37,7 @@ public class Activator extends AbstractUIPlugin {
 	public static final String PREF_ALWAYS_TARGETSELECTOR = "alwaysTargetSelector"; //$NON-NLS-1$
 	public static final String PREF_ENABLE_BUILDBUTTON = "enableBuildButton"; //$NON-NLS-1$
 	public static final String PREF_LAUNCH_HISTORY_SIZE = "launchHistorySize"; //$NON-NLS-1$
+	public static final String PREF_LINK_PROJECT_EXPLORER = "linkWithProjectExplorer"; //$NON-NLS-1$
 
 	// The shared instance
 	private static Activator plugin;

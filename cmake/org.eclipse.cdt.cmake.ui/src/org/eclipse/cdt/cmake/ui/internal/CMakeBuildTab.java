@@ -12,6 +12,7 @@ package org.eclipse.cdt.cmake.ui.internal;
 
 import java.text.MessageFormat;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 import org.eclipse.cdt.cmake.core.CMakeBuildConfiguration;
@@ -19,11 +20,15 @@ import org.eclipse.cdt.cmake.core.CMakeBuildConfigurationProvider;
 import org.eclipse.cdt.cmake.core.properties.CMakeGenerator;
 import org.eclipse.cdt.core.build.ICBuildConfiguration;
 import org.eclipse.cdt.launch.ui.corebuild.CommonBuildTab;
+import org.eclipse.core.runtime.CoreException;
+import org.eclipse.core.runtime.ILog;
 import org.eclipse.debug.core.DebugPlugin;
 import org.eclipse.debug.core.ILaunchConfiguration;
 import org.eclipse.debug.core.ILaunchConfigurationWorkingCopy;
 import org.eclipse.debug.core.ILaunchManager;
 import org.eclipse.debug.core.ILaunchMode;
+import org.eclipse.jface.dialogs.MessageDialog;
+import org.eclipse.jface.window.Window;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.SelectionAdapter;
 import org.eclipse.swt.events.SelectionEvent;
@@ -33,6 +38,7 @@ import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Group;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Text;
@@ -55,6 +61,15 @@ public class CMakeBuildTab extends CommonBuildTab {
 	private Combo buildTypeCombo;
 	private Label buildTypeLabel;
 	private Label usedForLaunchModeLabel;
+
+	/** Properties the CMake configure step uses; build-only ones (command, targets) are left out. */
+	private static final List<String> CMAKE_CONFIGURE_PROPERTIES = List.of(
+			CMakeBuildConfiguration.CMAKE_USE_DEFAULT_CMAKE_SETTINGS, CMakeBuildConfiguration.CMAKE_GENERATOR,
+			CMakeBuildConfiguration.CMAKE_ARGUMENTS, CMakeBuildConfiguration.CMAKE_BUILD_TYPE);
+
+	/** Build configuration and its configure properties when the tab was initialized, to detect changes. */
+	private ICBuildConfiguration initialBuildConfig;
+	private List<String> initialConfigureValues;
 
 	@Override
 	protected String getBuildConfigProviderId() {
@@ -160,6 +175,40 @@ public class CMakeBuildTab extends CommonBuildTab {
 			}
 		});
 		usedForLaunchModeLabel = new Label(buildTypeComp, SWT.NONE);
+
+		// After Widget is closed, schedule CMake configure is needed
+		comp.addDisposeListener(e -> scheduleConfigure());
+	}
+
+	private List<String> getCMakeConfigureValues(ICBuildConfiguration config) {
+		return config == null ? null : CMAKE_CONFIGURE_PROPERTIES.stream().map(config::getProperty).toList();
+	}
+
+	/**
+	 * Once the dialog has closed with OK and CMake settings are changed:
+	 * configures silently if not configured, otherwise asks whether to re-configure from scratch.
+	 */
+	private void scheduleConfigure() {
+		if (!(getLaunchConfigurationDialog() instanceof Window dialog && dialog.getReturnCode() == Window.OK
+				&& getBuildConfiguration() instanceof CMakeBuildConfiguration config
+				&& (config != initialBuildConfig || !getCMakeConfigureValues(config).equals(initialConfigureValues)))) {
+			return;
+		}
+		Display display = Display.getCurrent();
+		display.asyncExec(() -> {
+			try {
+				if (!config.isConfigured()) {
+					// if not configured, do it silently
+					config.scheduleConfigure(false);
+				} else if (MessageDialog.openConfirm(display.getActiveShell(), Messages.CMakeAutoConfigure_PromptTitle,
+						MessageFormat.format(Messages.CMakeAutoConfigure_PromptMessage,
+								config.getProject().getName()))) {
+					config.scheduleConfigure(true);
+				}
+			} catch (CoreException e) {
+				ILog.of(getClass()).error(Messages.CMakeAutoConfigure_Error, e);
+			}
+		});
 	}
 
 	/**
@@ -210,6 +259,8 @@ public class CMakeBuildTab extends CommonBuildTab {
 	@Override
 	public void initializeFrom(ILaunchConfiguration configuration) {
 		super.initializeFrom(configuration);
+		initialBuildConfig = getBuildConfiguration();
+		initialConfigureValues = getCMakeConfigureValues(initialBuildConfig);
 
 		ICBuildConfiguration buildConfig = getBuildConfiguration();
 		if (buildConfig == null) {

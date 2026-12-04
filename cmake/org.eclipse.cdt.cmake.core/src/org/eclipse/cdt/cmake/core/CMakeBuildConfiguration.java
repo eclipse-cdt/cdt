@@ -16,11 +16,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import org.eclipse.cdt.cmake.core.internal.Activator;
 import org.eclipse.cdt.cmake.core.internal.CMakeConsoleWrapper;
@@ -59,7 +61,9 @@ import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.IResourceDelta;
 import org.eclipse.core.resources.ResourcesPlugin;
+import org.eclipse.core.resources.WorkspaceJob;
 import org.eclipse.core.runtime.CoreException;
+import org.eclipse.core.runtime.ILog;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.NullProgressMonitor;
@@ -76,6 +80,7 @@ import org.eclipse.launchbar.core.target.ILaunchTarget;
 public class CMakeBuildConfiguration extends CBuildConfiguration implements ICMakeBuildConfiguration {
 
 	private ICMakeToolChainFile toolChainFile;
+	private Job configureJob;
 
 	private Map<IResource, IScannerInfo> infoPerResource;
 	/**
@@ -87,7 +92,7 @@ public class CMakeBuildConfiguration extends CBuildConfiguration implements ICMa
 	 * impossible to parse for errors.<br>
 	 * To work around that, we run cmake in advance with its dedicated working error parser.
 	 */
-	private boolean cmakeListsModified;
+	private volatile boolean cmakeListsModified;
 
 	public CMakeBuildConfiguration(IBuildConfiguration config, String name) throws CoreException {
 		super(config, name);
@@ -183,22 +188,9 @@ public class CMakeBuildConfiguration extends CBuildConfiguration implements ICMa
 
 			Path buildDir = getBuildDirectory();
 
-			boolean runCMake = cmakeListsModified;
 			ICMakeProperties cmakeProperties = getCMakeProperties();
-
-			runCMake |= !Files.exists(buildDir.resolve("CMakeCache.txt")); //$NON-NLS-1$
-
-			if (!runCMake) {
-				ICMakeGenerator generator = cmakeProperties.getGenerator();
-				String makefileName = generator.getMakefileName();
-				if (makefileName == null) {
-					runCMake = true;
-				} else {
-					runCMake |= !Files.exists(buildDir.resolve(makefileName));
-				}
-			}
 			CommandDescriptorBuilder cmdBuilder = new CommandDescriptorBuilder(cmakeProperties);
-			if (runCMake) {
+			if (!isConfigured()) {
 				IStatus result = configureCMakeBuildFiles(cmdBuilder, console, infoStream, monitor);
 				if (!result.isOK()) {
 					return null;
@@ -337,6 +329,103 @@ public class CMakeBuildConfiguration extends CBuildConfiguration implements ICMa
 		}
 		cmakeListsModified = false;
 		return Status.OK_STATUS;
+	}
+
+	/**
+	 * Check whether the build configuration is configured.
+	 * <p>
+	 * If both CMakeCache.txt and the generator's build file exist, safely assume that
+	 * build configuration has been configured
+	 *
+	 * @return <code>true</code> if build configuration has been configured
+	 * @since 2.2
+	 */
+	public boolean isConfigured() throws CoreException {
+		if (cmakeListsModified) {
+			// If CMakeLists.txt is dirty, assume configure files are out-dated
+			return false;
+		}
+		Path buildDir = getBuildDirectory();
+		ICMakeGenerator generator = getCMakeProperties().getGenerator();
+		String makefileName = generator != null ? generator.getMakefileName() : null;
+		return makefileName != null && Files.exists(buildDir.resolve("CMakeCache.txt")) //$NON-NLS-1$
+				&& Files.exists(buildDir.resolve(makefileName));
+	}
+
+	/**
+	 * Runs {@link #configureCMakeBuildFiles(IProgressMonitor)} in a background job holding the project rule.
+	 * <ul>
+	 * <li>A non-forced request is skipped when already configured or while a configure job for this
+	 * configuration is scheduled or running.</li>
+	 * <li>A forced one is always scheduled and run.</li>
+	 * </ul>
+	 * <p>
+	 * The job is not cancelled when another configuration becomes active.
+	 *
+	 * @param force set <code>true</code> will clear old CMake files and configure from scratch
+	 * @return the scheduled job, or <code>null</code> if the request was skipped
+	 * @throws CoreException
+	 * @since 2.2
+	 */
+	public synchronized Job scheduleConfigure(boolean force) throws CoreException {
+		if (!force && ((configureJob != null && configureJob.getState() != Job.NONE) || isConfigured())) {
+			return null;
+		}
+		IProject project = getProject();
+		configureJob = new WorkspaceJob(
+				String.format(Messages.CMakeBuildConfiguration_ConfiguringJob, project.getName())) {
+			@Override
+			public IStatus runInWorkspace(IProgressMonitor monitor) {
+				try {
+					if (!force && isConfigured()) {
+						// Might have been configured while this job was waiting
+						return Status.OK_STATUS;
+					}
+					if (force) {
+						deleteCMakeCache();
+					}
+					return configureCMakeBuildFiles(monitor);
+				} catch (CoreException | IOException e) {
+					return Status.error(Messages.CMakeBuildConfiguration_ConfiguringJob_Error, e);
+				}
+			}
+		};
+		configureJob.setRule(project);
+		configureJob.schedule();
+		return configureJob;
+	}
+
+	/**
+	 * Deletes what CMake asks to remove for a fresh configure:
+	 * <ul>
+	 * <li>CMakeCache.txt and the CMakeFiles directory.</li>
+	 * <li>Build output and other files are kept.</li>
+	 * </ul>
+	 */
+	private void deleteCMakeCache() throws CoreException, IOException {
+		Path buildDir = getBuildDirectory();
+		Files.deleteIfExists(buildDir.resolve("CMakeCache.txt")); //$NON-NLS-1$
+		Path cmakeFiles = buildDir.resolve("CMakeFiles"); //$NON-NLS-1$
+		if (Files.isDirectory(cmakeFiles)) {
+			try (Stream<Path> paths = Files.walk(cmakeFiles)) {
+				for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) {
+					Files.delete(path);
+				}
+			}
+		}
+	}
+
+	/**
+	 * Upon being active, schedule CMake configuring
+	 */
+	@Override
+	public void setActive() {
+		super.setActive();
+		try {
+			scheduleConfigure(false);
+		} catch (CoreException e) {
+			ILog.of(getClass()).error(Messages.CMakeBuildConfiguration_ConfiguringJob_Error, e);
+		}
 	}
 
 	/**

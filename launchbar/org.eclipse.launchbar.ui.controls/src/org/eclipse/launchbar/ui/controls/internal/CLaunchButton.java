@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2022 Mat Booth and others.
+ * Copyright (c) 2022, 2026 Mat Booth and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -20,7 +20,6 @@ import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.widgets.Canvas;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
-import org.eclipse.swt.widgets.TypedListener;
 
 /**
  * Customised toolbar item button for the build/launch/stop launch bar buttons.
@@ -94,8 +93,7 @@ public class CLaunchButton extends Canvas {
 		if (listener == null) {
 			SWT.error(SWT.ERROR_NULL_ARGUMENT);
 		}
-		TypedListener typedListener = new TypedListener(listener);
-		addListener(SWT.Selection, typedListener);
+		addTypedListener(listener, SWT.Selection);
 	}
 
 	@Override

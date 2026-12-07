@@ -33,6 +33,13 @@
             id="org.eclipse.launchbar.ui.command.openLaunchSelector"
             name="Open Launch Bar Config Selector">
       </command>
+      <command
+            categoryId="org.eclipse.launchbar.ui.category.launchBar"
+            defaultHandler="org.eclipse.launchbar.ui.controls.internal.LinkWithProjectExplorerHandler"
+            description="Make the Launch Bar follow the project selected in Project Explorer"
+            id="org.eclipse.launchbar.ui.command.toggleLinkWithProjectExplorer"
+            name="Toggle Launch Bar Link with Project Explorer">
+      </command>
    </extension>
 
 </plugin>

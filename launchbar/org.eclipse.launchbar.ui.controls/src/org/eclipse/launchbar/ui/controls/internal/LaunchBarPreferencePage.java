@@ -40,6 +40,11 @@ public class LaunchBarPreferencePage extends FieldEditorPreferencePage implement
 				Messages.LaunchBarPreferencePage_EnableBuildButton, getFieldEditorParent()));
 		addField(new BooleanFieldEditor(Activator.PREF_ALWAYS_TARGETSELECTOR,
 				Messages.LaunchBarPreferencePage_AlwaysTargetSelector, getFieldEditorParent()));
+		BooleanFieldEditor linkField = new BooleanFieldEditor(Activator.PREF_LINK_PROJECT_EXPLORER,
+				Messages.LaunchBarPreferencePage_LinkWithProjectExplorer, getFieldEditorParent());
+		linkField.getDescriptionControl(getFieldEditorParent())
+				.setToolTipText(Messages.LaunchBarPreferencePage_LinkWithProjectExplorerTooltip);
+		addField(linkField);
 	}
 
 }

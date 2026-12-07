@@ -22,7 +22,9 @@ import org.eclipse.core.runtime.OperationCanceledException;
 import org.eclipse.debug.core.ILaunchMode;
 import org.eclipse.debug.ui.DebugUITools;
 import org.eclipse.debug.ui.IDebugUIConstants;
+import org.eclipse.jface.action.ToolBarManager;
 import org.eclipse.jface.preference.IPreferenceStore;
+import org.eclipse.jface.util.IPropertyChangeListener;
 import org.eclipse.launchbar.core.ILaunchBarListener;
 import org.eclipse.launchbar.core.ILaunchBarManager;
 import org.eclipse.launchbar.core.ILaunchDescriptor;
@@ -38,10 +40,13 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.ToolBar;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.commands.ICommandService;
 import org.eclipse.ui.handlers.IHandlerService;
+import org.eclipse.ui.menus.CommandContributionItem;
+import org.eclipse.ui.menus.CommandContributionItemParameter;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
@@ -59,6 +64,9 @@ public class LaunchBarControl implements ILaunchBarListener {
 	private Label onLabel;
 	private TargetSelector targetSelector;
 	private ProjectExplorerLinker projectExplorerLinker;
+	private ToolBarManager linkToolBarManager;
+	private ToolBar linkToolBar;
+	private IPropertyChangeListener linkPreferenceListener;
 
 	private static final int SELECTION_DELAY = 200;
 
@@ -68,7 +76,7 @@ public class LaunchBarControl implements ILaunchBarListener {
 
 		container = new Composite(parent, SWT.NONE);
 		container.setLayoutData(new GridData(SWT.LEFT, SWT.CENTER, false, false));
-		GridLayout layout = new GridLayout(5, false);
+		GridLayout layout = new GridLayout(6, false);
 		layout.marginHeight = 2;
 		layout.marginWidth = 2;
 		container.setLayout(layout);
@@ -113,9 +121,47 @@ public class LaunchBarControl implements ILaunchBarListener {
 
 		syncSelectors();
 
+		createLinkButton();
+
 		// The workbench window is not necessarily registered yet while the
 		// control is created, so look it up once creation has finished.
 		parent.getDisplay().asyncExec(this::startProjectExplorerLinker);
+	}
+
+	/**
+	 * Creates the Project Explorer linking toggle at the right-hand end of the
+	 * Launch Bar. Like the workbench's Pin Editor button it is a native check
+	 * tool item for the toggle command, whose handler reports the checked state
+	 * from the linking preference, so it stays in sync with the preference page.
+	 * This button is slightly smaller than the other build, launch and stop Launch Bar buttons.
+	 * This makes sense as it is seen adjacent to regular toolbar buttons so the sizing looks correct.
+	 */
+	private void createLinkButton() {
+		CommandContributionItemParameter parameter = new CommandContributionItemParameter(PlatformUI.getWorkbench(),
+				Activator.CMD_TOGGLE_LINK_PROJECT_EXPLORER, Activator.CMD_TOGGLE_LINK_PROJECT_EXPLORER,
+				CommandContributionItem.STYLE_CHECK);
+		parameter.icon = Activator.getDefault().getImageRegistry().getDescriptor(Activator.IMG_LINK_PROJECT_EXPLORER);
+		parameter.tooltip = Messages.LaunchBarControl_LinkWithProjectExplorer;
+
+		linkToolBarManager = new ToolBarManager(SWT.FLAT);
+		linkToolBarManager.add(new CommandContributionItem(parameter));
+		linkToolBar = linkToolBarManager.createControl(container);
+		linkToolBar.setLayoutData(new GridData(SWT.LEFT, SWT.CENTER, false, false));
+
+		linkPreferenceListener = event -> {
+			if (Activator.PREF_LINK_PROJECT_EXPLORER.equals(event.getProperty()) && !container.isDisposed()) {
+				container.getDisplay().asyncExec(LaunchBarControl::refreshLinkButton);
+			}
+		};
+		Activator.getDefault().getPreferenceStore().addPropertyChangeListener(linkPreferenceListener);
+		refreshLinkButton();
+	}
+
+	private static void refreshLinkButton() {
+		ICommandService commandService = PlatformUI.getWorkbench().getService(ICommandService.class);
+		if (commandService != null) {
+			commandService.refreshElements(Activator.CMD_TOGGLE_LINK_PROJECT_EXPLORER, null);
+		}
 	}
 
 	private void startProjectExplorerLinker() {
@@ -152,6 +198,13 @@ public class LaunchBarControl implements ILaunchBarListener {
 		targetSelector = new TargetSelector(container, SWT.NONE);
 		targetSelector.setLayoutData(new GridData(SWT.LEFT, SWT.CENTER, false, false));
 		targetSelector.setInput(manager);
+
+		// The target selector can be created after the link button, keep the
+		// link button at the right-hand end
+		if (linkToolBar != null && !linkToolBar.isDisposed()) {
+			onLabel.moveAbove(linkToolBar);
+			targetSelector.moveAbove(linkToolBar);
+		}
 	}
 
 	protected void syncSelectors() {
@@ -173,6 +226,14 @@ public class LaunchBarControl implements ILaunchBarListener {
 		if (projectExplorerLinker != null) {
 			projectExplorerLinker.dispose();
 			projectExplorerLinker = null;
+		}
+		if (linkPreferenceListener != null) {
+			Activator.getDefault().getPreferenceStore().removePropertyChangeListener(linkPreferenceListener);
+			linkPreferenceListener = null;
+		}
+		if (linkToolBarManager != null) {
+			linkToolBarManager.dispose();
+			linkToolBarManager = null;
 		}
 	}
 

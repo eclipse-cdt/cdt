@@ -31,12 +31,15 @@ public class Messages extends NLS {
 	public static String LaunchBarControl_0;
 	public static String LaunchBarControl_Build;
 	public static String LaunchBarControl_Launch;
+	public static String LaunchBarControl_LinkWithProjectExplorer;
 	public static String LaunchBarControl_Stop;
 	public static String LaunchBarListViewer_0;
 	public static String LaunchBarPreferencePage_0;
 	public static String LaunchBarPreferencePage_1;
 	public static String LaunchBarPreferencePage_AlwaysTargetSelector;
 	public static String LaunchBarPreferencePage_EnableBuildButton;
+	public static String LaunchBarPreferencePage_LinkWithProjectExplorer;
+	public static String LaunchBarPreferencePage_LinkWithProjectExplorerTooltip;
 	public static String LaunchConfigurationEditDialog_0;
 	public static String LaunchConfigurationEditDialog_1;
 	public static String LaunchConfigurationEditDialog_2;

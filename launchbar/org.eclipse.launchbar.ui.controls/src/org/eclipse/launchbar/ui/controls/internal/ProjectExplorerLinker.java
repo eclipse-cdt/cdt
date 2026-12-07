@@ -11,6 +11,7 @@
 package org.eclipse.launchbar.ui.controls.internal;
 
 import java.util.Set;
+import java.util.function.Predicate;
 
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
@@ -22,6 +23,8 @@ import org.eclipse.jface.util.IPropertyChangeListener;
 import org.eclipse.jface.util.PropertyChangeEvent;
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.jface.viewers.IStructuredSelection;
+import org.eclipse.jface.viewers.ITreeSelection;
+import org.eclipse.jface.viewers.TreePath;
 import org.eclipse.launchbar.core.ILaunchBarManager;
 import org.eclipse.launchbar.core.ILaunchDescriptor;
 import org.eclipse.swt.widgets.Display;
@@ -128,12 +131,37 @@ public class ProjectExplorerLinker {
 	 * contains an element that should not trigger linking.
 	 */
 	public static IProject getSelectedProject(ISelection selection) {
+		return getSelectedProject(selection, ProjectExplorerLinker::isBinaryElement);
+	}
+
+	/**
+	 * As {@link #getSelectedProject(ISelection)}, with the test for CDT binary
+	 * elements supplied by the caller so that it can be tested without CDT.
+	 * <p>
+	 * For a tree selection, such as Project Explorer's, every element on the
+	 * path to a selected element is checked, so that elements nested under a
+	 * Binaries or Archives node (for example the source files listed under a
+	 * binary) are ignored too.
+	 *
+	 * @param selection the selection
+	 * @param isBinary  returns {@code true} for CDT binary and archive elements
+	 */
+	public static IProject getSelectedProject(ISelection selection, Predicate<Object> isBinary) {
 		if (!(selection instanceof IStructuredSelection structuredSelection) || structuredSelection.isEmpty()) {
 			return null;
 		}
+		if (selection instanceof ITreeSelection treeSelection) {
+			for (TreePath path : treeSelection.getPaths()) {
+				for (int i = 0; i < path.getSegmentCount(); i++) {
+					if (isBinary.test(path.getSegment(i))) {
+						return null;
+					}
+				}
+			}
+		}
 		IProject result = null;
 		for (Object element : structuredSelection) {
-			IProject project = getProject(element);
+			IProject project = element != null && isBinary.test(element) ? null : getProject(element);
 			if (project == null) {
 				return null;
 			}
@@ -189,9 +217,13 @@ public class ProjectExplorerLinker {
 	}
 
 	/**
-	 * Returns whether the descriptor belongs to the project, either because it
-	 * adapts to the project or because its launch configuration is mapped to a
-	 * resource in the project.
+	 * Returns whether the descriptor belongs to the project.
+	 * <p>
+	 * A descriptor that adapts to a project belongs to that project only, even if
+	 * its launch configuration also maps resources in other projects; otherwise
+	 * selecting another project could show an entry named after this one. A
+	 * descriptor that adapts to no project belongs to the projects of its launch
+	 * configuration's mapped resources.
 	 */
 	public static boolean belongsTo(ILaunchDescriptor descriptor, IProject project) {
 		IProject descriptorProject = descriptor.getAdapter(IProject.class);

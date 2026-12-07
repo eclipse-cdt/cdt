@@ -16,7 +16,7 @@ Require-Bundle: org.eclipse.core.runtime;bundle-version="[3.34.0,4.0.0)",
  org.eclipse.ui.ide;bundle-version="[3.22.600,4)",
  org.eclipse.cdt.examples.dsf.pda;bundle-version="[2.3.200,3)",
  org.eclipse.cdt.dsf;bundle-version="[2.12.200,3)",
- org.eclipse.cdt.dsf.ui;bundle-version="[2.7.500,3)",
+ org.eclipse.cdt.dsf.ui;bundle-version="[3.0.0,4)",
  org.eclipse.cdt.debug.ui;bundle-version="[8.5.700,9)",
  org.eclipse.cdt.debug.core;bundle-version="[9.0.0,10)"
 Bundle-ActivationPolicy: lazy

@@ -8,6 +8,33 @@ This section describes API removals that occurred in past releases, and upcoming
 
 Below is the detailed descriptions of API changes and mitigation efforts API consumers need to take.
 
+## API Changes in CDT 13.0.
+
+### DSF UI no longer uses ICU4J for message formatting
+
+`org.eclipse.cdt.dsf.ui` no longer depends on ICU4J (`com.ibm.icu`).
+The following methods of `org.eclipse.cdt.dsf.ui.viewmodel.properties.LabelText` now use `java.text.MessageFormat` instead of `com.ibm.icu.text.MessageFormat`:
+
+* `LabelText(MessageFormat, String[])`
+* `getMessageFormat()`
+* `setMessageFormat(MessageFormat)`
+
+This is a binary incompatible change for extenders using these methods, which need to switch to `java.text.MessageFormat` and recompile.
+The `org.eclipse.cdt.dsf.ui.viewmodel.properties` package is provisional API (exported with `x-friends`) for historical reasons but it
+is effectively API.
+
+In addition, all label format patterns (for example the ones given to `LabelText(String, String[])` and the classes extending `LabelText`) are now parsed with `java.text.MessageFormat`, which handles some patterns differently from ICU4J:
+
+* A single apostrophe always starts quoted text. ICU4J treated an apostrophe that was not next to a special character as a literal character. Write `''` for a literal apostrophe, e.g. `doesn''t`.
+* On Java 17 and 21, an unquoted `#` inside a `choice` sub-pattern is rejected, e.g. `{2,choice,0#|1# #{3}}`. Quote it instead: `{2,choice,0#|1# '#'{3}}`. The thread label format in the DSF GDB examples had this problem and has been fixed; extenders that copied it need to make the same change.
+
+A pattern that cannot be parsed no longer prevents the label provider from being created: the error is logged and the label shows the pattern as-is.
+
+See [#1602](https://github.com/eclipse-cdt/cdt/pull/1602).
+
+A Java script is available in [ValidateMessageFormats.java](https://gist.github.com/jonahgraham/cad86c67a868f83b9dc943d8c43b300e) to aide ISVs to check
+their format strings are still valid in CDT 13.
+
 ## API Changes in CDT 12.3.
 
 ### Migrate Terminal features to Eclipse Platform

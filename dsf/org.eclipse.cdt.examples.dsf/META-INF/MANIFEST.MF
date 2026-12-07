@@ -12,7 +12,7 @@ Require-Bundle: org.eclipse.ui;bundle-version="[3.207.200,4)",
  org.eclipse.debug.ui;bundle-version="[3.19.0,4.0.0)",
  org.eclipse.cdt.dsf;bundle-version="[2.12.200,3)",
  org.eclipse.ui;bundle-version="[3.207.200,4)",
- org.eclipse.cdt.dsf.ui;bundle-version="[2.7.500,3)",
+ org.eclipse.cdt.dsf.ui;bundle-version="[3.0.0,4)",
  org.apache.ant;bundle-version="[1.10.15,2)";resolution:=optional
 Eclipse-LazyStart: true
 Bundle-RequiredExecutionEnvironment: JavaSE-17

@@ -15,7 +15,7 @@ Require-Bundle: org.eclipse.cdt.debug.ui;bundle-version="[8.5.700,9)",
  org.eclipse.core.runtime;bundle-version="[3.34.0,4.0.0)",
  org.eclipse.jface;bundle-version="[3.38.0,4.0.0)",
  org.eclipse.cdt.llvm.dsf.lldb.core;bundle-version="[1.102.200,2)",
- org.eclipse.cdt.dsf.ui;bundle-version="[2.7.500,3)",
+ org.eclipse.cdt.dsf.ui;bundle-version="[3.0.0,4)",
  org.eclipse.cdt.debug.core;bundle-version="[9.0.0,10)",
  org.eclipse.cdt.launch;bundle-version="[11.0.0,12)"
 Bundle-Activator: org.eclipse.cdt.llvm.dsf.lldb.ui.internal.LLDBUIPlugin

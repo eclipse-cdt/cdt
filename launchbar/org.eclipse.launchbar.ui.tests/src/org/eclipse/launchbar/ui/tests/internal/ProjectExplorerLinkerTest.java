@@ -33,6 +33,8 @@ import org.eclipse.debug.core.ILaunchConfiguration;
 import org.eclipse.jface.preference.PreferenceStore;
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.jface.viewers.StructuredSelection;
+import org.eclipse.jface.viewers.TreePath;
+import org.eclipse.jface.viewers.TreeSelection;
 import org.eclipse.launchbar.core.ILaunchBarManager;
 import org.eclipse.launchbar.core.ILaunchDescriptor;
 import org.eclipse.launchbar.core.ILaunchDescriptorType;
@@ -96,15 +98,15 @@ public class ProjectExplorerLinkerTest {
 
 	@Test
 	public void projectFolderAndFileResolveToProject() {
-		assertSame(projectA, ProjectExplorerLinker.getSelectedProject(new StructuredSelection(projectA)));
-		assertSame(projectA, ProjectExplorerLinker.getSelectedProject(new StructuredSelection(folderA)));
-		assertSame(projectA, ProjectExplorerLinker.getSelectedProject(new StructuredSelection(fileA)));
+		assertEquals(projectA, ProjectExplorerLinker.getSelectedProject(new StructuredSelection(projectA)));
+		assertEquals(projectA, ProjectExplorerLinker.getSelectedProject(new StructuredSelection(folderA)));
+		assertEquals(projectA, ProjectExplorerLinker.getSelectedProject(new StructuredSelection(fileA)));
 	}
 
 	@Test
 	public void severalResourcesInOneProjectResolveToThatProject() {
 		ISelection selection = new StructuredSelection(new Object[] { projectA, folderA, fileA });
-		assertSame(projectA, ProjectExplorerLinker.getSelectedProject(selection));
+		assertEquals(projectA, ProjectExplorerLinker.getSelectedProject(selection));
 	}
 
 	@Test
@@ -138,6 +140,25 @@ public class ProjectExplorerLinkerTest {
 				.getSelectedProject(new StructuredSelection(ResourcesPlugin.getWorkspace().getRoot())));
 	}
 
+	@Test
+	public void binaryElementIsIgnored() {
+		Object binary = new Object();
+		assertNull(ProjectExplorerLinker.getSelectedProject(new StructuredSelection(binary), e -> e == binary));
+	}
+
+	@Test
+	public void elementNestedUnderBinaryIsIgnored() {
+		// e.g. a source file listed under a binary in the Binaries node
+		Object binary = new Object();
+		TreePath underBinary = new TreePath(new Object[] { projectA, binary, fileA });
+		assertNull(ProjectExplorerLinker.getSelectedProject(new TreeSelection(underBinary), e -> e == binary));
+
+		// the same file selected from its normal location still links
+		TreePath normalPath = new TreePath(new Object[] { projectA, folderA, fileA });
+		assertEquals(projectA,
+				ProjectExplorerLinker.getSelectedProject(new TreeSelection(normalPath), e -> e == binary));
+	}
+
 	// Descriptor choice
 
 	@Test
@@ -168,6 +189,15 @@ public class ProjectExplorerLinkerTest {
 	public void descriptorBelongsToProjectThroughMappedResources() {
 		ILaunchConfiguration config = launchConfigurationMappedTo(fileA);
 		ILaunchDescriptor descriptor = new TestDescriptor("configA", null, config); //$NON-NLS-1$
+		assertTrue(ProjectExplorerLinker.belongsTo(descriptor, projectA));
+		assertFalse(ProjectExplorerLinker.belongsTo(descriptor, projectB));
+	}
+
+	@Test
+	public void adaptedProjectTakesPrecedenceOverMappedResources() {
+		// adapts to project A, but its launch configuration maps a resource in project B
+		ILaunchConfiguration config = launchConfigurationMappedTo(projectB);
+		ILaunchDescriptor descriptor = new TestDescriptor("descA", projectA, config); //$NON-NLS-1$
 		assertTrue(ProjectExplorerLinker.belongsTo(descriptor, projectA));
 		assertFalse(ProjectExplorerLinker.belongsTo(descriptor, projectB));
 	}

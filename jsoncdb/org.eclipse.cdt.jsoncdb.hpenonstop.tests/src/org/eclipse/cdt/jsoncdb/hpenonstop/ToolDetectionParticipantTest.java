@@ -113,4 +113,35 @@ public class ToolDetectionParticipantTest {
 			assertEquals(HpeC11ToolDetectionParticipant.class, result.getClass());
 		}
 	}
+
+	@Test
+	public void testDetermineToolDetectionParticipant_nscc() {
+		IToolDetectionParticipant result = ParticipantTestUtil
+				.determineToolDetectionParticipant("/usr/bin/nscc -C blah.c", null, true);
+		assertNotNull(result);
+		assertEquals(HpeNsccToolDetectionParticipant.class, result.getClass());
+
+		result = ParticipantTestUtil.determineToolDetectionParticipant("nscc -C blah.c", null, true);
+		assertNotNull(result);
+		assertEquals(HpeNsccToolDetectionParticipant.class, result.getClass());
+
+		result = ParticipantTestUtil.determineToolDetectionParticipant("/usr/bin/nscc.exe -C blah.c", null, true);
+		assertNotNull(result);
+		assertEquals(HpeNsccToolDetectionParticipant.class, result.getClass());
+
+		result = ParticipantTestUtil.determineToolDetectionParticipant("nscc.exe -C blah.c", null, true);
+		assertNotNull(result);
+		assertEquals(HpeNsccToolDetectionParticipant.class, result.getClass());
+	}
+
+	@Test
+	public void testDetermineToolDetectionParticipant_nscc_quote() {
+		String[] quotes = { "\"", "'" };
+		for (String quote : quotes) {
+			String args = String.format(Locale.ROOT, "%1$s/usr/bin/nscc%1$s -I /foo/nscc -C blah.c", quote);
+			IToolDetectionParticipant result = ParticipantTestUtil.determineToolDetectionParticipant(args, null, true);
+			assertNotNull("Command in quotes= " + quote, result);
+			assertEquals(HpeNsccToolDetectionParticipant.class, result.getClass());
+		}
+	}
 }

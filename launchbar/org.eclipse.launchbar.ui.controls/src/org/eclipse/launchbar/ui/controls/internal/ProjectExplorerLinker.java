@@ -10,9 +10,10 @@
  *******************************************************************************/
 package org.eclipse.launchbar.ui.controls.internal;
 
-import java.util.Set;
-import java.util.function.Predicate;
-
+import org.eclipse.cdt.core.model.IArchive;
+import org.eclipse.cdt.core.model.IArchiveContainer;
+import org.eclipse.cdt.core.model.IBinary;
+import org.eclipse.cdt.core.model.IBinaryContainer;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
 import org.eclipse.core.runtime.Adapters;
@@ -29,6 +30,8 @@ import org.eclipse.launchbar.core.ILaunchBarManager;
 import org.eclipse.launchbar.core.ILaunchDescriptor;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.IPageLayout;
+import org.eclipse.ui.IPartListener;
+import org.eclipse.ui.IPartService;
 import org.eclipse.ui.ISelectionListener;
 import org.eclipse.ui.ISelectionService;
 import org.eclipse.ui.IWorkbenchPart;
@@ -44,30 +47,60 @@ import org.eclipse.ui.PlatformUI;
  * belongs to the project; otherwise the most recently used descriptor of the
  * project is chosen. Linking never creates descriptors and only changes the
  * active descriptor.
+ * <p>
+ * Only a selection made in Project Explorer links. When Project Explorer is
+ * activated, for example on a perspective switch, the workbench sends its
+ * current selection to the selection listeners again; that is ignored, so that
+ * it does not override a descriptor chosen in the Launch Bar since.
  */
 public class ProjectExplorerLinker {
 
-	/**
-	 * Types of the CDT elements shown under the Binaries and Archives nodes.
-	 * They are matched by name because the Launch Bar does not depend on CDT
-	 * core. Selections of these elements are reserved for executable selection
-	 * and do not trigger linking.
-	 */
-	private static final Set<String> BINARY_ELEMENT_TYPES = Set.of("org.eclipse.cdt.core.model.IBinary", //$NON-NLS-1$
-			"org.eclipse.cdt.core.model.IBinaryContainer", //$NON-NLS-1$
-			"org.eclipse.cdt.core.model.IArchive", //$NON-NLS-1$
-			"org.eclipse.cdt.core.model.IArchiveContainer"); //$NON-NLS-1$
-
 	private final ISelectionService selectionService;
+	private final IPartService partService;
 	private final ILaunchBarManager manager;
 	private final IPreferenceStore store;
 	private final ISelectionListener selectionListener = this::selectionChanged;
 	private final IPropertyChangeListener preferenceListener = this::preferenceChanged;
-	private boolean listening;
+	private final IPartListener partListener = new IPartListener() {
+		@Override
+		public void partActivated(IWorkbenchPart part) {
+			projectExplorerActivated(part);
+		}
 
-	public ProjectExplorerLinker(ISelectionService selectionService, ILaunchBarManager manager,
-			IPreferenceStore store) {
+		@Override
+		public void partBroughtToTop(IWorkbenchPart part) {
+		}
+
+		@Override
+		public void partClosed(IWorkbenchPart part) {
+		}
+
+		@Override
+		public void partDeactivated(IWorkbenchPart part) {
+		}
+
+		@Override
+		public void partOpened(IWorkbenchPart part) {
+		}
+	};
+	private boolean listening;
+	/**
+	 * Set while Project Explorer is being activated, to ignore the selection the
+	 * workbench sends again.
+	 */
+	private boolean activating;
+
+	/**
+	 * @param selectionService the selection service of the workbench window
+	 * @param partService      the part service of the same workbench window
+	 * @param manager          the Launch Bar manager
+	 * @param store            the preference store holding
+	 *                         {@link Activator#PREF_LINK_PROJECT_EXPLORER}
+	 */
+	public ProjectExplorerLinker(ISelectionService selectionService, IPartService partService,
+			ILaunchBarManager manager, IPreferenceStore store) {
 		this.selectionService = selectionService;
+		this.partService = partService;
 		this.manager = manager;
 		this.store = store;
 	}
@@ -86,8 +119,7 @@ public class ProjectExplorerLinker {
 		store.removePropertyChangeListener(preferenceListener);
 		runInUIThread(() -> {
 			if (listening) {
-				selectionService.removePostSelectionListener(IPageLayout.ID_PROJECT_EXPLORER, selectionListener);
-				listening = false;
+				stopListening();
 			}
 		});
 	}
@@ -101,15 +133,40 @@ public class ProjectExplorerLinker {
 	private void updateListening() {
 		boolean enabled = store.getBoolean(Activator.PREF_LINK_PROJECT_EXPLORER);
 		if (enabled && !listening) {
+			partService.addPartListener(partListener);
 			selectionService.addPostSelectionListener(IPageLayout.ID_PROJECT_EXPLORER, selectionListener);
 			listening = true;
 		} else if (!enabled && listening) {
-			selectionService.removePostSelectionListener(IPageLayout.ID_PROJECT_EXPLORER, selectionListener);
-			listening = false;
+			stopListening();
+		}
+	}
+
+	private void stopListening() {
+		selectionService.removePostSelectionListener(IPageLayout.ID_PROJECT_EXPLORER, selectionListener);
+		partService.removePartListener(partListener);
+		listening = false;
+		activating = false;
+	}
+
+	/**
+	 * When a part is activated, the workbench first notifies the part listeners
+	 * and then sends the part's current selection to the selection listeners,
+	 * in the same UI event. That selection is not a change, so the next one
+	 * received during this event is ignored.
+	 */
+	private void projectExplorerActivated(IWorkbenchPart part) {
+		if (part != null && IPageLayout.ID_PROJECT_EXPLORER.equals(part.getSite().getId())) {
+			activating = true;
+			// In case no selection follows
+			PlatformUI.getWorkbench().getDisplay().asyncExec(() -> activating = false);
 		}
 	}
 
 	private void selectionChanged(IWorkbenchPart part, ISelection selection) {
+		if (activating) {
+			activating = false;
+			return;
+		}
 		IProject project = getSelectedProject(selection);
 		if (project == null) {
 			return;
@@ -129,31 +186,20 @@ public class ProjectExplorerLinker {
 	 * Returns the single open project that all selected elements belong to, or
 	 * {@code null} if the selection is empty, spans several projects, or
 	 * contains an element that should not trigger linking.
-	 */
-	public static IProject getSelectedProject(ISelection selection) {
-		return getSelectedProject(selection, ProjectExplorerLinker::isBinaryElement);
-	}
-
-	/**
-	 * As {@link #getSelectedProject(ISelection)}, with the test for CDT binary
-	 * elements supplied by the caller so that it can be tested without CDT.
 	 * <p>
 	 * For a tree selection, such as Project Explorer's, every element on the
 	 * path to a selected element is checked, so that elements nested under a
 	 * Binaries or Archives node (for example the source files listed under a
 	 * binary) are ignored too.
-	 *
-	 * @param selection the selection
-	 * @param isBinary  returns {@code true} for CDT binary and archive elements
 	 */
-	public static IProject getSelectedProject(ISelection selection, Predicate<Object> isBinary) {
+	private static IProject getSelectedProject(ISelection selection) {
 		if (!(selection instanceof IStructuredSelection structuredSelection) || structuredSelection.isEmpty()) {
 			return null;
 		}
 		if (selection instanceof ITreeSelection treeSelection) {
 			for (TreePath path : treeSelection.getPaths()) {
 				for (int i = 0; i < path.getSegmentCount(); i++) {
-					if (isBinary.test(path.getSegment(i))) {
+					if (isBinaryElement(path.getSegment(i))) {
 						return null;
 					}
 				}
@@ -161,7 +207,7 @@ public class ProjectExplorerLinker {
 		}
 		IProject result = null;
 		for (Object element : structuredSelection) {
-			IProject project = element != null && isBinary.test(element) ? null : getProject(element);
+			IProject project = getProject(element);
 			if (project == null) {
 				return null;
 			}
@@ -179,7 +225,7 @@ public class ProjectExplorerLinker {
 	 * element is a working set, a CDT binary element, or does not resolve to an
 	 * open project.
 	 */
-	public static IProject getProject(Object element) {
+	private static IProject getProject(Object element) {
 		if (element == null || element instanceof IWorkingSet || isBinaryElement(element)) {
 			return null;
 		}
@@ -201,7 +247,7 @@ public class ProjectExplorerLinker {
 	 * @return the descriptor to make active, or {@code null} to leave the Launch
 	 *         Bar unchanged
 	 */
-	public static ILaunchDescriptor chooseDescriptor(IProject project, ILaunchDescriptor active,
+	private static ILaunchDescriptor chooseDescriptor(IProject project, ILaunchDescriptor active,
 			ILaunchDescriptor[] descriptors) {
 		if (active != null && belongsTo(active, project)) {
 			return null;
@@ -225,7 +271,7 @@ public class ProjectExplorerLinker {
 	 * descriptor that adapts to no project belongs to the projects of its launch
 	 * configuration's mapped resources.
 	 */
-	public static boolean belongsTo(ILaunchDescriptor descriptor, IProject project) {
+	private static boolean belongsTo(ILaunchDescriptor descriptor, IProject project) {
 		IProject descriptorProject = descriptor.getAdapter(IProject.class);
 		if (descriptorProject != null) {
 			return descriptorProject.equals(project);
@@ -248,22 +294,14 @@ public class ProjectExplorerLinker {
 		return false;
 	}
 
-	public static boolean isBinaryElement(Object element) {
-		for (Class<?> cls = element.getClass(); cls != null; cls = cls.getSuperclass()) {
-			if (implementsBinaryType(cls)) {
-				return true;
-			}
-		}
-		return false;
-	}
-
-	private static boolean implementsBinaryType(Class<?> cls) {
-		for (Class<?> iface : cls.getInterfaces()) {
-			if (BINARY_ELEMENT_TYPES.contains(iface.getName()) || implementsBinaryType(iface)) {
-				return true;
-			}
-		}
-		return false;
+	/**
+	 * Returns whether the element is one of the CDT elements shown under the
+	 * Binaries and Archives nodes. Selections of these elements are reserved for
+	 * executable selection and do not trigger linking.
+	 */
+	private static boolean isBinaryElement(Object element) {
+		return element instanceof IBinary || element instanceof IBinaryContainer || element instanceof IArchive
+				|| element instanceof IArchiveContainer;
 	}
 
 	private static void runInUIThread(Runnable runnable) {

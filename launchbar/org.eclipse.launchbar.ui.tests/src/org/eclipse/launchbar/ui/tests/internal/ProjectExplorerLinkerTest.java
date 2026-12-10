@@ -11,9 +11,6 @@
 package org.eclipse.launchbar.ui.tests.internal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
@@ -21,6 +18,11 @@ import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.eclipse.cdt.core.model.IArchive;
+import org.eclipse.cdt.core.model.IArchiveContainer;
+import org.eclipse.cdt.core.model.IBinary;
+import org.eclipse.cdt.core.model.IBinaryContainer;
+import org.eclipse.cdt.core.model.ITranslationUnit;
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IFolder;
 import org.eclipse.core.resources.IProject;
@@ -41,14 +43,30 @@ import org.eclipse.launchbar.core.ILaunchDescriptorType;
 import org.eclipse.launchbar.ui.controls.internal.Activator;
 import org.eclipse.launchbar.ui.controls.internal.ProjectExplorerLinker;
 import org.eclipse.ui.IPageLayout;
+import org.eclipse.ui.IPartListener;
+import org.eclipse.ui.IPartService;
 import org.eclipse.ui.ISelectionListener;
 import org.eclipse.ui.ISelectionService;
+import org.eclipse.ui.IWorkbenchPart;
+import org.eclipse.ui.IWorkbenchPartSite;
 import org.eclipse.ui.IWorkingSet;
 import org.eclipse.ui.PlatformUI;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/**
+ * JUnit 5 unit tests for {@link ProjectExplorerLinker}. The linker is driven
+ * through a fake selection service, part service and Launch Bar manager, so no
+ * workbench UI is involved. The fakes call the linker in the UI thread, as the
+ * workbench does.
+ * <p>
+ * Unless a test sets up its own descriptors, the active descriptor belongs to
+ * no project, project A has descriptor {@code descA} and project B has
+ * {@code descB}. A selection that resolves to the wrong project therefore
+ * activates the wrong descriptor, and one that should be ignored activates
+ * nothing.
+ */
 public class ProjectExplorerLinkerTest {
 
 	private IProject projectA;
@@ -59,7 +77,12 @@ public class ProjectExplorerLinkerTest {
 	private PreferenceStore store;
 	private FakeLaunchBarManager manager;
 	private FakeSelectionService selectionService;
+	private FakePartService partService;
 	private ProjectExplorerLinker linker;
+
+	private ILaunchDescriptor other;
+	private ILaunchDescriptor descA;
+	private ILaunchDescriptor descB;
 
 	@BeforeEach
 	public void setUp() throws CoreException {
@@ -74,6 +97,13 @@ public class ProjectExplorerLinkerTest {
 		store.setDefault(Activator.PREF_LINK_PROJECT_EXPLORER, false);
 		manager = new FakeLaunchBarManager();
 		selectionService = new FakeSelectionService();
+		partService = new FakePartService(selectionService);
+
+		other = new TestDescriptor("other", null); //$NON-NLS-1$
+		descA = new TestDescriptor("descA", projectA); //$NON-NLS-1$
+		descB = new TestDescriptor("descB", projectB); //$NON-NLS-1$
+		manager.descriptors = new ILaunchDescriptor[] { other, descB, descA };
+		manager.active = other;
 	}
 
 	@AfterEach
@@ -94,161 +124,227 @@ public class ProjectExplorerLinkerTest {
 		return project;
 	}
 
+	private void startLinker() {
+		linker = new ProjectExplorerLinker(selectionService.asService(), partService.asService(), manager.asManager(),
+				store);
+		linker.start();
+	}
+
+	private void startLinking() {
+		store.setValue(Activator.PREF_LINK_PROJECT_EXPLORER, true);
+		startLinker();
+	}
+
+	/**
+	 * Selects in the fake Project Explorer and returns the descriptors made
+	 * active as a result.
+	 */
+	private List<ILaunchDescriptor> select(ISelection selection) {
+		manager.activated.clear();
+		selectionService.select(selection);
+		return new ArrayList<>(manager.activated);
+	}
+
 	// Selection resolution
 
 	@Test
-	public void projectFolderAndFileResolveToProject() {
-		assertEquals(projectA, ProjectExplorerLinker.getSelectedProject(new StructuredSelection(projectA)));
-		assertEquals(projectA, ProjectExplorerLinker.getSelectedProject(new StructuredSelection(folderA)));
-		assertEquals(projectA, ProjectExplorerLinker.getSelectedProject(new StructuredSelection(fileA)));
+	public void projectFolderAndFileSwitchToTheirProject() {
+		startLinking();
+		assertEquals(List.of(descA), select(new StructuredSelection(projectA)));
+		manager.active = other;
+		assertEquals(List.of(descA), select(new StructuredSelection(folderA)));
+		manager.active = other;
+		assertEquals(List.of(descA), select(new StructuredSelection(fileA)));
+		assertEquals(List.of(descB), select(new StructuredSelection(projectB)));
 	}
 
 	@Test
-	public void severalResourcesInOneProjectResolveToThatProject() {
-		ISelection selection = new StructuredSelection(new Object[] { projectA, folderA, fileA });
-		assertEquals(projectA, ProjectExplorerLinker.getSelectedProject(selection));
+	public void severalResourcesInOneProjectSwitchToThatProject() {
+		startLinking();
+		assertEquals(List.of(descA), select(new StructuredSelection(new Object[] { projectA, folderA, fileA })));
 	}
 
 	@Test
 	public void selectionSpanningProjectsIsIgnored() {
-		ISelection selection = new StructuredSelection(new Object[] { fileA, projectB });
-		assertNull(ProjectExplorerLinker.getSelectedProject(selection));
+		startLinking();
+		assertEquals(List.of(), select(new StructuredSelection(new Object[] { fileA, projectB })));
 	}
 
 	@Test
 	public void emptySelectionIsIgnored() {
-		assertNull(ProjectExplorerLinker.getSelectedProject(StructuredSelection.EMPTY));
-		assertNull(ProjectExplorerLinker.getSelectedProject(null));
+		startLinking();
+		assertEquals(List.of(), select(StructuredSelection.EMPTY));
 	}
 
 	@Test
 	public void closedProjectIsIgnored() throws CoreException {
 		projectB.close(null);
-		assertNull(ProjectExplorerLinker.getSelectedProject(new StructuredSelection(projectB)));
+		startLinking();
+		assertEquals(List.of(), select(new StructuredSelection(projectB)));
 	}
 
 	@Test
 	public void workingSetIsIgnored() {
 		IWorkingSet workingSet = PlatformUI.getWorkbench().getWorkingSetManager().createWorkingSet("linkerTestSet", //$NON-NLS-1$
 				new IAdaptable[] { projectA });
-		assertNull(ProjectExplorerLinker.getSelectedProject(new StructuredSelection(workingSet)));
+		startLinking();
+		assertEquals(List.of(), select(new StructuredSelection(workingSet)));
 	}
 
 	@Test
 	public void workspaceRootIsIgnored() {
-		assertNull(ProjectExplorerLinker
-				.getSelectedProject(new StructuredSelection(ResourcesPlugin.getWorkspace().getRoot())));
+		startLinking();
+		assertEquals(List.of(), select(new StructuredSelection(ResourcesPlugin.getWorkspace().getRoot())));
 	}
 
 	@Test
-	public void binaryElementIsIgnored() {
-		Object binary = new Object();
-		assertNull(ProjectExplorerLinker.getSelectedProject(new StructuredSelection(binary), e -> e == binary));
+	public void cdtElementOfProjectSwitchesToIt() {
+		// Shows that the CDT element doubles below adapt to a file of project A
+		startLinking();
+		assertEquals(List.of(descA), select(new StructuredSelection(cdtElement(ITranslationUnit.class, fileA))));
+	}
+
+	@Test
+	public void binaryElementsAreIgnored() {
+		startLinking();
+		for (Class<?> type : List.of(IBinary.class, IBinaryContainer.class, IArchive.class, IArchiveContainer.class)) {
+			assertEquals(List.of(), select(new StructuredSelection(cdtElement(type, fileA))), type.getSimpleName());
+		}
 	}
 
 	@Test
 	public void elementNestedUnderBinaryIsIgnored() {
+		startLinking();
 		// e.g. a source file listed under a binary in the Binaries node
-		Object binary = new Object();
-		TreePath underBinary = new TreePath(new Object[] { projectA, binary, fileA });
-		assertNull(ProjectExplorerLinker.getSelectedProject(new TreeSelection(underBinary), e -> e == binary));
+		Object binary = cdtElement(IBinary.class, fileA);
+		assertEquals(List.of(), select(new TreeSelection(new TreePath(new Object[] { projectA, binary, fileA }))));
 
 		// the same file selected from its normal location still links
-		TreePath normalPath = new TreePath(new Object[] { projectA, folderA, fileA });
-		assertEquals(projectA,
-				ProjectExplorerLinker.getSelectedProject(new TreeSelection(normalPath), e -> e == binary));
+		assertEquals(List.of(descA),
+				select(new TreeSelection(new TreePath(new Object[] { projectA, folderA, fileA }))));
 	}
 
 	// Descriptor choice
 
 	@Test
 	public void activeDescriptorOfSelectedProjectIsKept() {
-		ILaunchDescriptor activeA = new TestDescriptor("activeA", projectA); //$NON-NLS-1$
 		ILaunchDescriptor otherA = new TestDescriptor("otherA", projectA); //$NON-NLS-1$
-		assertNull(
-				ProjectExplorerLinker.chooseDescriptor(projectA, activeA, new ILaunchDescriptor[] { otherA, activeA }));
+		manager.descriptors = new ILaunchDescriptor[] { otherA, descA };
+		manager.active = descA;
+		startLinking();
+		assertEquals(List.of(), select(new StructuredSelection(fileA)));
 	}
 
 	@Test
 	public void mostRecentlyUsedDescriptorOfProjectIsChosen() {
-		ILaunchDescriptor activeB = new TestDescriptor("activeB", projectB); //$NON-NLS-1$
 		ILaunchDescriptor recentA = new TestDescriptor("recentA", projectA); //$NON-NLS-1$
 		ILaunchDescriptor olderA = new TestDescriptor("olderA", projectA); //$NON-NLS-1$
 		// getLaunchDescriptors() returns descriptors most recently used first
-		ILaunchDescriptor[] descriptors = { activeB, recentA, olderA };
-		assertSame(recentA, ProjectExplorerLinker.chooseDescriptor(projectA, activeB, descriptors));
+		manager.descriptors = new ILaunchDescriptor[] { descB, recentA, olderA };
+		manager.active = descB;
+		startLinking();
+		assertEquals(List.of(recentA), select(new StructuredSelection(fileA)));
 	}
 
 	@Test
 	public void projectWithoutDescriptorLeavesLaunchBarUnchanged() {
-		ILaunchDescriptor activeB = new TestDescriptor("activeB", projectB); //$NON-NLS-1$
-		assertNull(ProjectExplorerLinker.chooseDescriptor(projectA, activeB, new ILaunchDescriptor[] { activeB }));
+		manager.descriptors = new ILaunchDescriptor[] { other, descB };
+		startLinking();
+		assertEquals(List.of(), select(new StructuredSelection(fileA)));
 	}
 
 	@Test
 	public void descriptorBelongsToProjectThroughMappedResources() {
-		ILaunchConfiguration config = launchConfigurationMappedTo(fileA);
-		ILaunchDescriptor descriptor = new TestDescriptor("configA", null, config); //$NON-NLS-1$
-		assertTrue(ProjectExplorerLinker.belongsTo(descriptor, projectA));
-		assertFalse(ProjectExplorerLinker.belongsTo(descriptor, projectB));
+		ILaunchDescriptor configA = new TestDescriptor("configA", null, launchConfigurationMappedTo(fileA)); //$NON-NLS-1$
+		manager.descriptors = new ILaunchDescriptor[] { other, configA };
+		startLinking();
+		assertEquals(List.of(), select(new StructuredSelection(projectB)));
+		assertEquals(List.of(configA), select(new StructuredSelection(projectA)));
 	}
 
 	@Test
 	public void adaptedProjectTakesPrecedenceOverMappedResources() {
 		// adapts to project A, but its launch configuration maps a resource in project B
-		ILaunchConfiguration config = launchConfigurationMappedTo(projectB);
-		ILaunchDescriptor descriptor = new TestDescriptor("descA", projectA, config); //$NON-NLS-1$
-		assertTrue(ProjectExplorerLinker.belongsTo(descriptor, projectA));
-		assertFalse(ProjectExplorerLinker.belongsTo(descriptor, projectB));
+		ILaunchDescriptor mixed = new TestDescriptor("mixed", projectA, launchConfigurationMappedTo(projectB)); //$NON-NLS-1$
+		manager.descriptors = new ILaunchDescriptor[] { other, mixed };
+		startLinking();
+		assertEquals(List.of(), select(new StructuredSelection(projectB)));
+		assertEquals(List.of(mixed), select(new StructuredSelection(projectA)));
 	}
 
 	// Listener and preference behaviour
 
 	@Test
 	public void linkingIsOffByDefault() {
-		linker = new ProjectExplorerLinker(selectionService.asService(), manager.asManager(), store);
-		linker.start();
+		startLinker();
 		assertTrue(selectionService.listeners.isEmpty());
+		assertTrue(partService.listeners.isEmpty());
 	}
 
 	@Test
 	public void turningLinkingOnDoesNotChangeLaunchBar() {
-		linker = new ProjectExplorerLinker(selectionService.asService(), manager.asManager(), store);
-		linker.start();
+		startLinker();
 		store.setValue(Activator.PREF_LINK_PROJECT_EXPLORER, true);
 		assertEquals(1, selectionService.listeners.size());
+		assertEquals(1, partService.listeners.size());
 		assertTrue(manager.activated.isEmpty());
 	}
 
 	@Test
 	public void selectionUpdatesLaunchBarWhenLinkingIsOn() {
-		ILaunchDescriptor descB = new TestDescriptor("descB", projectB); //$NON-NLS-1$
-		ILaunchDescriptor descA = new TestDescriptor("descA", projectA); //$NON-NLS-1$
-		manager.descriptors = new ILaunchDescriptor[] { descB, descA };
 		manager.active = descB;
-		store.setValue(Activator.PREF_LINK_PROJECT_EXPLORER, true);
-		linker = new ProjectExplorerLinker(selectionService.asService(), manager.asManager(), store);
-		linker.start();
+		startLinking();
 
-		selectionService.select(new StructuredSelection(fileA));
-		assertEquals(List.of(descA), manager.activated);
+		assertEquals(List.of(descA), select(new StructuredSelection(fileA)));
 
 		// Selecting another resource in the same project changes nothing
-		selectionService.select(new StructuredSelection(folderA));
-		assertEquals(List.of(descA), manager.activated);
+		assertEquals(List.of(), select(new StructuredSelection(folderA)));
 	}
 
 	@Test
 	public void turningLinkingOffStopsUpdates() {
-		ILaunchDescriptor descA = new TestDescriptor("descA", projectA); //$NON-NLS-1$
-		manager.descriptors = new ILaunchDescriptor[] { descA };
-		store.setValue(Activator.PREF_LINK_PROJECT_EXPLORER, true);
-		linker = new ProjectExplorerLinker(selectionService.asService(), manager.asManager(), store);
-		linker.start();
+		startLinking();
 
 		store.setValue(Activator.PREF_LINK_PROJECT_EXPLORER, false);
 		assertTrue(selectionService.listeners.isEmpty());
+		assertTrue(partService.listeners.isEmpty());
 		assertTrue(manager.activated.isEmpty());
+	}
+
+	@Test
+	public void selectionSentAgainOnActivationIsIgnored() {
+		startLinking();
+		assertEquals(List.of(descA), select(new StructuredSelection(fileA)));
+
+		// The user then chooses project B's descriptor in the Launch Bar
+		manager.active = descB;
+
+		// Activating Project Explorer, for example on a perspective switch, sends
+		// its current selection again
+		manager.activated.clear();
+		partService.activate(FakePartService.PROJECT_EXPLORER, true);
+		assertEquals(List.of(), manager.activated);
+
+		// Clicking the selected file again is a selection made by the user
+		assertEquals(List.of(descA), select(new StructuredSelection(fileA)));
+	}
+
+	@Test
+	public void activatingAnotherPartIgnoresNothing() {
+		startLinking();
+		partService.activate("org.eclipse.ui.views.ProblemView", false); //$NON-NLS-1$
+		assertEquals(List.of(descA), select(new StructuredSelection(fileA)));
+	}
+
+	@Test
+	public void activationWithoutSelectionIgnoresNothingLater() {
+		startLinking();
+		// Project Explorer activated, but no selection sent
+		partService.activate(FakePartService.PROJECT_EXPLORER, false);
+		// Let the UI thread run what the activation scheduled
+		PlatformUI.getWorkbench().getDisplay().syncExec(() -> {
+		});
+		assertEquals(List.of(descA), select(new StructuredSelection(fileA)));
 	}
 
 	// Test doubles
@@ -260,6 +356,30 @@ public class ProjectExplorerLinkerTest {
 						return new IResource[] { resource };
 					}
 					return null;
+				});
+	}
+
+	/**
+	 * Returns an element of the given CDT model type that adapts to the
+	 * resource, as real CDT elements do.
+	 */
+	private static Object cdtElement(Class<?> type, IResource resource) {
+		return Proxy.newProxyInstance(ProjectExplorerLinkerTest.class.getClassLoader(), new Class<?>[] { type },
+				(proxy, method, args) -> {
+					switch (method.getName()) {
+					case "getAdapter": //$NON-NLS-1$
+						return ((Class<?>) args[0]).isInstance(resource) ? resource : null;
+					case "getResource": //$NON-NLS-1$
+						return resource;
+					case "equals": //$NON-NLS-1$
+						return proxy == args[0];
+					case "hashCode": //$NON-NLS-1$
+						return System.identityHashCode(proxy);
+					case "toString": //$NON-NLS-1$
+						return type.getSimpleName() + " " + resource.getName(); //$NON-NLS-1$
+					default:
+						return method.getReturnType() == boolean.class ? Boolean.FALSE : null;
+					}
 				});
 	}
 
@@ -298,6 +418,11 @@ public class ProjectExplorerLinkerTest {
 			}
 			return super.getAdapter(adapter);
 		}
+
+		@Override
+		public String toString() {
+			return name;
+		}
 	}
 
 	/** Records the descriptors made active; other manager methods do nothing. */
@@ -325,9 +450,13 @@ public class ProjectExplorerLinkerTest {
 		}
 	}
 
-	/** Records Project Explorer post-selection listeners and lets tests fire selections. */
+	/**
+	 * Records Project Explorer post-selection listeners, holds the current Project
+	 * Explorer selection, and lets tests fire selections.
+	 */
 	private static class FakeSelectionService {
 		final List<ISelectionListener> listeners = new ArrayList<>();
+		ISelection current;
 
 		ISelectionService asService() {
 			return (ISelectionService) Proxy.newProxyInstance(ProjectExplorerLinkerTest.class.getClassLoader(),
@@ -344,9 +473,66 @@ public class ProjectExplorerLinkerTest {
 		}
 
 		void select(ISelection selection) {
+			current = selection;
+			PlatformUI.getWorkbench().getDisplay().syncExec(() -> send(selection));
+		}
+
+		/** Sends the selection to the listeners; call in the UI thread. */
+		void send(ISelection selection) {
 			for (ISelectionListener listener : new ArrayList<>(listeners)) {
 				listener.selectionChanged(null, selection);
 			}
+		}
+	}
+
+	/** Records part listeners and lets tests activate parts as the workbench does. */
+	private static class FakePartService {
+		static final String PROJECT_EXPLORER = IPageLayout.ID_PROJECT_EXPLORER;
+
+		final List<IPartListener> listeners = new ArrayList<>();
+		private final FakeSelectionService selectionService;
+
+		FakePartService(FakeSelectionService selectionService) {
+			this.selectionService = selectionService;
+		}
+
+		IPartService asService() {
+			return (IPartService) Proxy.newProxyInstance(ProjectExplorerLinkerTest.class.getClassLoader(),
+					new Class<?>[] { IPartService.class }, (proxy, method, args) -> {
+						if (method.getName().equals("addPartListener") && args[0] instanceof IPartListener listener) { //$NON-NLS-1$
+							listeners.add(listener);
+						} else if (method.getName().equals("removePartListener")) { //$NON-NLS-1$
+							listeners.remove(args[0]);
+						}
+						return null;
+					});
+		}
+
+		/**
+		 * Activates the part with the given id. As the workbench does, the part
+		 * listeners are notified first and then, in the same UI event, the
+		 * selection listeners are sent Project Explorer's current selection if
+		 * {@code sendSelection}.
+		 */
+		void activate(String id, boolean sendSelection) {
+			IWorkbenchPart part = part(id);
+			PlatformUI.getWorkbench().getDisplay().syncExec(() -> {
+				for (IPartListener listener : new ArrayList<>(listeners)) {
+					listener.partActivated(part);
+				}
+				if (sendSelection) {
+					selectionService.send(selectionService.current);
+				}
+			});
+		}
+
+		private static IWorkbenchPart part(String id) {
+			IWorkbenchPartSite site = (IWorkbenchPartSite) Proxy.newProxyInstance(
+					ProjectExplorerLinkerTest.class.getClassLoader(), new Class<?>[] { IWorkbenchPartSite.class },
+					(proxy, method, args) -> method.getName().equals("getId") ? id : null); //$NON-NLS-1$
+			return (IWorkbenchPart) Proxy.newProxyInstance(ProjectExplorerLinkerTest.class.getClassLoader(),
+					new Class<?>[] { IWorkbenchPart.class },
+					(proxy, method, args) -> method.getName().equals("getSite") ? site : null); //$NON-NLS-1$
 		}
 	}
 }

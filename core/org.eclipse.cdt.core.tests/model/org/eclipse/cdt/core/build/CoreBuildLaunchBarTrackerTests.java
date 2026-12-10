@@ -30,11 +30,13 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
+import org.eclipse.cdt.cmake.core.CMakeBuildConfiguration;
 import org.eclipse.cdt.cmake.core.CMakeNature;
 import org.eclipse.cdt.core.CCProjectNature;
 import org.eclipse.cdt.core.CProjectNature;
 import org.eclipse.cdt.core.testplugin.ResourceHelper;
 import org.eclipse.cdt.core.testplugin.util.BaseTestCase5;
+import org.eclipse.cdt.core.testplugin.util.HeadlessConsoleExtension;
 import org.eclipse.cdt.debug.core.CDebugCorePlugin;
 import org.eclipse.cdt.debug.core.launch.CoreBuildLaunchBarTracker;
 import org.eclipse.cdt.internal.core.build.CBuildConfigurationManager;
@@ -60,11 +62,13 @@ import org.eclipse.launchbar.core.target.ILaunchTargetManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Tests for {@link CoreBuildLaunchBarTracker}, see
  * <a href="https://github.com/eclipse-cdt/cdt/issues/1542">#1542</a>.
  */
+@ExtendWith(HeadlessConsoleExtension.class)
 public class CoreBuildLaunchBarTrackerTests extends BaseTestCase5 {
 	private static final long TIMEOUT_MS = 5000;
 	private static final String TC_BUILD_CONFIG_NAME_FRAGMENT = "MockToolchain"; //$NON-NLS-1$
@@ -381,6 +385,8 @@ public class CoreBuildLaunchBarTrackerTests extends BaseTestCase5 {
 
 	private static void waitForLaunchBarTracker() throws InterruptedException {
 		Job.getJobManager().join(CoreBuildLaunchBarTracker.JOB_FAMILY_CORE_BUILD_LAUNCH_BAR_TRACKER, null);
+		// Wait for CMake configure job as well as its project rule would block the next tracker job
+		Job.getJobManager().join(CMakeBuildConfiguration.class, null);
 	}
 
 	/**

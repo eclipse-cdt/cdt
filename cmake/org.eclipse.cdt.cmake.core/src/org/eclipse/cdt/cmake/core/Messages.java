@@ -26,6 +26,8 @@ public class Messages extends NLS {
 	public static String CMakeBuildConfiguration_BuildComplete;
 	public static String CMakeBuildConfiguration_Cleaning;
 	public static String CMakeBuildConfiguration_Configuring;
+	public static String CMakeBuildConfiguration_ConfiguringJob;
+	public static String CMakeBuildConfiguration_ConfiguringJob_Error;
 	public static String CMakeBuildConfiguration_ExitFailure;
 	public static String CMakeBuildConfiguration_NotFound;
 	public static String CMakeBuildConfiguration_Failure;

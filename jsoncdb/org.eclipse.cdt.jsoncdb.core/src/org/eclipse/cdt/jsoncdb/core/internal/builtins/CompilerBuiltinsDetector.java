@@ -95,6 +95,15 @@ public class CompilerBuiltinsDetector {
 	 */
 	public IRawSourceFileInfo detectBuiltins(IProject project, java.nio.file.Path buildDirectory,
 			ICommandLauncher launcher, IConsole console, IProgressMonitor monitor) throws CoreException {
+		IRawSourceFileInfo result = doDetectBuiltins(project, buildDirectory, launcher, console, monitor);
+		// #1591: The empty input file is only needed while the compiler runs, remove it after finishing
+		// to avoid out-of-sync with the indexer
+		deleteInputFile();
+		return result;
+	}
+
+	private IRawSourceFileInfo doDetectBuiltins(IProject project, java.nio.file.Path buildDirectory,
+			ICommandLauncher launcher, IConsole console, IProgressMonitor monitor) throws CoreException {
 		this.project = Objects.requireNonNull(project, "project"); //$NON-NLS-1$
 		this.buildDirectory = Objects.requireNonNull(buildDirectory, "buildDirectory"); //$NON-NLS-1$
 
@@ -260,8 +269,7 @@ public class CompilerBuiltinsDetector {
 	 * @return the full file system path of the source file
 	 */
 	private String getInputFile() {
-		String specFileName = "detect_compiler_builtins" + '.' + sourceFileExtension; //$NON-NLS-1$
-		java.nio.file.Path specFile = buildDirectory.resolve(specFileName);
+		java.nio.file.Path specFile = buildDirectory.resolve(getInputFileName());
 		if (!Files.exists(specFile)) {
 			try {
 				// In the typical case it is sufficient to have an empty file.
@@ -273,6 +281,18 @@ public class CompilerBuiltinsDetector {
 		}
 
 		return specFile.toString();
+	}
+
+	private String getInputFileName() {
+		return "detect_compiler_builtins" + '.' + sourceFileExtension; //$NON-NLS-1$
+	}
+
+	private void deleteInputFile() {
+		try {
+			Files.deleteIfExists(buildDirectory.resolve(getInputFileName()));
+		} catch (IOException e) {
+			Plugin.getDefault().getLog().log(new Status(IStatus.ERROR, Plugin.PLUGIN_ID, "deleteInputFile()", e)); //$NON-NLS-1$
+		}
 	}
 
 	private void createMarker(String message) throws CoreException {

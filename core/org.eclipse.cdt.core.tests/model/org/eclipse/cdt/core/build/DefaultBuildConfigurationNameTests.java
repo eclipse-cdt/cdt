@@ -29,6 +29,7 @@ import org.eclipse.cdt.core.CProjectNature;
 import org.eclipse.cdt.core.autotools.core.AutotoolsBuildConfigurationProvider;
 import org.eclipse.cdt.core.testplugin.ResourceHelper;
 import org.eclipse.cdt.core.testplugin.util.BaseTestCase5;
+import org.eclipse.cdt.core.testplugin.util.HeadlessConsoleExtension;
 import org.eclipse.cdt.debug.core.CDebugCorePlugin;
 import org.eclipse.cdt.debug.core.launch.CoreBuildLaunchBarTracker;
 import org.eclipse.cdt.internal.core.build.CBuildConfigurationManager;
@@ -48,6 +49,7 @@ import org.eclipse.launchbar.core.target.ILaunchTargetManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
@@ -59,6 +61,7 @@ import org.mockito.stubbing.Answer;
  * @see {@link DefaultBuildConfigurationNameTestsNoToolchains}
  *
  */
+@ExtendWith(HeadlessConsoleExtension.class)
 public class DefaultBuildConfigurationNameTests extends BaseTestCase5 {
 	private static final String TC_BUILD_CONFIG_NAME_FRAGMENT = "MockToolchainBuildConfigName";
 	private IProject project;

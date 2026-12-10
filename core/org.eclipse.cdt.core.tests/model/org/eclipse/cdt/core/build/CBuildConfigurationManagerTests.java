@@ -32,6 +32,7 @@ import org.eclipse.cdt.core.CProjectNature;
 import org.eclipse.cdt.core.parser.IScannerInfoProvider;
 import org.eclipse.cdt.core.testplugin.ResourceHelper;
 import org.eclipse.cdt.core.testplugin.util.BaseTestCase5;
+import org.eclipse.cdt.core.testplugin.util.HeadlessConsoleExtension;
 import org.eclipse.cdt.debug.core.CDebugCorePlugin;
 import org.eclipse.cdt.debug.core.launch.CoreBuildLaunchBarTracker;
 import org.eclipse.cdt.internal.core.build.CBuildConfigurationManager;
@@ -51,7 +52,9 @@ import org.eclipse.launchbar.core.target.ILaunchTargetManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
+@ExtendWith(HeadlessConsoleExtension.class)
 public class CBuildConfigurationManagerTests extends BaseTestCase5 {
 
 	private static final long DEADLOCK_TIMEOUT_MS = 20000;

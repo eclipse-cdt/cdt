@@ -9,7 +9,7 @@ pipeline {
     buildDiscarder(logRotator(numToKeepStr: '10', artifactNumToKeepStr: '2'))
   }
   triggers {
-    cron('H H * * *')
+    cron('H H * * 0')
   }
   stages {
     stage('initialize PGP') {

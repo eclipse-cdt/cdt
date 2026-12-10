@@ -17,6 +17,7 @@ import java.util.Map;
 
 import org.eclipse.cdt.cmake.core.CMakeBuildConfiguration;
 import org.eclipse.cdt.cmake.core.CMakeBuildConfigurationProvider;
+import org.eclipse.cdt.cmake.core.internal.CMakeUtils;
 import org.eclipse.cdt.cmake.core.properties.CMakeGenerator;
 import org.eclipse.cdt.core.build.ICBuildConfiguration;
 import org.eclipse.cdt.launch.ui.corebuild.CommonBuildTab;
@@ -189,7 +190,8 @@ public class CMakeBuildTab extends CommonBuildTab {
 	 * configures silently if not configured, otherwise asks whether to re-configure from scratch.
 	 */
 	private void scheduleConfigure() {
-		if (!(getLaunchConfigurationDialog() instanceof Window dialog && dialog.getReturnCode() == Window.OK
+		if (!CMakeUtils.isAutoConfigureEnabled() || !(getLaunchConfigurationDialog() instanceof Window dialog
+				&& dialog.getReturnCode() == Window.OK
 				&& getBuildConfiguration() instanceof CMakeBuildConfiguration config
 				&& (config != initialBuildConfig || !getCMakeConfigureValues(config).equals(initialConfigureValues)))) {
 			return;

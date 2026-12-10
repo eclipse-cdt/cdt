@@ -36,6 +36,8 @@ public class Messages extends NLS {
 	public static String CMakeBuildTab_useDefaultCmakeSettingsTip;
 	public static String CMakeBuildTab_UsedForLaunchMode;
 	public static String CMakePreferencePage_Add;
+	public static String CMakePreferencePage_AutoConfigure;
+	public static String CMakePreferencePage_AutoConfigureTooltip;
 	public static String CMakePreferencePage_ConfirmRemoveDesc;
 	public static String CMakePreferencePage_ConfirmRemoveTitle;
 	public static String CMakePreferencePage_Files;

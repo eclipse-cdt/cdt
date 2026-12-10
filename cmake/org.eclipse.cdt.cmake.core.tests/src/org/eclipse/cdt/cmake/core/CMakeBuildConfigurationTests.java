@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.eclipse.cdt.cmake.core.internal.Activator;
+import org.eclipse.cdt.cmake.core.internal.CMakeUtils;
 import org.eclipse.cdt.cmake.core.properties.CMakeGenerator;
 import org.eclipse.cdt.cmake.core.properties.ICMakeGenerator;
 import org.eclipse.cdt.cmake.core.properties.ICMakeProperties;
@@ -498,7 +499,7 @@ public class CMakeBuildConfigurationTests extends BaseTestCase5 {
 
 	/**
 	 * Test that {@link CMakeBuildConfiguration#setActive()} schedules configuring only when the project has a
-	 * CMakeLists.txt.
+	 * CMakeLists.txt and auto configure is enabled.
 	 */
 	@Test
 	public void setActiveConfiguresOnlyWithCMakeLists() throws Exception {
@@ -512,9 +513,15 @@ public class CMakeBuildConfigurationTests extends BaseTestCase5 {
 			assertThat(Job.getJobManager().find(CMakeBuildConfiguration.class).length, is(0));
 
 			project.getFile("CMakeLists.txt").create(new byte[0], true, false, null);
+			CMakeUtils.setAutoConfigureEnabled(false);
+			cmBuildConfig.setActive();
+			assertThat(Job.getJobManager().find(CMakeBuildConfiguration.class).length, is(0));
+
+			CMakeUtils.setAutoConfigureEnabled(true);
 			cmBuildConfig.setActive();
 			assertThat(Job.getJobManager().find(CMakeBuildConfiguration.class).length, is(1));
 		} finally {
+			CMakeUtils.setAutoConfigureEnabled(true);
 			// Only scheduling matters here, so don't let CMake run
 			Job.getJobManager().cancel(CMakeBuildConfiguration.class);
 			Job.getJobManager().endRule(project);

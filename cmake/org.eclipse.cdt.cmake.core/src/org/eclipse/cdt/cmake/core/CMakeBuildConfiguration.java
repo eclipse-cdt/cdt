@@ -431,8 +431,8 @@ public class CMakeBuildConfiguration extends CBuildConfiguration implements ICMa
 	public void setActive() {
 		super.setActive();
 		try {
-			// Only run if project contains "CMakeLists.txt"
-			if (getProject().getFile("CMakeLists.txt").exists()) { //$NON-NLS-1$
+			// Only run if enabled and project contains "CMakeLists.txt"
+			if (CMakeUtils.isAutoConfigureEnabled() && getProject().getFile("CMakeLists.txt").exists()) { //$NON-NLS-1$
 				scheduleConfigure(false);
 			}
 		} catch (CoreException e) {

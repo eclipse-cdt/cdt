@@ -19,22 +19,22 @@ Prepare main branch for next release
 - in the root pom.xml update releaseNumberCDT, comparator.repo, api-baseline.repo, api-baseline.repo.simrel, help-docs-eclipserun-repo, and simrel-site with the correct URLs based on what was used above in the target files/setup files
 - Update versions to CDT.
     - Do a find/replace in this document, for example:
-    - 12.7 -> 12.8
-    - 12_7 -> 12_8
+    - 12.7 -> 13.0
+    - 12_7 -> 13_0
     - Then run these useful commands for performing these updates:
 ```
 # Once updated, run the now updated commands:
 CDT_ROOT=$PWD # update if you are not in CDT's root
-find $CDT_ROOT -type f -name pom.xml -exec sed -i s/12.7.0-SNAPSHOT/12.8.0-SNAPSHOT/g {} \;
-find $CDT_ROOT -type f -name feature.xml -exec sed -i s/12.7.0.qualifier/12.8.0.qualifier/g {} \;
-find $CDT_ROOT -type f -name MANIFEST.MF -exec sed -i 's/Bundle-Version: 12.7.0.qualifier/Bundle-Version: 12.8.0.qualifier/g' {} \;
+find $CDT_ROOT -type f -name pom.xml -exec sed -i s/12.7.0-SNAPSHOT/13.0.0-SNAPSHOT/g {} \;
+find $CDT_ROOT -type f -name feature.xml -exec sed -i s/12.7.0.qualifier/13.0.0.qualifier/g {} \;
+find $CDT_ROOT -type f -name MANIFEST.MF -exec sed -i 's/Bundle-Version: 12.7.0.qualifier/Bundle-Version: 13.0.0.qualifier/g' {} \;
 find \
     $CDT_ROOT/debug/org.eclipse.cdt.debug.application/plugin.properties \
     $CDT_ROOT/debug/org.eclipse.cdt.debug.application/plugin.properties \
     $CDT_ROOT/debug/org.eclipse.cdt.debug.application.product/debug.product \
     $CDT_ROOT/doc/org.eclipse.cdt.doc.isv/pom.xml \
     $CDT_ROOT/remote/org.eclipse.remote.doc.isv/pom.xml \
-    -type f -exec sed -i s/12.7.0/12.8.0/g {} \;
+    -type f -exec sed -i s/12.7.0/13.0.0/g {} \;
 ```
 - At the beginning of the calendar year, or on the first edit to `**/*.adoc` files, update the copyright end year in `doc/org.eclipse.cdt.doc.user/adoc-headers.txt` and run `releng/scripts/do_generate_asciidoc.sh` to propagate the change to all the asciidoc files.
 - run check_code_cleanliness to make sure that everything looks good `docker run --rm -it -v $(git rev-parse --show-toplevel):/work -w /work/$(git rev-parse --show-prefix) quay.io/eclipse-cdt/cdt-infra:latest releng/scripts/check_code_cleanliness.sh` - if version bumps are needed, see "bump bundle versions" below
@@ -49,7 +49,7 @@ find \
 - Add new committers (send them private email with draft nomination statement, then start election, trying to time it around a CDT call to ensure maximum engagement on the voting)
 - Retire inactive committers - this happens on occasion, not with each release (past example https://github.com/eclipse-cdt/cdt/issues/1183)
 - Make sure CDT build is green (https://ci.eclipse.org/cdt/job/cdt/job/main/)
-- Create and push a branch of CDT (e.g. `git fetch origin && git checkout origin/main -b cdt_12_8 && git push origin cdt_12_8`)
+- Create and push a branch of CDT (e.g. `git fetch origin && git checkout origin/main -b cdt_13_0 && git push origin cdt_13_0`)
 - On the branch, update cdt.target to the stable/final location for dependencies
     - this is not always possible, especially when we depend on I-builds from platform, in that case use provisional or RC2 I-build and update it again after they release
     - The contents of the `aggrcon` files in https://github.com/eclipse-simrel/simrel.build is useful to know latest p2 URLs for dependencies
@@ -67,7 +67,7 @@ find \
     - "unbump" `org.eclipse.cdt.native.serial`'s dependency on `org.eclipse.cdt.core.native` unless the dependency really needs updating - if it really needs updating `releng/scripts/do_rebuild_natives.sh` will probably fail because the script tries to run just the one bundle, so sees an older version of `org.eclipse.cdt.core.native`.
 - create a PR with all the above against the new branch - see https://github.com/eclipse-cdt/cdt/pull/1184 for a past example
 - merge the PR once it is clean
-- wait for the build on the branch to complete that has this change https://ci.eclipse.org/cdt/job/cdt/job/cdt_12_8/
+- wait for the build on the branch to complete that has this change https://ci.eclipse.org/cdt/job/cdt/job/cdt_13_0/
 - test that the build works with simrel (See https://github.com/eclipse-simrel/ for details of simrel) by pointing cdt.aggrcon to the just-built p2 repo (e.g. https://download.eclipse.org/tools/cdt/builds/cdt/cdt_7/), updating versions and running validate aggregation
 - Ensure release entry on [PMI](https://projects.eclipse.org/projects/tools.cdt) "Release Date" section it says the appropriate "This release is part of Eclipse IDE ??????".
 - Make sure documentation is part of simrel's [help](http://help.eclipse.org).
@@ -78,7 +78,7 @@ find \
 
 ### Items on Release day:
 
-- Tag the release. Example: `git tag -a CDT_12_8_0 sha1ofpromotedbuild -m"CDT 12.8.0" && git push origin CDT_12_8_0`
+- Tag the release. Example: `git tag -a CDT_13_0_0 sha1ofpromotedbuild -m"CDT 13.0.0" && git push origin CDT_13_0_0`
 - [Promote a cdt build from jenkins](https://ci.eclipse.org/cdt/job/promote-a-build/) to releases
     - Description is automatically added to the promote-a-build job and the job it promoted.
     - Add description to the promoted job and ensure it is marked as keep

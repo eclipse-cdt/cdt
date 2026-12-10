@@ -86,6 +86,7 @@ find \
 - Unmark as keep all old Milestone and RC jobs
 - Update or create [composites](https://github.com/eclipse-cdt/cdt/tree/main/releng/download/releases)
     - Include the update to latest URL https://download.eclipse.org/tools/cdt/releases/latest/ to point to latest release
+    - Include copying the new files by adding them to releng/scripts/promote-files-to-download.sh
 - [Promote files to download](https://ci.eclipse.org/cdt/job/promote-files-to-download/) to copy files from the git repo to download.eclipse.org
 - Update Marketplace entries:
     - https://marketplace.eclipse.org/content/complete-eclipse-cc-ide/edit (Complete C/C++ IDE)

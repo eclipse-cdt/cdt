@@ -126,8 +126,8 @@ public class LaunchBarControl implements ILaunchBarListener {
 		if (window == null) {
 			return;
 		}
-		projectExplorerLinker = new ProjectExplorerLinker(window.getSelectionService(), manager,
-				Activator.getDefault().getPreferenceStore());
+		projectExplorerLinker = new ProjectExplorerLinker(window.getSelectionService(), window.getPartService(),
+				manager, Activator.getDefault().getPreferenceStore());
 		projectExplorerLinker.start();
 	}
 

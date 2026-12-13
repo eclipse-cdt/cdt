@@ -283,8 +283,6 @@
         <repository
             url="https://download.eclipse.org/tm4e/snapshots"/>
         <repository
-            url="https://download.eclipse.org/tools/cdt/builds/cdt/main/"/>
-        <repository
             url="https://download.eclipse.org/tools/orbit/simrel/orbit-aggregation/release/latest"/>
         <repository
             url="https://download.eclipse.org/technology/swtbot/releases/latest"/>

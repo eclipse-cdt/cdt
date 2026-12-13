@@ -154,6 +154,7 @@ public class ResourceDescriptionHolder {
 	////			IPath exlusionPaths[] = new IPath[set.size()];
 	//			IPath exlusionPaths[] = new IPath[exclusions.length];
 	////			int k = 0;
+
 	//			int segCount = pi.segmentCount();
 	////			for(Iterator iter = set.iterator(); iter.hasNext(); k++) {
 	////				IPath path = (IPath)iter.next();

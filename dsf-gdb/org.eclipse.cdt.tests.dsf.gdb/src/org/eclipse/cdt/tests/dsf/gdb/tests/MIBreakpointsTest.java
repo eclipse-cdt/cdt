@@ -792,6 +792,7 @@ public class MIBreakpointsTest extends BaseParametrizedTestCase {
 	// }
 	// ========================================================================
 	///////////////////////////////////////////////////////////////////////////
+
 	// Add Breakpoint tests
 	///////////////////////////////////////////////////////////////////////////
 
@@ -1332,6 +1333,7 @@ public class MIBreakpointsTest extends BaseParametrizedTestCase {
 		assertTrue("Did not stop because of the correct breakpoint at line " + LINE_NUMBER_5,
 				((MIBreakpointHitEvent) event).getNumber().equals(ref.getReference()));
 	}
+
 	///////////////////////////////////////////////////////////////////////////
 	// Add Watchpoint tests
 	///////////////////////////////////////////////////////////////////////////
@@ -1495,6 +1497,7 @@ public class MIBreakpointsTest extends BaseParametrizedTestCase {
 		assertTrue("Did not stop because of the watchpoint",
 				((MIWatchpointTriggerEvent) event).getNumber().equals(watchpoint1.getReference()));
 	}
+
 	///////////////////////////////////////////////////////////////////////////
 	// Remove Breakpoint tests
 	///////////////////////////////////////////////////////////////////////////
@@ -1726,6 +1729,7 @@ public class MIBreakpointsTest extends BaseParametrizedTestCase {
 		assertTrue("Did not stop because of the correct breakpoint at line " + LINE_NUMBER_5,
 				((MIBreakpointHitEvent) event).getNumber().equals(ref1.getReference()));
 	}
+
 	///////////////////////////////////////////////////////////////////////////
 	// Breakpoint Update tests
 	///////////////////////////////////////////////////////////////////////////
@@ -2611,6 +2615,7 @@ public class MIBreakpointsTest extends BaseParametrizedTestCase {
 			deleteAllPlatformBreakpoints();
 		}
 	}
+
 	///////////////////////////////////////////////////////////////////////////
 	// Breakpoint Hit tests
 	///////////////////////////////////////////////////////////////////////////

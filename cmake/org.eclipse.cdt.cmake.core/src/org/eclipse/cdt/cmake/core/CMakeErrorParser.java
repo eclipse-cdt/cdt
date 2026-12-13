@@ -136,6 +136,7 @@ public class CMakeErrorParser implements AutoCloseable {
 	////////////////////////////////////////////////////////////////////
 	// inner classes
 	////////////////////////////////////////////////////////////////////
+
 	/**
 	 * Message handler base class. Extracts the source-file name and line-number of errors from the output stream.<p>
 	 * Message matching regexes are taken from cmake code in

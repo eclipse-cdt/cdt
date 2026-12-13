@@ -11,7 +11,7 @@ Require-Bundle: org.eclipse.ui;bundle-version="[3.207.200,4)",
  org.eclipse.jface.text;bundle-version="[3.29.0,4.0.0)",
  org.eclipse.cdt.visualizer.ui;bundle-version="[1.5.400,2)",
  org.eclipse.cdt.visualizer.core;bundle-version="[1.2.200,2)"
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-ActivationPolicy: lazy
 Export-Package: org.eclipse.cdt.visualizer.examples,
  org.eclipse.cdt.visualizer.examples.problemvisualizer,

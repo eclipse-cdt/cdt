@@ -12,7 +12,7 @@ Require-Bundle: org.eclipse.ui;bundle-version="[3.207.200,4)",
  org.eclipse.tools.templates.core;bundle-version="[2.0.0,3)",
  org.eclipse.tools.templates.freemarker;bundle-version="[2.0.0,3)",
  org.eclipse.tools.templates.ui;bundle-version="[2.0.0,3)"
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-ActivationPolicy: lazy
 Bundle-Localization: plugin
 Automatic-Module-Name: org.eclipse.cdt.core.autotools.ui

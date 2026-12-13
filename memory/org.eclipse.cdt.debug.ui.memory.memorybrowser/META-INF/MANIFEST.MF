@@ -12,7 +12,7 @@ Require-Bundle: org.eclipse.ui;bundle-version="[3.207.200,4)",
  org.eclipse.debug.ui;bundle-version="[3.19.0,4.0.0)",
  org.eclipse.cdt.debug.core;bundle-version="[9.0.0,10)",
  org.eclipse.cdt.debug.ui;bundle-version="[8.5.700,9)"
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-ActivationPolicy: lazy
 Export-Package: org.eclipse.cdt.debug.ui.memory.memorybrowser,
  org.eclipse.cdt.debug.ui.memory.memorybrowser.api

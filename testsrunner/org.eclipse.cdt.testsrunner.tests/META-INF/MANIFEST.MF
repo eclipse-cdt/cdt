@@ -13,7 +13,7 @@ Require-Bundle: org.junit;bundle-version="[4.13.2,5)",
  org.eclipse.cdt.testsrunner.gtest;bundle-version="[7.2.200,8)",
  org.eclipse.cdt.testsrunner.tap;bundle-version="[1.2.100,2)"
 Bundle-ActivationPolicy: lazy
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-Vendor: %Bundle-Vendor
 Export-Package: org.eclipse.cdt.testsrunner.core,
  org.eclipse.cdt.testsrunner.test,

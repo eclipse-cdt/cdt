@@ -12,7 +12,7 @@ Require-Bundle: org.eclipse.ui;bundle-version="[3.207.200,4)",
  org.eclipse.launchbar.core;bundle-version="[3.1.0,4.0.0)",
  org.eclipse.launchbar.ui;bundle-version="[2.5.600,3)",
  org.eclipse.launchbar.remote.core;bundle-version="[1.2.100,2)"
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-ActivationPolicy: lazy
 Export-Package: org.eclipse.launchbar.remote.ui
 Automatic-Module-Name: org.eclipse.launchbar.remote.ui

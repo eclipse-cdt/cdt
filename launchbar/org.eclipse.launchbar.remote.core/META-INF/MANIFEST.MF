@@ -8,7 +8,7 @@ Require-Bundle: org.eclipse.ui;bundle-version="[3.207.200,4)",
  org.eclipse.core.runtime;bundle-version="[3.34.0,4.0.0)",
  org.eclipse.launchbar.core;bundle-version="[3.1.0,4.0.0)",
  org.eclipse.remote.core;bundle-version="[4.2.300,5)"
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-ActivationPolicy: lazy
 Export-Package: org.eclipse.launchbar.remote.core,
  org.eclipse.launchbar.remote.core.internal;x-friends:="org.eclipse.launchbar.remote.ui"

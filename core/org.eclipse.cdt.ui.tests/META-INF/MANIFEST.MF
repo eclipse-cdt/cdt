@@ -42,6 +42,6 @@ Require-Bundle: org.eclipse.jface.text;bundle-version="[3.29.0,4.0.0)",
  org.mockito.mockito-core;bundle-version="[5.20.0,6.0.0)"
 Bundle-ActivationPolicy: lazy
 Bundle-Vendor: %providerName
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Automatic-Module-Name: org.eclipse.cdt.ui.tests
 Import-Package: org.junit.jupiter.api;version="[5.9.0,6.0.0)"

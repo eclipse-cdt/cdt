@@ -23,7 +23,7 @@ Require-Bundle: org.eclipse.core.resources,
  junit-jupiter-api
 Bundle-ActivationPolicy: lazy
 Bundle-Vendor: %providerName
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Automatic-Module-Name: org.eclipse.cdt.docker.launcher.test
 Bundle-Localization: plugin
 Import-Package: org.junit.jupiter.api;version="[5.7.0,6.0.0)"

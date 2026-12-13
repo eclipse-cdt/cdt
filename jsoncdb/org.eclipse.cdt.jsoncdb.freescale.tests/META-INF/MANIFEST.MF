@@ -8,4 +8,4 @@ Fragment-Host: org.eclipse.cdt.jsoncdb.freescale
 Import-Package: org.eclipse.cdt.core.settings.model,
  org.junit
 Automatic-Module-Name: org.eclipse.cdt.jsoncdb.freescale.tests
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25

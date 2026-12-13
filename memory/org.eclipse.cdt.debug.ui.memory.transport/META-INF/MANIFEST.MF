@@ -12,7 +12,7 @@ Require-Bundle: org.eclipse.cdt.debug.core.memory;bundle-version="[0.2.100,1)",
  org.eclipse.swt;bundle-version="[3.132.0,4.0.0)",
  org.eclipse.jface;bundle-version="[3.38.0,4.0.0)",
  org.eclipse.ui;bundle-version="[3.207.200,4)"
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-ActivationPolicy: lazy
 Bundle-Activator: org.eclipse.cdt.debug.ui.memory.transport.MemoryTransportPlugin
 Export-Package: org.eclipse.cdt.debug.internal.ui.memory.transport;x-internal:=true,

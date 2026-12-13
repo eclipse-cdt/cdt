@@ -25,7 +25,6 @@ import org.eclipse.cdt.internal.ui.text.folding.DefaultCFoldingStructureProvider
 import org.eclipse.cdt.ui.CUIPlugin;
 import org.eclipse.cdt.ui.PreferenceConstants;
 import org.eclipse.jface.preference.IPreferenceStore;
-import org.eclipse.jface.text.BadLocationException;
 import org.eclipse.jface.text.source.Annotation;
 import org.eclipse.jface.text.source.projection.ProjectionAnnotationModel;
 
@@ -36,7 +35,6 @@ import junit.framework.TestSuite;
  * Code folding tests.
  */
 public class FoldingTest extends FoldingTestBase {
-
 	public static Test suite() {
 		return new TestSuite(FoldingTest.class);
 	}
@@ -76,6 +74,7 @@ public class FoldingTest extends FoldingTestBase {
 
 	//
 	public void testInitialFolding() throws Exception {
+		setTestSourceCommon();
 		PositionAndCollapsed[] actual = getFoldingPositions();
 		PositionAndCollapsed[] expected = new PositionAndCollapsed[] { createPosition(0, 2, 1), createPosition(4, 7),
 				createPosition(9, 12), createPosition(10, 12), createPosition(13, 14), createPosition(15, 27),
@@ -93,7 +92,8 @@ public class FoldingTest extends FoldingTestBase {
 	}
 
 	//
-	public void testToggleFolding_Bug186729() throws BadLocationException {
+	public void testToggleFolding_Bug186729() throws Exception {
+		setTestSourceCommon();
 		fEditor.getAction("FoldingToggle").run();
 		IPreferenceStore store = CUIPlugin.getDefault().getPreferenceStore();
 		store.setValue(PreferenceConstants.EDITOR_FOLDING_PREPROCESSOR_BRANCHES_ENABLED, false);
@@ -113,7 +113,8 @@ public class FoldingTest extends FoldingTestBase {
 	}
 
 	//
-	public void testToggleFoldingNoASTRequired() throws BadLocationException {
+	public void testToggleFoldingNoASTRequired() throws Exception {
+		setTestSourceCommon();
 		fEditor.getAction("FoldingToggle").run();
 		IPreferenceStore store = CUIPlugin.getDefault().getPreferenceStore();
 		store.setValue(PreferenceConstants.EDITOR_FOLDING_STATEMENTS, false);
@@ -147,52 +148,59 @@ public class FoldingTest extends FoldingTestBase {
 		assertEquals(annotations, keys.size());
 	}
 
-	//	int func(const char*);
-	//
-	//	void foo() {
-	//	    if (func("a looooooooooooooooooooooooooong string") == 1) {
-	//	    }
-	//	    if (func("a looooooooooooooooooooooooooong string") == 2) {
-	//	    }
-	//	}
-	public void testStatementsSharingFirst32Chars_507138() throws BadLocationException {
+	public void testStatementsSharingFirst32Chars_507138() throws Exception {
+		setTestSource("""
+				int func(const char*);
+
+				void foo() {
+				    if (func("a looooooooooooooooooooooooooong string") == 1) {
+				    }
+				    if (func("a looooooooooooooooooooooooooong string") == 2) {
+				    }
+				}
+				""");
 		assertNoKeyCollisions();
 	}
 
-	//	bool func();
-	//
-	//	void foo() {
-	//		if (func()) {
-	//		}
-	//		if (func()) {
-	//		}
-	//	}
-	public void testIdenticalStatements_507138() throws BadLocationException {
+	public void testIdenticalStatements_507138() throws Exception {
+		setTestSource("""
+				bool func();
+
+				void foo() {
+					if (func()) {
+					}
+					if (func()) {
+					}
+				}
+				""");
 		assertNoKeyCollisions();
 	}
 
-	///*
-	// * Header comment
-	// */
-	//
-	//// non-doc multiline
-	//// line 2
-	//void func1() {}
-	//
-	///// doc multiline
-	///// line 2
-	//void func2() {}
-	//
-	////
-	//// non-doc multiline (with blank first line)
-	//// line 3
-	//void func3() {}
-	//
-	/////
-	///// doc multiline (with blank first line)
-	///// line 3
-	//void func4() {}
 	public void testCollapseAdjacentSingleLineDocComments() throws Exception {
+		setTestSource("""
+				/*
+				 * Header comment
+				 */
+
+				// non-doc multiline
+				// line 2
+				void func1() {}
+
+				/// doc multiline
+				/// line 2
+				void func2() {}
+
+				//
+				// non-doc multiline (with blank first line)
+				// line 3
+				void func3() {}
+
+				///
+				/// doc multiline (with blank first line)
+				/// line 3
+				void func4() {}
+				""");
+
 		runWithEditorClosed(() -> {
 			setDoctoolToDoxygen();
 		});

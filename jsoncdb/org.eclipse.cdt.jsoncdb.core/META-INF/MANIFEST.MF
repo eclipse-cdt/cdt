@@ -7,7 +7,7 @@ Bundle-SymbolicName: org.eclipse.cdt.jsoncdb.core;singleton:=true
 Bundle-Version: 1.5.0.qualifier
 Bundle-Vendor: %Bundle-Vendor
 Bundle-Localization: plugin
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-ActivationPolicy: lazy
 Bundle-Activator: org.eclipse.cdt.jsoncdb.core.internal.Plugin
 Export-Package: org.eclipse.cdt.jsoncdb.core;uses:="org.eclipse.core.runtime,org.eclipse.cdt.core.settings.model,org.eclipse.cdt.jsoncdb.core.builtins",

@@ -17,7 +17,7 @@ Require-Bundle: org.eclipse.cdt.codan.core;bundle-version="[4.2.300,5)",
  org.eclipse.ui.editors;bundle-version="[3.20.0,4)",
  org.eclipse.ui.ide;bundle-version="[3.22.600,4)",
  org.eclipse.ui.workbench.texteditor;bundle-version="[3.19.200,4)"
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-ActivationPolicy: lazy
 Export-Package: org.eclipse.cdt.codan.internal.ui;x-friends:="org.eclipse.cdt.codan.ui.cxx",
  org.eclipse.cdt.codan.internal.ui.actions;x-friends:="org.eclipse.cdt.codan.ui.cxx",

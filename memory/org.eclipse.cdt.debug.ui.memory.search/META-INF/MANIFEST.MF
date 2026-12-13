@@ -15,7 +15,7 @@ Require-Bundle: org.eclipse.debug.core;bundle-version="[3.23.0,4)",
  org.eclipse.ui;bundle-version="[3.207.200,4)",
  org.eclipse.search;bundle-version="[3.17.200,4)",
  org.eclipse.cdt.debug.ui;bundle-version="[8.5.700,9)"
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Import-Package: org.eclipse.debug.ui.memory
 Eclipse-LazyStart: true
 Automatic-Module-Name: org.eclipse.cdt.debug.ui.memory.search

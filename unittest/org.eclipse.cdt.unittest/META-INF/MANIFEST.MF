@@ -27,4 +27,4 @@ Require-Bundle: org.eclipse.unittest.ui;bundle-version="[1.1.600,2)",
  org.eclipse.ui.workbench.texteditor;bundle-version="[3.19.200,4.0.0)",
  org.eclipse.core.filesystem;bundle-version="[1.11.200,2)",
  org.eclipse.ui.ide;bundle-version="[3.22.600,4.0.0)"
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25

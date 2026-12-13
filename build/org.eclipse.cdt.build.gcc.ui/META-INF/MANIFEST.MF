@@ -10,7 +10,7 @@ Require-Bundle: org.eclipse.ui;bundle-version="[3.207.200,4)",
  org.eclipse.cdt.ui;bundle-version="[9.1.0,10.0.0)",
  org.eclipse.cdt.build.gcc.core;bundle-version="[2.1.500,3)",
  org.eclipse.cdt.core;bundle-version="[9.3.0,10.0.0)"
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-ActivationPolicy: lazy
 Automatic-Module-Name: org.eclipse.cdt.build.gcc.ui
 Export-Package: org.eclipse.cdt.build.gcc.ui.internal;x-internal:=true

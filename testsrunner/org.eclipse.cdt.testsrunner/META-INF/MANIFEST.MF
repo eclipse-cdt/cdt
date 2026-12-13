@@ -17,7 +17,7 @@ Require-Bundle: org.eclipse.ui;bundle-version="[3.207.200,4)",
  org.eclipse.cdt.dsf.gdb.ui;bundle-version="[2.9.0,3.0.0)",
  org.eclipse.cdt.dsf.gdb;bundle-version="[7.3.0,8.0.0)"
 Bundle-ActivationPolicy: lazy
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Import-Package: org.eclipse.cdt.dsf.gdb.launching,
  org.eclipse.cdt.internal.ui.viewsupport,
  org.eclipse.cdt.launch,

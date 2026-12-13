@@ -10,7 +10,7 @@ Require-Bundle: org.eclipse.core.expressions;bundle-version="[3.9.400,4)",
  org.eclipse.equinox.security;bundle-version="[1.4.600,2)",
  org.eclipse.ui;bundle-version="[3.207.200,4)",
  org.eclipse.cdt.native.serial;bundle-version="[13.0.0,14.0.0)"
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-ActivationPolicy: lazy
 Bundle-Localization: plugin
 Export-Package: org.eclipse.tm.terminal.connector.cdtserial.activator;x-internal:=true,

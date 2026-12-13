@@ -22,5 +22,5 @@ Export-Package: org.eclipse.cdt.dsf.concurrent,
  org.eclipse.cdt.dsf.debug.sourcelookup,
  org.eclipse.cdt.dsf.internal;x-friends:="org.eclipse.cdt.dsf.ui,org.eclipse.cdt.tests.dsf.gdb",
  org.eclipse.cdt.dsf.service
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Automatic-Module-Name: org.eclipse.cdt.dsf

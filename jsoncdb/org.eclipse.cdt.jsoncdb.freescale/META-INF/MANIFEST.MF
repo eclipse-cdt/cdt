@@ -12,7 +12,7 @@ Require-Bundle: org.eclipse.cdt.jsoncdb.core;bundle-version="[1.4.100,2)",
 Bundle-Vendor: %Bundle-Vendor
 Automatic-Module-Name: org.eclipse.cdt.jsoncdb.freescale
 Bundle-ActivationPolicy: lazy
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Import-Package: org.eclipse.cdt.core,
  org.eclipse.cdt.core.resources,
  org.eclipse.core.filesystem.provider,

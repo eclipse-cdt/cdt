@@ -4,7 +4,7 @@ Bundle-Name: %pluginName
 Bundle-SymbolicName: org.eclipse.cdt.meson.ui.tests
 Bundle-Vendor: %providerName
 Bundle-Version: 1.1.0.qualifier
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Require-Bundle: org.eclipse.cdt.meson.core;bundle-version="[1.2.300,2)",
  org.eclipse.cdt.meson.ui;bundle-version="[1.2.400,2)",
  org.eclipse.swtbot.junit4_x;bundle-version="[4.3.0,5.0.0)",

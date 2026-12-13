@@ -1006,12 +1006,12 @@ public class GDBRemoteTracepointsTest extends BaseParametrizedTestCase {
 	//	 */
 	//	//@Test
 	//	public void testSteppingActions() throws Throwable {
-	////		final String ACTIONS1 = STEPPING_ACTION_1.getName()+","+STEPPING_ACTION_2.getName()+","+STEPPING_ACTION_3.getName();
-	////		final String ACTIONS2 = STEPPING_ACTION_1.getName()+","+STEPPING_ACTION_3.getName();
-	////		final String ACTIONS3 = STEPPING_ACTION_3.getName();
-	////
-	////		testCreateTracepoints();
-	////		testActions(new String[] {ACTIONS1, ACTIONS2, ACTIONS3, ""});
+	// //		final String ACTIONS1 = STEPPING_ACTION_1.getName()+","+STEPPING_ACTION_2.getName()+","+STEPPING_ACTION_3.getName();
+	// //		final String ACTIONS2 = STEPPING_ACTION_1.getName()+","+STEPPING_ACTION_3.getName();
+	// //		final String ACTIONS3 = STEPPING_ACTION_3.getName();
+	// //
+	// //		testCreateTracepoints();
+	// //		testActions(new String[] {ACTIONS1, ACTIONS2, ACTIONS3, ""});
 	//	}
 	//
 	//	/**
@@ -1020,22 +1020,22 @@ public class GDBRemoteTracepointsTest extends BaseParametrizedTestCase {
 	//	 */
 	//	//@Test
 	//	public void testMixedActions() throws Throwable {
-	////		final String ACTIONS1 = COLLECT_ACTION_1.getName() + "," +
-	////		                        EVAL_ACTION_2.getName() + "," +
-	////		                        STEPPING_ACTION_3.getName();
-	////		final String ACTIONS2 = STEPPING_ACTION_1.getName() + "," +
-	////								COLLECT_ACTION_2.getName() + "," +
-	////		                        EVAL_ACTION_1.getName() + "," +
-	////								COLLECT_ACTION_3.getName() + "," +
-	////		                        EVAL_ACTION_2.getName() + "," +
-	////		                        EVAL_ACTION_3.getName();
-	////		final String ACTIONS3 = EVAL_ACTION_3.getName() + "," +
-	////								COLLECT_ACTION_1.getName() + "," +
-	////								EVAL_ACTION_2.getName() + "," +
-	////								STEPPING_ACTION_3.getName();
-	////
-	////		testCreateTracepoints();
-	////		testActions(new String[] {ACTIONS1, ACTIONS2, ACTIONS3, ""});
+	// //		final String ACTIONS1 = COLLECT_ACTION_1.getName() + "," +
+	// //		                        EVAL_ACTION_2.getName() + "," +
+	// //		                        STEPPING_ACTION_3.getName();
+	// //		final String ACTIONS2 = STEPPING_ACTION_1.getName() + "," +
+	// //								COLLECT_ACTION_2.getName() + "," +
+	// //		                        EVAL_ACTION_1.getName() + "," +
+	// //								COLLECT_ACTION_3.getName() + "," +
+	// //		                        EVAL_ACTION_2.getName() + "," +
+	// //		                        EVAL_ACTION_3.getName();
+	// //		final String ACTIONS3 = EVAL_ACTION_3.getName() + "," +
+	// //								COLLECT_ACTION_1.getName() + "," +
+	// //								EVAL_ACTION_2.getName() + "," +
+	// //								STEPPING_ACTION_3.getName();
+	// //
+	// //		testCreateTracepoints();
+	// //		testActions(new String[] {ACTIONS1, ACTIONS2, ACTIONS3, ""});
 	//	}
 	//
 	//	/**

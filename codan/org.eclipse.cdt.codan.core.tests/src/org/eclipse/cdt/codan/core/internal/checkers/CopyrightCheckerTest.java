@@ -31,103 +31,114 @@ public class CopyrightCheckerTest extends CheckerTestCase {
 		return true;
 	}
 
-	//int main() {return 0;}
 	public void testWithoutCopyright() throws Exception {
-		loadCodeAndRun(getAboveComment());
+		loadCodeAndRun("int main() {return 0;}");
 		checkErrorLine(1, ERR_ID);
 	}
 
-	////Copyright 2019
+	//// Copyright 2019
 	//int main() {return 0;}
 	public void testWithCopyright() throws Exception {
-		loadCodeAndRun(getAboveComment());
+		loadCodeAndRun("""
+				//Copyright 2019
+				int main() {return 0;}
+								""");
 		checkNoErrorsOfKind(ERR_ID);
 	}
 
-	////============================================================================
-	//// Name : test.cpp
-	//// Author : Blah
-	//// Version : 1.0
-	//// Copyright : Your copyright notice
-	//// Description : Hello World in C++, Ansi-style
-	////============================================================================
-	//
-	//int main() {return 0;}
 	public void testWithCopyrightMultiline() throws Exception {
-		loadCodeAndRun(getAboveComment());
+		loadCodeAndRun("""
+				//============================================================================
+				// Name : test.cpp
+				// Author : Blah
+				// Version : 1.0
+				// Copyright : Your copyright notice
+				// Description : Hello World in C++, Ansi-style
+				//============================================================================
+
+				int main() {return 0;}
+								""");
 		checkNoErrorsOfKind(ERR_ID);
 	}
 
-	////============================================================================
-	//// Name : test.cpp
-	//// Author : Blah
-	//// Version : 1.0
-	//// Description : Hello World in C++, Ansi-style
-	////============================================================================
-	//
-	//int main() {return 0;}
 	public void testWithoutCopyrightMultiline() throws Exception {
-		loadCodeAndRun(getAboveComment());
+		loadCodeAndRun("""
+				//============================================================================
+				// Name : test.cpp
+				// Author : Blah
+				// Version : 1.0
+				// Description : Hello World in C++, Ansi-style
+				//============================================================================
+
+				int main() {return 0;}
+								""");
 		checkErrorLine(1, ERR_ID);
 	}
 
-	//// Just another comment here
-	//
-	////============================================================================
-	//// Name : test.cpp
-	//// Author : Blah
-	//// Version : 1.0
-	//// Copyright : Your copyright notice
-	//// Description : Hello World in C++, Ansi-style
-	////============================================================================
-	//
-	//int main() {return 0;}
+	int main() {
+		return 0;
+	}
+
 	public void testWithCopyrightMultilineNoHeader() throws Exception {
-		loadCodeAndRun(getAboveComment());
+		loadCodeAndRun("""
+				// Just another comment here
+
+				//============================================================================
+				// Name : test.cpp
+				// Author : Blah
+				// Version : 1.0
+				// Copyright : Your copyright notice
+				// Description : Hello World in C++, Ansi-style
+				//============================================================================
+
+								""");
 		checkErrorLine(1, ERR_ID);
 	}
 
-	////============================================================================
-	//// Name : test.cpp
-	//// Author : Blah
-	//// Version : 1.0
-	//// Copyright : Your copyright notice
-	//// Description : Hello World in C++, Ansi-style
-	////============================================================================
-	//
-	//// Just another comment here
-	//int main() {return 0;}
 	public void testWithCopyrightMultilinePostComment() throws Exception {
-		loadCodeAndRun(getAboveComment());
+		loadCodeAndRun("""
+				//============================================================================
+				// Name : test.cpp
+				// Author : Blah
+				// Version : 1.0
+				// Copyright : Your copyright notice
+				// Description : Hello World in C++, Ansi-style
+				//============================================================================
+
+				// Just another comment here
+				int main() {return 0;}
+								""");
 		checkNoErrorsOfKind(ERR_ID);
 	}
 
-	///****************************************************************************
-	// * Name : test.cpp
-	// * Author : Blah
-	// * Version : 1.0
-	// * Copyright : Your copyright notice
-	// * Description : Hello World in C++, Ansi-style
-	// ****************************************************************************/
-	//
-	//int main() {return 0;}
 	public void testWithCopyrightBlock() throws Exception {
-		loadCodeAndRun(getAboveComment());
+		loadCodeAndRun("""
+				/****************************************************************************
+				 * Name : test.cpp
+				 * Author : Blah
+				 * Version : 1.0
+				 * Copyright : Your copyright notice
+				 * Description : Hello World in C++, Ansi-style
+				 ****************************************************************************/
+
+				int main() {return 0;}
+								""");
 		checkNoErrorsOfKind(ERR_ID);
 	}
 
-	//// Just another comment here
-	///****************************************************************************
-	// * Name : test.cpp
-	// * Author : Blah
-	// * Version : 1.0
-	// * Copyright : Your copyright notice
-	// * Description : Hello World in C++, Ansi-style
-	// ****************************************************************************/
-	//
-	//int main() {return 0;}
 	public void testWithCopyrightBlockNoHeader() throws Exception {
-		loadCodeAndRun(getAboveComment());
+		loadCodeAndRun("""
+				// Just another comment here
+				/****************************************************************************
+				 * Name : test.cpp
+				 * Author : Blah
+				 * Version : 1.0
+				 * Copyright : Your copyright notice
+				 * Description : Hello World in C++, Ansi-style
+				 ****************************************************************************/
+
+				int main() {return 0;}
+								""");
 		checkErrorLine(1, ERR_ID);
 	}
 }

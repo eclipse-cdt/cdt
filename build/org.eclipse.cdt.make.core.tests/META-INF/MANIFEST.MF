@@ -16,6 +16,6 @@ Bundle-ActivationPolicy: lazy
 Bundle-Vendor: %providerName
 Bundle-RequiredExecutionEnvironment: JavaSE-17
 Import-Package: org.eclipse.core.filesystem,
- org.junit.jupiter.api;version="5.9.0"
+ org.junit.jupiter.api;version="[5.9.0,6.0.0)"
 Automatic-Module-Name: org.eclipse.cdt.make.core.tests
 Bundle-Localization: plugin

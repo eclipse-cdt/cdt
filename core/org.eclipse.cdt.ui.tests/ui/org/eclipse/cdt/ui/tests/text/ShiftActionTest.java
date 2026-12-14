@@ -95,13 +95,18 @@ public class ShiftActionTest extends BaseUITestCase {
 		fSourceViewer.setSelectedRange(0, fDocument.getLength());
 	}
 
-	//void f() {
-	//    for(;;) {
-	//}
+	private static final String[] testShiftRight_data = new String[] { //
+			"""
+					void f() {
+					    for(;;) {
+					}
+					""", //
+			"""
+					    void f() {
+						for(;;) {
+					    }
+					""" };
 
-	//    void f() {
-	//	for(;;) {
-	//    }
 	public void testShiftRight() throws Exception {
 		CharSequence[] contents = getContentsForTest(2);
 		String before = contents[0].toString();
@@ -112,13 +117,18 @@ public class ShiftActionTest extends BaseUITestCase {
 		assertEquals(after, fDocument.get());
 	}
 
-	//    void f() {
-	//	for(;;) {
-	//    }
+	private static final String[] testShiftLeft_data = new String[] { //
+			"""
+					    void f() {
+						for(;;) {
+					    }
+					""", //
+			"""
+					void f() {
+					    for(;;) {
+					}
+					""" };
 
-	//void f() {
-	//    for(;;) {
-	//}
 	public void testShiftLeft() throws Exception {
 		CharSequence[] contents = getContentsForTest(2);
 		String before = contents[0].toString();

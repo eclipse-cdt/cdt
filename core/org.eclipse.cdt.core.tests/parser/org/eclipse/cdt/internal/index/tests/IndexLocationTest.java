@@ -80,16 +80,22 @@ public class IndexLocationTest extends BaseTestCase {
 		super.tearDown();
 	}
 
-	// //header
-	// class foo {};
+	private static final String[] testBasicLocations_data = new String[] { //
+			"""
+					 //header
+					 class foo {};
+					""", //
+			"""
+					 // external.h
+					 class bar {};
+					""", //
+			"""
+					 //source
+					 #include "header.h"
+					 #include "ABS_EXTERNAL"
+					 class baz {};
+					""" };
 
-	// // external.h
-	// class bar {};
-
-	// //source
-	// #include "header.h"
-	// #include "ABS_EXTERNAL"
-	// class baz {};
 	public void testBasicLocations() throws Exception {
 		File externalHeader = new File(CProjectHelper.freshDir(), "external.h");
 

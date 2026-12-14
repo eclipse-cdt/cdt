@@ -55,38 +55,41 @@ public class AccessControlTests extends AST2TestBase {
 		return new AccessAssertionHelper(code);
 	}
 
-	//	class A {
-	//	public:
-	//	  int a;
-	//    typedef char E;
-	//	};
-	//	class B : private A {
-	//    friend void test();
-	//    int b;
-	//    typedef char* F;
-	//	};
-	//  class C : protected B {
-	//  };
-	//	void test() {
-	//    class D : public C {
-	//      void m() {
-	//        a; //1
-	//        b; //1
-	//        E(); //1
-	//        F(); //1
-	//      }
-	//	  };
-	//    B b;
-	//    b.a; //2
-	//    b.b; //2
-	//    B::E(); //2
-	//    B::F(); //2
-	//    C c;
-	//    c.a; //3
-	//    c.b; //3
-	//    C::E(); //3
-	//    C::F(); //3
-	//	}
+	private static final String testFriends_data = """
+				class A {
+				public:
+				  int a;
+			    typedef char E;
+				};
+				class B : private A {
+			    friend void test();
+			    int b;
+			    typedef char* F;
+				};
+			  class C : protected B {
+			  };
+				void test() {
+			    class D : public C {
+			      void m() {
+			        a; //1
+			        b; //1
+			        E(); //1
+			        F(); //1
+			      }
+				  };
+			    B b;
+			    b.a; //2
+			    b.b; //2
+			    B::E(); //2
+			    B::F(); //2
+			    C c;
+			    c.a; //3
+			    c.b; //3
+			    C::E(); //3
+			    C::F(); //3
+				}
+			""";
+
 	@Test
 	public void testFriends() throws Exception {
 		AccessAssertionHelper ah = getAssertionHelper();
@@ -104,63 +107,72 @@ public class AccessControlTests extends AST2TestBase {
 		ah.assertNotAccessible("F(); //3", 1);
 	}
 
-	//	class A {
-	//	public:
-	//	  int a;
-	//	};
-	//
-	//	class B : public A {
-	//	private:
-	//	  int a;
-	//	};
-	//
-	//	void test(B x) {
-	//	  x.a = 0;
-	//	}
+	private static final String testHiddenMember_data = """
+				class A {
+				public:
+				  int a;
+				};
+
+				class B : public A {
+				private:
+				  int a;
+				};
+
+				void test(B x) {
+				  x.a = 0;
+				}
+			""";
+
 	@Test
 	public void testHiddenMember() throws Exception {
 		AccessAssertionHelper ah = getAssertionHelper();
 		ah.assertNotAccessible("a = 0", 1);
 	}
 
-	//	class A0 {
-	//		public:
-	//			enum Ex {e1};
-	//	};
-	//
-	//	class A : public A0 {
-	//		class B {
-	//			void test() {
-	//				Ex a;  // we compute 'B' as the naming type, whereas it should be 'A'
-	//			}
-	//		};
-	//	};
+	private static final String testEnclosingAsNamingClass_292232_data = """
+				class A0 {
+					public:
+						enum Ex {e1};
+				};
+
+				class A : public A0 {
+					class B {
+						void test() {
+							Ex a;  // we compute 'B' as the naming type, whereas it should be 'A'
+						}
+					};
+				};
+			""";
+
 	@Test
 	public void testEnclosingAsNamingClass_292232() throws Exception {
 		AccessAssertionHelper ah = getAssertionHelper();
 		ah.assertAccessible("Ex a;", 2);
 	}
 
-	// // Example from C++-specification 11.2-3
-	// class B {
-	//   public:
-	//     int mi;
-	//     static int si;
-	// };
-	// class D : private B {};
-	// class DD : public D {
-	//   void f();
-	// };
-	//
-	// void DD::f() {
-	//   mi=3;  // private
-	//   si=3;  // private
-	//   B b;
-	//   b.mi=4;
-	//   b.si=4;
-	//   B* bp;
-	//   bp->mi=5;
-	// }
+	private static final String testEnclosingAsNamingClass_292232a_data = """
+			 // Example from C++-specification 11.2-3
+			 class B {
+			   public:
+			     int mi;
+			     static int si;
+			 };
+			 class D : private B {};
+			 class DD : public D {
+			   void f();
+			 };
+
+			 void DD::f() {
+			   mi=3;  // private
+			   si=3;  // private
+			   B b;
+			   b.mi=4;
+			   b.si=4;
+			   B* bp;
+			   bp->mi=5;
+			 }
+			""";
+
 	@Test
 	public void testEnclosingAsNamingClass_292232a() throws Exception {
 		AccessAssertionHelper ah = getAssertionHelper();
@@ -171,52 +183,64 @@ public class AccessControlTests extends AST2TestBase {
 		ah.assertAccessible("mi=5;", 2);
 	}
 
-	//	class A {
-	//	private:
-	//		typedef int Waldo;
-	//	};
-	//	A::Waldo waldo;
+	private static final String testPrivateTypedef_427730_data = """
+				class A {
+				private:
+					typedef int Waldo;
+				};
+				A::Waldo waldo;
+			""";
+
 	@Test
 	public void testPrivateTypedef_427730() throws Exception {
 		AccessAssertionHelper ah = getAssertionHelper();
 		ah.assertNotAccessible("Waldo waldo", 5);
 	}
 
-	//	class A {
-	//	private:
-	//		class B {};
-	//	public:
-	//		typedef B Waldo;
-	//	};
-	//	A::Waldo waldo;
+	private static final String testPublicTypedefForPrivateMemberClass_427730_data = """
+				class A {
+				private:
+					class B {};
+				public:
+					typedef B Waldo;
+				};
+				A::Waldo waldo;
+			""";
+
 	@Test
 	public void testPublicTypedefForPrivateMemberClass_427730() throws Exception {
 		AccessAssertionHelper ah = getAssertionHelper();
 		ah.assertAccessible("Waldo waldo", 5);
 	}
 
-	//	class A {
-	//	private:
-	//		class B {};
-	//		friend class C;
-	//	};
-	//	class C {
-	//	public:
-	//		typedef A::B Waldo;
-	//	};
-	//	C::Waldo waldo;
+	private static final String testPublicTypedefForFriendClass_427730_data = """
+				class A {
+				private:
+					class B {};
+					friend class C;
+				};
+				class C {
+				public:
+					typedef A::B Waldo;
+				};
+				C::Waldo waldo;
+			""";
+
 	@Test
 	public void testPublicTypedefForFriendClass_427730() throws Exception {
 		AccessAssertionHelper ah = getAssertionHelper();
 		ah.assertAccessible("Waldo waldo", 5);
 	}
 
-	//	class Outer {
-	//		class Inner {};
-	//	protected:
-	//		using AliasInner = Inner;
-	//		typedef Inner TypedefInner;
-	//	};
+	private static final String testAccessibilityForAliasedTypeInSameClass_427730_data = """
+				class Outer {
+					class Inner {};
+				protected:
+					using AliasInner = Inner;
+					typedef Inner TypedefInner;
+				};
+			""";
+
 	@Test
 	public void testAccessibilityForAliasedTypeInSameClass_427730() throws Exception {
 		BindingAssertionHelper bh = getAssertionHelper();

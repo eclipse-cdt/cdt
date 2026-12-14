@@ -60,12 +60,17 @@ public class BasicSearchTest extends SearchTestBase {
 		setStrategy(new SingleProjectStrategy());
 	}
 
-	// // empty
+	private static final String[] testExternalPathRenderedCorrectly_79193_data = new String[] { //
+			"""
+					 // empty
+					""", //
+			"""
+					 #include "extHead.h"
+					 void bar() {
+					   foo();
+					 }
+					""" };
 
-	// #include "extHead.h"
-	// void bar() {
-	//   foo();
-	// }
 	public void testExternalPathRenderedCorrectly_79193() throws Exception {
 		// make an external file
 		File dir = CProjectHelper.freshDir();
@@ -115,9 +120,14 @@ public class BasicSearchTest extends SearchTestBase {
 				|| expected1.equals(new Path(path2).append(file2).toString()));
 	}
 
-	// int x, y, xx, yy;
+	private static final String[] testNoIndexerEnabled_158955_data = new String[] { //
+			"""
+					 int x, y, xx, yy;
+					""", //
+			"""
+					 // empty
+					""" };
 
-	// // empty
 	public void testNoIndexerEnabled_158955() throws Exception {
 		// rebuild the index with no indexer
 		CCorePlugin.getIndexManager().setIndexerId(fCProject, IPDOMManager.ID_NO_INDEXER);
@@ -151,9 +161,14 @@ public class BasicSearchTest extends SearchTestBase {
 	final int INDEXER_IN_PROGRESS_FILE_COUNT = 10;
 	final int INDEXER_IN_PROGRESS_STRUCT_COUNT = 100;
 
-	// #include "hugeHeader0.h"
+	private static final String[] testIndexerInProgress_data = new String[] { //
+			"""
+					 #include "hugeHeader0.h"
+					""", //
+			"""
+					 // empty
+					""" };
 
-	// // empty
 	public void testIndexerInProgress() throws Exception {
 		// make an external file
 		File dir = CProjectHelper.freshDir();
@@ -289,12 +304,17 @@ public class BasicSearchTest extends SearchTestBase {
 				CSearchQuery.FIND_ALL_OCCURRENCES | CSearchPatternQuery.FIND_ALL_TYPES);
 	}
 
-	// void foo() {}
+	private static final String[] testNewResultsOnSearchAgainA_data = new String[] { //
+			"""
+					 void foo() {}
+					""", //
+			"""
+						#include "header.h"
+					 void bar() {
+					   foo();
+					 }
+					""" };
 
-	//	#include "header.h"
-	// void bar() {
-	//   foo();
-	// }
 	public void testNewResultsOnSearchAgainA() throws Exception {
 		CSearchQuery query = makeProjectQuery("foo");
 		assertOccurrences(query, 2);
@@ -308,10 +328,15 @@ public class BasicSearchTest extends SearchTestBase {
 		assertOccurrences(query, 1);
 	}
 
-	// void foo() {}
+	private static final String[] testNewResultsOnSearchAgainB_data = new String[] { //
+			"""
+					 void foo() {}
+					""", //
+			"""
+						#include "header.h"
+					 void bar() {foo();foo();foo();}
+					""" };
 
-	//	#include "header.h"
-	// void bar() {foo();foo();foo();}
 	public void testNewResultsOnSearchAgainB() throws Exception {
 		CSearchQuery query = makeProjectQuery("foo");
 		assertOccurrences(query, 4);
@@ -335,23 +360,28 @@ public class BasicSearchTest extends SearchTestBase {
 		assertOccurrences(query, 3);
 	}
 
-	//	template<typename T> class CT {};
-	//	template<typename T> class CT<T*> {};
-	//	template<typename T> void f(T) {};
-	//	template<typename T> void f(T*) {};
+	private static final String[] testSearchAndTemplateIDs_data = new String[] { //
+			"""
+						template<typename T> class CT {};
+						template<typename T> class CT<T*> {};
+						template<typename T> void f(T) {};
+						template<typename T> void f(T*) {};
+					""", //
+			"""
+						#include "header.h"
+						void a() {
+						  CT<int>* r1;
+						  CT<char>* r2;
+						  CT<int*>* r3;
 
-	//	#include "header.h"
-	//	void a() {
-	//	  CT<int>* r1;
-	//	  CT<char>* r2;
-	//	  CT<int*>* r3;
-	//
-	//	  int a;
-	//	  f(a);
-	//	  f(&a);
-	//	  f<int>(a);
-	//	  f<int>(&a);
-	//	}
+						  int a;
+						  f(a);
+						  f(&a);
+						  f<int>(a);
+						  f<int>(&a);
+						}
+					""" };
+
 	public void testSearchAndTemplateIDs() throws Exception {
 		CSearchQuery query = makeProjectQuery("CT");
 		assertOccurrences(query, 5);
@@ -359,11 +389,16 @@ public class BasicSearchTest extends SearchTestBase {
 		assertOccurrences(query, 6);
 	}
 
-	//	struct S {
-	//		bool operator<(const S&, const S&);
-	//	};
+	private static final String[] testOverloadedOperatorNoSpace_408870_data = new String[] { //
+			"""
+						struct S {
+							bool operator<(const S&, const S&);
+						};
+					""", //
+			"""
+						// empty
+					""" };
 
-	//	// empty
 	public void testOverloadedOperatorNoSpace_408870() throws Exception {
 		CSearchQuery query = makeProjectQuery("operator<");
 		assertOccurrences(query, 1);

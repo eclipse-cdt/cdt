@@ -18,18 +18,24 @@ import org.junit.jupiter.api.Test;
 
 public class TemplateTemplateTypenameTests extends AST2CPPTestBase {
 
-	// template<template<typename> typename T>
-	// void f(T<int> param) {
-	// }
+	private static final String testFunctionTemplateWithTemplateTemplateParameterWithTypenameInsteadOfClass_537217_data = """
+			 template<template<typename> typename T>
+			 void f(T<int> param) {
+			 }
+			""";
+
 	@Test
 	public void testFunctionTemplateWithTemplateTemplateParameterWithTypenameInsteadOfClass_537217() throws Exception {
 		parseAndCheckBindings();
 	}
 
-	// template<template<typename> typename U>
-	// class C {
-	//     U<int> mem;
-	// };
+	private static final String testClassTemplateWithTemplateTemplateParameterWithTypenameInsteadOfClass_537217_data = """
+			 template<template<typename> typename U>
+			 class C {
+			     U<int> mem;
+			 };
+			""";
+
 	@Test
 	public void testClassTemplateWithTemplateTemplateParameterWithTypenameInsteadOfClass_537217() throws Exception {
 		parseAndCheckBindings();

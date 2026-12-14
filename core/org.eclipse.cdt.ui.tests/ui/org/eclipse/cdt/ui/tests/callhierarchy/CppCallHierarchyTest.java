@@ -33,28 +33,33 @@ public class CppCallHierarchyTest extends CallHierarchyBaseTest {
 		return suite(CppCallHierarchyTest.class);
 	}
 
-	// // testMethods.h
-	// class MyClass {
-	// public:
-	//    void method();
-	//    void inline_method() {
-	//        method(); // r1
-	//        inline_method(); // r1
-	//    }
-	// };
+	private static final String[] testMethods_data = new String[] { //
+			"""
+					 // testMethods.h
+					 class MyClass {
+					 public:
+					    void method();
+					    void inline_method() {
+					        method(); // r1
+					        inline_method(); // r1
+					    }
+					 };
+					""", //
+			"""
+					 // testMethods.cpp
+					 #include "testMethods.h"
+					 void MyClass::method() {
+					    method(); // r2
+					    inline_method(); // r2
+					 }
 
-	// // testMethods.cpp
-	// #include "testMethods.h"
-	// void MyClass::method() {
-	//    method(); // r2
-	//    inline_method(); // r2
-	// }
-	//
-	// void func() {
-	//	   MyClass m, *n;
-	//	   m.method(); // r3
-	//	   n->inline_method(); // r3
-	// }
+					 void func() {
+						   MyClass m, *n;
+						   m.method(); // r3
+						   n->inline_method(); // r3
+					 }
+					""" };
+
 	public void testMethods() throws Exception {
 		CharSequence[] content = getContentsForTest(2);
 		String header = content[0].toString();
@@ -103,27 +108,33 @@ public class CppCallHierarchyTest extends CallHierarchyBaseTest {
 		checkTreeNode(tree, 0, 2, "MyClass::method() : void");
 	}
 
-	// // testMethods.h
-	// class MyClass {
-	// public:
-	//    void method1();
-	//    void method2();
-	//    void method3();
-	// };
+	private static final String[] testMethodsInMultipleFiles_data = new String[] { //
+			"""
+					 // testMethods.h
+					 class MyClass {
+					 public:
+					    void method1();
+					    void method2();
+					    void method3();
+					 };
+					""", //
+			"""
+					 // testMethods1.cpp
+					 #include "testMethods.h"
+					 void MyClass::method1() {
+					    method2();
+					 }
+					 void MyClass::method3() {
+					 }
+					""", //
+			"""
+					 // testMethods2.cpp
+					 #include "testMethods.h"
+					 void MyClass::method2() {
+					    method3();
+					 }
+					""" };
 
-	// // testMethods1.cpp
-	// #include "testMethods.h"
-	// void MyClass::method1() {
-	//    method2();
-	// }
-	// void MyClass::method3() {
-	// }
-
-	// // testMethods2.cpp
-	// #include "testMethods.h"
-	// void MyClass::method2() {
-	//    method3();
-	// }
 	public void testMethodsInMultipleFiles() throws Exception {
 		CharSequence[] content = getContentsForTest(3);
 		String header = content[0].toString();
@@ -151,30 +162,36 @@ public class CppCallHierarchyTest extends CallHierarchyBaseTest {
 		checkTreeNode(item, 0, null);
 	}
 
-	// // testMethods.h
-	// class MyClass {
-	// public:
-	//    void method1();
-	//    void method2();
-	//    void method3();
-	// };
+	private static final String[] testMultipleImplsForMethod_data = new String[] { //
+			"""
+					 // testMethods.h
+					 class MyClass {
+					 public:
+					    void method1();
+					    void method2();
+					    void method3();
+					 };
+					""", //
+			"""
+					 // testMethods1.cpp
+					 #include "testMethods.h"
+					 void MyClass::method1() {
+					    method2();
+					 }
+					 void MyClass::method3() {
+					 }
+					""", //
+			"""
+					 // testMethods2.cpp
+					 #include "testMethods.h"
+					 void MyClass::method2() {
+					    method3();
+					 }
+					 void MyClass::method1() {
+					   method3();
+					 }
+					""" };
 
-	// // testMethods1.cpp
-	// #include "testMethods.h"
-	// void MyClass::method1() {
-	//    method2();
-	// }
-	// void MyClass::method3() {
-	// }
-
-	// // testMethods2.cpp
-	// #include "testMethods.h"
-	// void MyClass::method2() {
-	//    method3();
-	// }
-	// void MyClass::method1() {
-	//   method3();
-	// }
 	public void testMultipleImplsForMethod() throws Exception {
 		CharSequence[] content = getContentsForTest(3);
 		String header = content[0].toString();
@@ -210,33 +227,39 @@ public class CppCallHierarchyTest extends CallHierarchyBaseTest {
 		checkTreeNode(item1, 0, null);
 	}
 
-	// // testMethods.h
-	// class MyClass {
-	// public:
-	//    void method1();
-	//    void method2();
-	//    void method3();
-	// };
+	private static final String[] testReverseMultipleImplsForMethod_data = new String[] { //
+			"""
+					 // testMethods.h
+					 class MyClass {
+					 public:
+					    void method1();
+					    void method2();
+					    void method3();
+					 };
+					""", //
+			"""
+					 // testMethods1.cpp
+					 #include "testMethods.h"
+					 void MyClass::method1() {
+					    method2();
+					 }
+					 void MyClass::method3() {
+					 }
+					""", //
+			"""
+					 // testMethods2.cpp
+					 #include "testMethods.h"
+					 void MyClass::method1() {
+					    method3();
+					 }
+					 void MyClass::method2() {
+					 }
+					 void main() {
+					    MyClass mc;
+					 	  mc.method1();
+					 }
+					""" };
 
-	// // testMethods1.cpp
-	// #include "testMethods.h"
-	// void MyClass::method1() {
-	//    method2();
-	// }
-	// void MyClass::method3() {
-	// }
-
-	// // testMethods2.cpp
-	// #include "testMethods.h"
-	// void MyClass::method1() {
-	//    method3();
-	// }
-	// void MyClass::method2() {
-	// }
-	// void main() {
-	//    MyClass mc;
-	// 	  mc.method1();
-	// }
 	public void testReverseMultipleImplsForMethod() throws Exception {
 		CharSequence[] content = getContentsForTest(3);
 		String header = content[0].toString();
@@ -288,15 +311,20 @@ public class CppCallHierarchyTest extends CallHierarchyBaseTest {
 		checkTreeNode(item1, 0, null);
 	}
 
-	// void cfunc();
-	// void cxcpp() {
-	//    cfunc();
-	// }
+	private static final String[] testCPPCallsC_data = new String[] { //
+			"""
+					 void cfunc();
+					 void cxcpp() {
+					    cfunc();
+					 }
+					""", //
+			"""
+					 extern "C" void cxcpp();
+					 void cppfunc() {
+					    cxcpp();
+					 }
+					""" };
 
-	// extern "C" void cxcpp();
-	// void cppfunc() {
-	//    cxcpp();
-	// }
 	public void testCPPCallsC() throws Exception {
 		CharSequence[] content = getContentsForTest(2);
 		String cSource = content[0].toString();
@@ -332,14 +360,19 @@ public class CppCallHierarchyTest extends CallHierarchyBaseTest {
 		checkTreeNode(node, 1, null);
 	}
 
-	// void cfunc() {
-	//    cxcpp();
-	// }
+	private static final String[] testCCallsCPP_data = new String[] { //
+			"""
+					 void cfunc() {
+					    cxcpp();
+					 }
+					""", //
+			"""
+					 void cppfunc() {}
+					 extern "C" {void cxcpp() {
+					    cppfunc();
+					 }}
+					""" };
 
-	// void cppfunc() {}
-	// extern "C" {void cxcpp() {
-	//    cppfunc();
-	// }}
 	public void testCCallsCPP() throws Exception {
 		CharSequence[] content = getContentsForTest(2);
 		String cSource = content[0].toString();
@@ -376,40 +409,43 @@ public class CppCallHierarchyTest extends CallHierarchyBaseTest {
 		checkTreeNode(node, 1, null);
 	}
 
-	//	template<typename T> void f(T t) {}
-	//	template<> void f(char t) {}
-	//
-	//	template<typename T> class CT {
-	//	public:
-	//		void m() {};
-	//	};
-	//	template<typename T> class CT<T*> {
-	//	public:
-	//		void m() {};
-	//	};
-	//	template<> class CT<char> {
-	//	public:
-	//		void m() {}
-	//	};
-	//
-	//	void testint() {
-	//		CT<int> ci;
-	//		ci.m();
-	//		f(1);
-	//	}
-	//
-	//	void testintptr() {
-	//		CT<int*> ci;
-	//		ci.m();
-	//		int i= 1;
-	//		f(&i);
-	//	}
-	//
-	//	void testchar() {
-	//		CT<char> ci;
-	//		ci.m();
-	//		f('1');
-	//	}
+	private static final String testTemplates_data = """
+				template<typename T> void f(T t) {}
+				template<> void f(char t) {}
+
+				template<typename T> class CT {
+				public:
+					void m() {};
+				};
+				template<typename T> class CT<T*> {
+				public:
+					void m() {};
+				};
+				template<> class CT<char> {
+				public:
+					void m() {}
+				};
+
+				void testint() {
+					CT<int> ci;
+					ci.m();
+					f(1);
+				}
+
+				void testintptr() {
+					CT<int*> ci;
+					ci.m();
+					int i= 1;
+					f(&i);
+				}
+
+				void testchar() {
+					CT<char> ci;
+					ci.m();
+					f('1');
+				}
+			""";
+
 	public void testTemplates() throws Exception {
 		CharSequence[] content = getContentsForTest(1);
 		String source = content[0].toString();
@@ -465,14 +501,17 @@ public class CppCallHierarchyTest extends CallHierarchyBaseTest {
 		checkTreeNode(tree, 0, 1, null);
 	}
 
-	//	void a() {}
-	//	auto b= [] {a();};
-	//	void c() {
-	//	  b();
-	//	}
-	//	void d() {
-	//	  []{c();}();
-	//	}
+	private static final String testClosures_316307_data = """
+				void a() {}
+				auto b= [] {a();};
+				void c() {
+				  b();
+				}
+				void d() {
+				  []{c();}();
+				}
+			""";
+
 	public void testClosures_316307() throws Exception {
 		CharSequence[] content = getContentsForTest(1);
 		String source = content[0].toString();

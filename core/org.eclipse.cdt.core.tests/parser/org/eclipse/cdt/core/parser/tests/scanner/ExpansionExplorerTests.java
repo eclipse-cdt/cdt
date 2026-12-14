@@ -95,267 +95,415 @@ public class ExpansionExplorerTests extends BaseTestCase {
 		return cpp.getAdapter(MacroExpander.class);
 	}
 
-	// #define A
+	private static final String[] testNoOp_data = new String[] { //
+			"""
+					 #define A
+					""", //
+			"""
+					 B
+					""", //
+			"""
+					 B
+					""" };
 
-	// B
-
-	// B
 	public void testNoOp() throws Exception {
 		performTest(0);
 	}
 
-	// #define A B
+	private static final String[] testObject_data = new String[] { //
+			"""
+					 #define A B
+					""", //
+			"""
+					 A
+					""", //
+			"""
+					 B
+					""" };
 
-	// A
-
-	// B
 	public void testObject() throws Exception {
 		performTest(1);
 	}
 
-	// #define A A1
-	// #define A1 A2
-	// #define A2 A
+	private static final String[] testObjectChain_data = new String[] { //
+			"""
+					 #define A A1
+					 #define A1 A2
+					 #define A2 A
+					""", //
+			"""
+					 A
+					""", //
+			"""
+					 A1
+					""", //
+			"""
+					 A2
+					""", //
+			"""
+					 A
+					""" };
 
-	// A
-
-	// A1
-
-	// A2
-
-	// A
 	public void testObjectChain() throws Exception {
 		performTest(3);
 	}
 
-	// #define A(x) B+x
+	private static final String[] testFunction_data = new String[] { //
+			"""
+					 #define A(x) B+x
+					""", //
+			"""
+					 A(c)
+					""", //
+			"""
+					 B+c
+					""" };
 
-	// A(c)
-
-	// B+c
 	public void testFunction() throws Exception {
 		performTest(1);
 	}
 
-	// #define A(x) x+x
-	// #define _t t
+	private static final String[] testFunctionParam_data = new String[] { //
+			"""
+					 #define A(x) x+x
+					 #define _t t
+					""", //
+			"""
+					 A(_t)
+					""", //
+			"""
+					 A(t)
+					""", //
+			"""
+					 t+t
+					""" };
 
-	// A(_t)
-
-	// A(t)
-
-	// t+t
 	public void testFunctionParam() throws Exception {
 		performTest(2);
 	}
 
-	// #define A(x,y) x+y
-	// #define _t t
+	private static final String[] test2Params_data = new String[] { //
+			"""
+					 #define A(x,y) x+y
+					 #define _t t
+					""", //
+			"""
+					 A(_t, _t)
+					""", //
+			"""
+					 A(t, _t)
+					""", //
+			"""
+					 A(t, t)
+					""", //
+			"""
+					 t+t
+					""" };
 
-	// A(_t, _t)
-
-	// A(t, _t)
-
-	// A(t, t)
-
-	// t+t
 	public void test2Params() throws Exception {
 		performTest(3);
 	}
 
-	// #define A(x,y,z) x + y + z
-	// #define _t t
+	private static final String[] test3Params_data = new String[] { //
+			"""
+					 #define A(x,y,z) x + y + z
+					 #define _t t
+					""", //
+			"""
+					 A ( _t , , _t )
+					""", //
+			"""
+					 A ( t , , _t )
+					""", //
+			"""
+					 A ( t , , t )
+					""", //
+			"""
+					 t +  + t
+					""" };
 
-	// A ( _t , , _t )
-
-	// A ( t , , _t )
-
-	// A ( t , , t )
-
-	// t +  + t
 	public void test3Params() throws Exception {
 		performTest(3);
 	}
 
-	// #define m !(m)+n
-	// #define n(n) n(m)
+	private static final String[] testRecursiveExpansion_data = new String[] { //
+			"""
+					 #define m !(m)+n
+					 #define n(n) n(m)
+					""", //
+			"""
+					 m(m)
+					""", //
+			"""
+					 !(m)+n(m)
+					""", //
+			"""
+					 !(m)+n(!(m)+n)
+					""", //
+			"""
+					 !(m)+!(m)+n(m)
+					""", //
+			"""
+					 !(m)+!(m)+n(!(m)+n)
+					""" };
 
-	// m(m)
-
-	// !(m)+n(m)
-
-	// !(m)+n(!(m)+n)
-
-	// !(m)+!(m)+n(m)
-
-	// !(m)+!(m)+n(!(m)+n)
 	public void testRecursiveExpansion() throws Exception {
 		performTest(4);
 	}
 
-	// #define f(x,y) (x + y)
-	// #define g(x,y) (x*y)
-	// #define _a a
-	// #define _b b
+	private static final String[] testNestedFunctions_data = new String[] { //
+			"""
+					 #define f(x,y) (x + y)
+					 #define g(x,y) (x*y)
+					 #define _a a
+					 #define _b b
+					""", //
+			"""
+					 f( g(_a,_b), g(_b,_a) )
+					""", //
+			"""
+					 f( g(a,_b), g(_b,_a) )
+					""", //
+			"""
+					 f( g(a,b), g(_b,_a) )
+					""", //
+			"""
+					 f( (a*b), g(_b,_a) )
+					""", //
+			"""
+					 f( (a*b), g(b,_a) )
+					""", //
+			"""
+					 f( (a*b), g(b,a) )
+					""", //
+			"""
+					 f( (a*b), (b*a) )
+					""", //
+			"""
+					 ((a*b) + (b*a))
+					""" };
 
-	// f( g(_a,_b), g(_b,_a) )
-
-	// f( g(a,_b), g(_b,_a) )
-
-	// f( g(a,b), g(_b,_a) )
-
-	// f( (a*b), g(_b,_a) )
-
-	// f( (a*b), g(b,_a) )
-
-	// f( (a*b), g(b,a) )
-
-	// f( (a*b), (b*a) )
-
-	// ((a*b) + (b*a))
 	public void testNestedFunctions() throws Exception {
 		performTest(7);
 	}
 
-	// #define id(x) x
+	private static final String[] testNewline_data = new String[] { //
+			"""
+					 #define id(x) x
+					""", //
+			"""
+					 id(
+					    id(a))
+					""", //
+			"""
+					 id(
+					    a)
+					""", //
+			"""
+					 a
+					""" };
 
-	// id(
-	//    id(a))
-
-	// id(
-	//    a)
-
-	// a
 	public void testNewline() throws Exception {
 		performTest(2);
 	}
 
-	// #define f x  _a  _b  x
-	// #define _a a
-	// #define _b b
+	private static final String[] testSpace_data = new String[] { //
+			"""
+					 #define f x  _a  _b  x
+					 #define _a a
+					 #define _b b
+					""", //
+			"""
+					 f
+					""", //
+			"""
+					 x  _a  _b  x
+					""", //
+			"""
+					 x  a  _b  x
+					""", //
+			"""
+					 x  a  b  x
+					""" };
 
-	// f
-
-	// x  _a  _b  x
-
-	// x  a  _b  x
-
-	// x  a  b  x
 	public void testSpace() throws Exception {
 		performTest(3);
 	}
 
-	// #define L __LINE__
-	// #define x(a) a
+	private static final String[] testLineNumber_data = new String[] { //
+			"""
+					 #define L __LINE__
+					 #define x(a) a
+					""", //
+			"""
+					 x(L)
+					""", //
+			"""
+					 x(__LINE__)
+					""", //
+			"""
+					 x(1)
+					""", //
+			"""
+					 1
+					""" };
 
-	// x(L)
-
-	// x(__LINE__)
-
-	// x(1)
-
-	// 1
 	public void testLineNumber() throws Exception {
 		performTest(3);
 	}
 
-	// #define L __LINE__
-	// #define x(a,b) a,b
+	private static final String[] testLineNumber2_data = new String[] { //
+			"""
+					 #define L __LINE__
+					 #define x(a,b) a,b
+					""", //
+			"""
+					 x(L,
+					   L)
+					""", //
+			"""
+					 x(__LINE__,
+					   L)
+					""", //
+			"""
+					 x(2,
+					   L)
+					""", //
+			"""
+					 x(2,
+					   __LINE__)
+					""", //
+			"""
+					 x(2,
+					   2)
+					""", //
+			"""
+					 2,2
+					""" };
 
-	// x(L,
-	//   L)
-
-	// x(__LINE__,
-	//   L)
-
-	// x(2,
-	//   L)
-
-	// x(2,
-	//   __LINE__)
-
-	// x(2,
-	//   2)
-
-	// 2,2
 	public void testLineNumber2() throws Exception {
 		performTest(5);
 	}
 
-	// #define str(x) #x
-	// #define xstr(x) str(x)
+	private static final String[] testStringify_data = new String[] { //
+			"""
+					 #define str(x) #x
+					 #define xstr(x) str(x)
+					""", //
+			"""
+					 xstr(__LINE__)
+					""", //
+			"""
+					 xstr(1)
+					""", //
+			"""
+					 str(1)
+					""", //
+			"""
+					 "1"
+					""" };
 
-	// xstr(__LINE__)
-
-	// xstr(1)
-
-	// str(1)
-
-	// "1"
 	public void testStringify() throws Exception {
 		performTest(3);
 	}
 
-	// #define vararg(x, y...) bla(x, y)
-	// #define _p p
+	private static final String[] testVararg1_data = new String[] { //
+			"""
+					 #define vararg(x, y...) bla(x, y)
+					 #define _p p
+					""", //
+			"""
+					 vararg( _p );
+					""", //
+			"""
+					 vararg( p );
+					""", //
+			"""
+					 bla(p, );
+					""" };
 
-	// vararg( _p );
-
-	// vararg( p );
-
-	// bla(p, );
 	public void testVararg1() throws Exception {
 		performTest(2);
 	}
 
-	// #define vararg(x, y...) bla(x, ##y)
-	// #define _p p
+	private static final String[] testVararg1x_data = new String[] { //
+			"""
+					 #define vararg(x, y...) bla(x, ##y)
+					 #define _p p
+					""", //
+			"""
+					 vararg( _p );
+					""", //
+			"""
+					 vararg( p );
+					""", //
+			"""
+					 bla(p);
+					""" };
 
-	// vararg( _p );
-
-	// vararg( p );
-
-	// bla(p);
 	public void testVararg1x() throws Exception {
 		performTest(2);
 	}
 
-	// #define vararg(x, y...) bla(x, y)
-	// #define _p p
+	private static final String[] testVararg2_data = new String[] { //
+			"""
+					 #define vararg(x, y...) bla(x, y)
+					 #define _p p
+					""", //
+			"""
+					 vararg( _p , _p );
+					""", //
+			"""
+					 vararg( p , _p );
+					""", //
+			"""
+					 vararg( p , p );
+					""", //
+			"""
+					 bla(p, p);
+					""" };
 
-	// vararg( _p , _p );
-
-	// vararg( p , _p );
-
-	// vararg( p , p );
-
-	// bla(p, p);
 	public void testVararg2() throws Exception {
 		performTest(3);
 	}
 
-	// #define vararg(x, y...) bla(x,  ## y)
-	// #define _p p
+	private static final String[] testVararg2x_data = new String[] { //
+			"""
+					 #define vararg(x, y...) bla(x,  ## y)
+					 #define _p p
+					""", //
+			"""
+					 vararg( _p , _p );
+					""", //
+			"""
+					 vararg( p , _p );
+					""", //
+			"""
+					 vararg( p , p );
+					""", //
+			"""
+					 bla(p,  p);
+					""" };
 
-	// vararg( _p , _p );
-
-	// vararg( p , _p );
-
-	// vararg( p , p );
-
-	// bla(p,  p);
 	public void testVararg2x() throws Exception {
 		performTest(3);
 	}
 
-	// #define func2(x,y) (x,y)
-	// #define _p p
+	private static final String[] testTooFewArgs_data = new String[] { //
+			"""
+					 #define func2(x,y) (x,y)
+					 #define _p p
+					""", //
+			"""
+					 func2(_p);
+					""", //
+			"""
+					 func2(p);
+					""", //
+			"""
+					 (p,);
+					""" };
 
-	// func2(_p);
-
-	// func2(p);
-
-	// (p,);
 	public void testTooFewArgs() throws Exception {
 		performTest(2);
 	}

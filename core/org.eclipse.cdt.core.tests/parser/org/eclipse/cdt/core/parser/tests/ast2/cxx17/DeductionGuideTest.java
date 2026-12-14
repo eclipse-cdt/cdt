@@ -31,29 +31,32 @@ import org.junit.jupiter.api.Test;
  */
 public class DeductionGuideTest extends AST2CPPTestBase {
 
-	//  template<typename T> struct S {
-	//    template<typename U> S(S<U> s) : value(s.value) {}
-	//    S(T v) : value(v) {}
-	//    T value;
-	//  };
-	//
-	//  //template<typename T> S(T t) -> S<double>;
-	//  template<typename T> S(char) -> S<char>; // invalid candidate, T cannot be deduced
-	//  S(int) -> S<double>;
-	//
-	//  void f() {
-	//    auto dchar = S('1').value;
-	//    auto dint = S(1).value;
-	//    double dv = S<double>(1).value;
-	//    int iv = S(1).value;
-	//
-	//    auto sdouble = S<double>();
-	//    auto ddouble = S(1);
-	//
-	//    S copy = ddouble;
-	//    S init{ddouble};
-	//    S convert(ddouble);
-	//  }
+	private static final String testDeductionGuideBasic_data = """
+			  template<typename T> struct S {
+			    template<typename U> S(S<U> s) : value(s.value) {}
+			    S(T v) : value(v) {}
+			    T value;
+			  };
+
+			  //template<typename T> S(T t) -> S<double>;
+			  template<typename T> S(char) -> S<char>; // invalid candidate, T cannot be deduced
+			  S(int) -> S<double>;
+
+			  void f() {
+			    auto dchar = S('1').value;
+			    auto dint = S(1).value;
+			    double dv = S<double>(1).value;
+			    int iv = S(1).value;
+
+			    auto sdouble = S<double>();
+			    auto ddouble = S(1);
+
+			    S copy = ddouble;
+			    S init{ddouble};
+			    S convert(ddouble);
+			  }
+			""";
+
 	@Test
 	public void testDeductionGuideBasic() throws Exception {
 		BindingAssertionHelper bh = getAssertionHelper(ParserLanguage.CPP, ScannerKind.STD);
@@ -72,21 +75,24 @@ public class DeductionGuideTest extends AST2CPPTestBase {
 		assertType(bh.assertNonProblem("convert(", 7), varDouble.getType());
 	}
 
-	//  template<typename T, typename U = bool> struct S {
-	//    S(T v) : value(v) {}
-	//    T value;
-	//  };
-	//
-	//  //template<typename T> S(T t) -> S<double>;
-	//  template<typename T> S(char) -> S<char>;
-	//  S(int) -> S<double>;
-	//
-	//  void f() {
-	//    auto dchar = S('1').value;
-	//    auto dint = S(1).value;
-	//    double dv = S<double>(1).value;
-	//    int iv = S(1).value;
-	//  }
+	private static final String testDeductionGuideWithDefaultTemplateArg_data = """
+			  template<typename T, typename U = bool> struct S {
+			    S(T v) : value(v) {}
+			    T value;
+			  };
+
+			  //template<typename T> S(T t) -> S<double>;
+			  template<typename T> S(char) -> S<char>;
+			  S(int) -> S<double>;
+
+			  void f() {
+			    auto dchar = S('1').value;
+			    auto dint = S(1).value;
+			    double dv = S<double>(1).value;
+			    int iv = S(1).value;
+			  }
+			""";
+
 	@Test
 	public void testDeductionGuideWithDefaultTemplateArg() throws Exception {
 		BindingAssertionHelper bh = getAssertionHelper(ParserLanguage.CPP, ScannerKind.STD);
@@ -96,20 +102,23 @@ public class DeductionGuideTest extends AST2CPPTestBase {
 		assertType(bh.assertNonProblem("iv = S", 2), int_);
 	}
 
-	//  template<typename T> struct S; // No definition
-	//
-	//  S(char) -> S<char>;
-	//  S(int) -> S<double>;
-	//
-	//  void f() {
-	//    auto schar = S<char>();
-	//    auto dchar = S('1');
-	//    auto sdouble = S<double>();
-	//    auto ddouble = S(1);
-	//    S copy = ddouble;
-	//    S init{ddouble};
-	//    S convert(ddouble);
-	//  }
+	private static final String testDeductionGuideWithTemplateDeclaration_data = """
+			  template<typename T> struct S; // No definition
+
+			  S(char) -> S<char>;
+			  S(int) -> S<double>;
+
+			  void f() {
+			    auto schar = S<char>();
+			    auto dchar = S('1');
+			    auto sdouble = S<double>();
+			    auto ddouble = S(1);
+			    S copy = ddouble;
+			    S init{ddouble};
+			    S convert(ddouble);
+			  }
+			""";
+
 	@Test
 	public void testDeductionGuideWithTemplateDeclaration() throws Exception {
 		BindingAssertionHelper bh = getAssertionHelper(ParserLanguage.CPP, ScannerKind.STD);
@@ -127,30 +136,36 @@ public class DeductionGuideTest extends AST2CPPTestBase {
 		assertType(bh.assertNonProblem("convert(", 7), varDouble.getType());
 	}
 
-	//  template<class T>
-	//  struct UniquePtr
-	//  {
-	//    UniquePtr(T* t);
-	//  };
-	//
-	//  UniquePtr dp{new auto(2.0)};
-	//  auto da = dp;
+	private static final String testMinimal_data = """
+			  template<class T>
+			  struct UniquePtr
+			  {
+			    UniquePtr(T* t);
+			  };
+
+			  UniquePtr dp{new auto(2.0)};
+			  auto da = dp;
+			""";
+
 	@Test
 	public void testMinimal() throws Exception {
 		parseAndCheckBindings(ScannerKind.STD);
 	}
 
-	//  template<class T> struct S {
-	//    S();
-	//  };
-	//
-	//  S<int> sInt;
-	//
-	//  S s1;
-	//
-	//  S() -> S<int>;
-	//
-	//  S s2;
+	private static final String testDeduceFromEmptyInitializer_data = """
+			  template<class T> struct S {
+			    S();
+			  };
+
+			  S<int> sInt;
+
+			  S s1;
+
+			  S() -> S<int>;
+
+			  S s2;
+			""";
+
 	@Test
 	public void testDeduceFromEmptyInitializer() throws Exception {
 		BindingAssertionHelper bh = getAssertionHelper(ParserLanguage.CPP, ScannerKind.STD);
@@ -160,25 +175,31 @@ public class DeductionGuideTest extends AST2CPPTestBase {
 		assertType(bh.assertNonProblem("s2", 2), varSInt.getType());
 	}
 
-	//  template<class T>
-	//  struct S
-	//  {
-	//    S(T t);
-	//    template <typename U> S(U u);
-	//  };
-	//
-	//	S(char c) -> S<long>;
-	//  S(int i) -> S<double>;
-	//
-	//  auto v = S(1);
+	private static final String testViaFunctionSetFromConstructors_data = """
+			  template<class T>
+			  struct S
+			  {
+			    S(T t);
+			    template <typename U> S(U u);
+			  };
+
+				S(char c) -> S<long>;
+			  S(int i) -> S<double>;
+
+			  auto v = S(1);
+			""";
+
 	@Test
 	public void testViaFunctionSetFromConstructors() throws Exception {
 		parseAndCheckBindings(ScannerKind.STD);
 	}
 
-	//  template<class T> struct S{};
-	//
-	//  S* pointer;
+	private static final String testNoDeductionForPointer_data = """
+			  template<class T> struct S{};
+
+			  S* pointer;
+			""";
+
 	@Test
 	public void testNoDeductionForPointer() throws Exception {
 		BindingAssertionHelper bh = getAssertionHelper(ParserLanguage.CPP, ScannerKind.STD);
@@ -187,9 +208,12 @@ public class DeductionGuideTest extends AST2CPPTestBase {
 		bh.assertProblem("S*", 1);
 	}
 
-	//  template<class T> struct S;
-	//
-	//  S* pointer;
+	private static final String testNoDeductionForPointerNoDefinition_data = """
+			  template<class T> struct S;
+
+			  S* pointer;
+			""";
+
 	@Test
 	public void testNoDeductionForPointerNoDefinition() throws Exception {
 		BindingAssertionHelper bh = getAssertionHelper(ParserLanguage.CPP, ScannerKind.STD);

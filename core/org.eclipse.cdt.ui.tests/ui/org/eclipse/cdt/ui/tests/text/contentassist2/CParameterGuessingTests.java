@@ -26,15 +26,16 @@ public class CParameterGuessingTests extends AbstractContentAssistTest {
 	private static final String HEADER_FILE_NAME = "PGTest_C.h";
 	private static final String SOURCE_FILE_NAME = "PGTest_C.c";
 
-	//	{PGTest_C.h}
-	//	typedef struct aStruct {
-	//		int a;
-	//		int b;
-	//	} aStruct;
-	//
-	//	void ov1(int x, aStruct a);
-	//	void ov2(int x, aStruct* aPtr);
-	//	int funWith2ATypeObjectParams(aStruct a, aStruct b);
+	private static final String PGTest_C_h = """
+				typedef struct aStruct {
+					int a;
+					int b;
+				} aStruct;
+
+				void ov1(int x, aStruct a);
+				void ov2(int x, aStruct* aPtr);
+				int funWith2ATypeObjectParams(aStruct a, aStruct b);
+			""";
 
 	public CParameterGuessingTests(String name) {
 		super(name, false);
@@ -59,20 +60,26 @@ public class CParameterGuessingTests extends AbstractContentAssistTest {
 		assertContentAssistResults(getBuffer().length() - 1, 0, expected, DEFAULT_FLAGS, CompareType.REPLACEMENT);
 	}
 
-	//	void foo(){
-	//		aStruct* axPtr;
-	//		aStruct ax;
-	//		funWith2ATypeObjectParams(
+	private static final String testIndirectTypes_data = """
+				void foo(){
+					aStruct* axPtr;
+					aStruct ax;
+					funWith2ATypeObjectParams(
+			""";
+
 	public void testIndirectTypes() throws Exception {
 		Map<String, String[][]> resultsMap = new HashMap<>();
 		resultsMap.put("funWith2ATypeObjectParams(a, b)", new String[][] { { "ax", "*axPtr" }, { "ax", "*axPtr" } });
 		assertParametersGuesses(resultsMap);
 	}
 
-	//	void foo(){
-	//		aStruct ax;
-	//		int x;
-	//		ov
+	private static final String testMultipleFunctions_data = """
+				void foo(){
+					aStruct ax;
+					int x;
+					ov
+			""";
+
 	public void testMultipleFunctions() throws Exception {
 		Map<String, String[][]> resultsMap = new HashMap<>();
 		resultsMap.put("ov1(x, a)", new String[][] { { "x" }, { "ax" } });

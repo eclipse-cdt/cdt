@@ -25,33 +25,39 @@ public class CaseBreakQuickFixCommentTest extends QuickFixTestCase {
 		return true;
 	}
 
-	//void hello() {}
-	//void func() {
-	//	int a;
-	//	switch(a) {
-	//	case 1:
-	//		hello();
-	//	case 2:
-	//		break;
-	//	}
-	//}
+	private static final String testSimpleCase_515814_data = """
+			void hello() {}
+			void func() {
+				int a;
+				switch(a) {
+				case 1:
+					hello();
+				case 2:
+					break;
+				}
+			}
+			""";
+
 	public void testSimpleCase_515814() throws Exception {
 		loadcode(getAboveComment(), true);
 		String result = runQuickFixOneFile();
 		assertContainedIn("/* no break */\tcase 2:", result);
 	}
 
-	//void hello() {}
-	//void func() {
-	//	int a;
-	//	switch(a) {
-	//	case 1: {
-	//		hello();
-	//	}
-	//	case 2:
-	//		break;
-	//	}
-	//}
+	private static final String testCompositeCase_515814_data = """
+			void hello() {}
+			void func() {
+				int a;
+				switch(a) {
+				case 1: {
+					hello();
+				}
+				case 2:
+					break;
+				}
+			}
+			""";
+
 	public void testCompositeCase_515814() throws Exception {
 		loadcode(getAboveComment(), true);
 		String result = runQuickFixOneFile();

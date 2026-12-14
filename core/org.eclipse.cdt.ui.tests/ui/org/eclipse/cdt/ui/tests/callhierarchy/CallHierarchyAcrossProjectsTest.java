@@ -60,28 +60,33 @@ public class CallHierarchyAcrossProjectsTest extends CallHierarchyBaseTest {
 		super.tearDown();
 	}
 
-	// // testMethods.h
-	// class MyClass {
-	// public:
-	//    void method();
-	//    void inline_method() {
-	//        method(); // r1
-	//        inline_method(); // r1
-	//    }
-	// };
+	private static final String[] testMethods_data = new String[] { //
+			"""
+					 // testMethods.h
+					 class MyClass {
+					 public:
+					    void method();
+					    void inline_method() {
+					        method(); // r1
+					        inline_method(); // r1
+					    }
+					 };
+					""", //
+			"""
+					 // testMethods.cpp
+					 #include "testMethods.h"
+					 void MyClass::method() {
+					    method(); // r2
+					    inline_method(); // r2
+					 }
 
-	// // testMethods.cpp
-	// #include "testMethods.h"
-	// void MyClass::method() {
-	//    method(); // r2
-	//    inline_method(); // r2
-	// }
-	//
-	// void func() {
-	//	   MyClass m, *n;
-	//	   m.method(); // r3
-	//	   n->inline_method(); // r3
-	// }
+					 void func() {
+						   MyClass m, *n;
+						   m.method(); // r3
+						   n->inline_method(); // r3
+					 }
+					""" };
+
 	public void testMethods() throws Exception {
 		StringBuilder[] content = getContentsForTest(2);
 		String header = content[0].toString();
@@ -132,27 +137,33 @@ public class CallHierarchyAcrossProjectsTest extends CallHierarchyBaseTest {
 		checkTreeNode(tree, 0, 2, "MyClass::method() : void");
 	}
 
-	// // testMethods.h
-	// class MyClass {
-	// public:
-	//    void method1();
-	//    void method2();
-	//    void method3();
-	// };
+	private static final String[] testMethodsInMultipleFiles_data = new String[] { //
+			"""
+					 // testMethods.h
+					 class MyClass {
+					 public:
+					    void method1();
+					    void method2();
+					    void method3();
+					 };
+					""", //
+			"""
+					 // testMethods1.cpp
+					 #include "testMethods.h"
+					 void MyClass::method1() {
+					    method2();
+					 }
+					 void MyClass::method3() {
+					 }
+					""", //
+			"""
+					 // testMethods2.cpp
+					 #include "testMethods.h"
+					 void MyClass::method2() {
+					    method3();
+					 }
+					""" };
 
-	// // testMethods1.cpp
-	// #include "testMethods.h"
-	// void MyClass::method1() {
-	//    method2();
-	// }
-	// void MyClass::method3() {
-	// }
-
-	// // testMethods2.cpp
-	// #include "testMethods.h"
-	// void MyClass::method2() {
-	//    method3();
-	// }
 	public void testMethodsInMultipleFiles() throws Exception {
 		StringBuilder[] content = getContentsForTest(3);
 		String header = content[0].toString();
@@ -180,30 +191,36 @@ public class CallHierarchyAcrossProjectsTest extends CallHierarchyBaseTest {
 		checkTreeNode(item, 0, null);
 	}
 
-	// // testMethods.h
-	// class MyClass {
-	// public:
-	//    void method1();
-	//    void method2();
-	//    void method3();
-	// };
+	private static final String[] testMultipleImplsForMethod_data = new String[] { //
+			"""
+					 // testMethods.h
+					 class MyClass {
+					 public:
+					    void method1();
+					    void method2();
+					    void method3();
+					 };
+					""", //
+			"""
+					 // testMethods1.cpp
+					 #include "testMethods.h"
+					 void MyClass::method1() {
+					    method2();
+					 }
+					 void MyClass::method3() {
+					 }
+					""", //
+			"""
+					 // testMethods2.cpp
+					 #include "testMethods.h"
+					 void MyClass::method2() {
+					    method3();
+					 }
+					 void MyClass::method1() {
+					   method3();
+					 }
+					""" };
 
-	// // testMethods1.cpp
-	// #include "testMethods.h"
-	// void MyClass::method1() {
-	//    method2();
-	// }
-	// void MyClass::method3() {
-	// }
-
-	// // testMethods2.cpp
-	// #include "testMethods.h"
-	// void MyClass::method2() {
-	//    method3();
-	// }
-	// void MyClass::method1() {
-	//   method3();
-	// }
 	public void testMultipleImplsForMethod() throws Exception {
 		StringBuilder[] content = getContentsForTest(3);
 		String header = content[0].toString();
@@ -239,33 +256,39 @@ public class CallHierarchyAcrossProjectsTest extends CallHierarchyBaseTest {
 		checkTreeNode(item1, 0, null);
 	}
 
-	// // testMethods.h
-	// class MyClass {
-	// public:
-	//    void method1();
-	//    void method2();
-	//    void method3();
-	// };
+	private static final String[] testReverseMultipleImplsForMethod_data = new String[] { //
+			"""
+					 // testMethods.h
+					 class MyClass {
+					 public:
+					    void method1();
+					    void method2();
+					    void method3();
+					 };
+					""", //
+			"""
+					 // testMethods1.cpp
+					 #include "testMethods.h"
+					 void MyClass::method1() {
+					    method2();
+					 }
+					 void MyClass::method3() {
+					 }
+					""", //
+			"""
+					 // testMethods2.cpp
+					 #include "testMethods.h"
+					 void MyClass::method1() {
+					    method3();
+					 }
+					 void MyClass::method2() {
+					 }
+					 void main() {
+					    MyClass mc;
+					 	  mc.method1();
+					 }
+					""" };
 
-	// // testMethods1.cpp
-	// #include "testMethods.h"
-	// void MyClass::method1() {
-	//    method2();
-	// }
-	// void MyClass::method3() {
-	// }
-
-	// // testMethods2.cpp
-	// #include "testMethods.h"
-	// void MyClass::method1() {
-	//    method3();
-	// }
-	// void MyClass::method2() {
-	// }
-	// void main() {
-	//    MyClass mc;
-	// 	  mc.method1();
-	// }
 	public void testReverseMultipleImplsForMethod() throws Exception {
 		StringBuilder[] content = getContentsForTest(3);
 		String header = content[0].toString();

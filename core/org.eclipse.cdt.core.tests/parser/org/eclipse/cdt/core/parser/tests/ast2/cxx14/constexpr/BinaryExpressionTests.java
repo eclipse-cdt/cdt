@@ -26,64 +26,89 @@ public abstract class BinaryExpressionTests extends TestBase {
 		}
 	}
 
-	// constexpr bool f() {
-	//	bool a { true };
-	//	return a && false;
-	// }
+	private static final String[] testSimpleBooleanValues_data = new String[] { //
+			"""
+					 constexpr bool f() {
+						bool a { true };
+						return a && false;
+					 }
+					""", //
+			"""
+					 constexpr int x = f();
+					""" };
 
-	// constexpr int x = f();
 	@Test
 	public void testSimpleBooleanValues() throws Exception {
 		assertEvaluationEquals(false);
 	}
 
-	// 	constexpr int f() {
-	// 		int x = 5;
-	//		(x=3)++;
-	//		return x;
-	//	}
+	private static final String[] testAssignmentReturnsLValue_data = new String[] { //
+			"""
+					 	constexpr int f() {
+					 		int x = 5;
+							(x=3)++;
+							return x;
+						}
+					""", //
+			"""
+						constexpr auto x = f();
+					""" };
 
-	//	constexpr auto x = f();
 	@Test
 	public void testAssignmentReturnsLValue() throws Exception {
 		assertEvaluationEquals(4);
 	}
 
-	// constexpr int addTwice(int op1, int op2) {
-	//   op1 += op2;
-	//   op1 += op2;
-	//   return op1;
-	// }
+	private static final String[] testBinaryExpressionSequence_data = new String[] { //
+			"""
+					 constexpr int addTwice(int op1, int op2) {
+					   op1 += op2;
+					   op1 += op2;
+					   return op1;
+					 }
+					""", //
+			"""
+					 constexpr int x = addTwice(2, 5);
+					""" };
 
-	// constexpr int x = addTwice(2, 5);
 	@Test
 	public void testBinaryExpressionSequence() throws Exception {
 		assertEvaluationEquals(12);
 	}
 
-	//	struct BooleanConvertible {
-	//		bool value;
-	//		constexpr explicit operator bool() const {
-	//			return value;
-	//		}
-	//	};
-	//	constexpr BooleanConvertible variable{true};
+	private static final String[] testContextualConversionInAnd_506972_data = new String[] { //
+			"""
+						struct BooleanConvertible {
+							bool value;
+							constexpr explicit operator bool() const {
+								return value;
+							}
+						};
+						constexpr BooleanConvertible variable{true};
+					""", //
+			"""
+						constexpr bool actual = variable && variable;
+					""" };
 
-	//	constexpr bool actual = variable && variable;
 	@Test
 	public void testContextualConversionInAnd_506972() throws Exception {
 		assertEvaluationEquals(true);
 	}
 
-	//	struct BooleanConvertible {
-	//		bool value;
-	//		constexpr explicit operator bool() const {
-	//			return value;
-	//		}
-	//	};
-	//	constexpr BooleanConvertible variable{true};
+	private static final String[] testContextualConversionInOr_506972_data = new String[] { //
+			"""
+						struct BooleanConvertible {
+							bool value;
+							constexpr explicit operator bool() const {
+								return value;
+							}
+						};
+						constexpr BooleanConvertible variable{true};
+					""", //
+			"""
+						constexpr bool actual = variable || variable;
+					""" };
 
-	//	constexpr bool actual = variable || variable;
 	@Test
 	public void testContextualConversionInOr_506972() throws Exception {
 		assertEvaluationEquals(true);

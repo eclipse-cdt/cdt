@@ -96,11 +96,14 @@ public class VariableReadWriteFlagsTest extends AST2TestBase {
 		return new AssertionHelper(code, ParserLanguage.CPP, ScannerKind.STDCPP20);
 	}
 
-	//	int test(int a) {
-	//	  a = 2;
-	//	  a *= 3;
-	//	  return a + 1;
-	//	}
+	private static final String testSimpleAccess_data = """
+				int test(int a) {
+				  a = 2;
+				  a *= 3;
+				  return a + 1;
+				}
+			""";
+
 	@Test
 	public void testSimpleAccess() throws Exception {
 		AssertionHelper a = getCPPAssertionHelper();
@@ -109,33 +112,39 @@ public class VariableReadWriteFlagsTest extends AST2TestBase {
 		a.assertReadWriteFlags("a + 1", "a", READ);
 	}
 
-	//	auto test(int a) {
-	//	  return a <=> 1;
-	//	}
+	private static final String testThreeWayComparisonAccess_data = """
+				auto test(int a) {
+				  return a <=> 1;
+				}
+			""";
+
 	@Test
 	public void testThreeWayComparisonAccess() throws Exception {
 		AssertionHelper a = getCPP20AssertionHelper();
 		a.assertReadWriteFlags("a <=> 1", "a", READ);
 	}
 
-	//	class C {
-	//	public:
-	//	  C(int);
-	//	};
-	//
-	//	class D {
-	//	public:
-	//	  D();
-	//	};
-	//
-	//	int a;
-	//	int b = 1;
-	//	C c;
-	//	D d;
-	//	C e(1);
-	//	template<typename T> void foo(T p) {
-	//	  T f;
-	//	}
+	private static final String testVariableDeclaration_data = """
+				class C {
+				public:
+				  C(int);
+				};
+
+				class D {
+				public:
+				  D();
+				};
+
+				int a;
+				int b = 1;
+				C c;
+				D d;
+				C e(1);
+				template<typename T> void foo(T p) {
+				  T f;
+				}
+			""";
+
 	@Test
 	public void testVariableDeclaration() throws Exception {
 		AssertionHelper a = getCPPAssertionHelper();
@@ -147,13 +156,16 @@ public class VariableReadWriteFlagsTest extends AST2TestBase {
 		a.assertReadWriteFlags("T f", "f", WRITE);
 	}
 
-	//	struct A { int x; };
-	//
-	//	void test(A a, A* ap) {
-	//	  a.x = 1;
-	//	  (&a)->x = 1;
-	//	  ap->x = 1;
-	//	};
+	private static final String testFieldAccess_data = """
+				struct A { int x; };
+
+				void test(A a, A* ap) {
+				  a.x = 1;
+				  (&a)->x = 1;
+				  ap->x = 1;
+				};
+			""";
+
 	@Test
 	public void testFieldAccess() throws Exception {
 		AssertionHelper a = getCPPAssertionHelper();
@@ -165,13 +177,16 @@ public class VariableReadWriteFlagsTest extends AST2TestBase {
 		a.assertReadWriteFlags("ap->x", "x", WRITE);
 	}
 
-	//	void f(int* x, int& y);
-	//	void g(const int* x, const int& y, int z);
-	//
-	//	void test(int a, int b, int c) {
-	//	  f(&a, b);
-	//	  g(&a, b, c);
-	//	};
+	private static final String testFunctionCall_data = """
+				void f(int* x, int& y);
+				void g(const int* x, const int& y, int z);
+
+				void test(int a, int b, int c) {
+				  f(&a, b);
+				  g(&a, b, c);
+				};
+			""";
+
 	@Test
 	public void testFunctionCall() throws Exception {
 		AssertionHelper a = getCPPAssertionHelper();
@@ -183,19 +198,22 @@ public class VariableReadWriteFlagsTest extends AST2TestBase {
 		a.assertReadWriteFlags("g(&a, b, c)", "c", READ);
 	}
 
-	//	struct A {
-	//	  A(int* x, int& y);
-	//	  A(const int* x, const int& y, int z);
-	//	};
-	//
-	//	void test(int a, int b, int c) {
-	//	  A u = A(&a, b);
-	//	  A* v = new A(&a, b);
-	//	  A w(&a, b);
-	//	  A x = A(&a, b, c);
-	//	  A* y = new A(&a, b, c);
-	//	  A z(&a, b, c);
-	//	};
+	private static final String testConstructorCall_393068_data = """
+				struct A {
+				  A(int* x, int& y);
+				  A(const int* x, const int& y, int z);
+				};
+
+				void test(int a, int b, int c) {
+				  A u = A(&a, b);
+				  A* v = new A(&a, b);
+				  A w(&a, b);
+				  A x = A(&a, b, c);
+				  A* y = new A(&a, b, c);
+				  A z(&a, b, c);
+				};
+			""";
+
 	@Test
 	public void testConstructorCall_393068() throws Exception {
 		AssertionHelper a = getCPPAssertionHelper();
@@ -217,19 +235,22 @@ public class VariableReadWriteFlagsTest extends AST2TestBase {
 		a.assertReadWriteFlags("z(&a, b, c)", "c", READ);
 	}
 
-	//	struct A {
-	//	  void m();
-	//	  void mc() const;
-	//	};
-	//
-	//	void test(A a, A* ap) {
-	//	  a.m();
-	//	  a.mc();
-	//	  (&a)->m();
-	//	  (&a)->mc();
-	//	  ap->m();
-	//	  (*ap).m();
-	//	};
+	private static final String testMethodCall_data = """
+				struct A {
+				  void m();
+				  void mc() const;
+				};
+
+				void test(A a, A* ap) {
+				  a.m();
+				  a.mc();
+				  (&a)->m();
+				  (&a)->mc();
+				  ap->m();
+				  (*ap).m();
+				};
+			""";
+
 	@Test
 	public void testMethodCall() throws Exception {
 		AssertionHelper a = getCPPAssertionHelper();
@@ -242,12 +263,15 @@ public class VariableReadWriteFlagsTest extends AST2TestBase {
 		a.assertReadWriteFlags("(*ap).m()", "ap", READ);
 	}
 
-	//	void variadic(...);
-	//	void test() {
-	//		int waldo;
-	//		variadic(waldo);
-	//		variadic(&waldo);
-	//	}
+	private static final String testVariadicFunctionCall_452416_data = """
+				void variadic(...);
+				void test() {
+					int waldo;
+					variadic(waldo);
+					variadic(&waldo);
+				}
+			""";
+
 	@Test
 	public void testVariadicFunctionCall_452416() throws Exception {
 		AssertionHelper a = getCPPAssertionHelper();
@@ -255,14 +279,17 @@ public class VariableReadWriteFlagsTest extends AST2TestBase {
 		a.assertReadWriteFlags("variadic(&waldo)", "waldo");
 	}
 
-	//	int arr[5];
-	//	int test() {
-	//		arr[0];
-	//		arr[0] = 1;
-	//		int a;
-	//		a = arr[0];
-	//		return arr[0];
-	//	}
+	private static final String testArraySubscript_data = """
+				int arr[5];
+				int test() {
+					arr[0];
+					arr[0] = 1;
+					int a;
+					a = arr[0];
+					return arr[0];
+				}
+			""";
+
 	@Test
 	public void testArraySubscript() throws Exception {
 		AssertionHelper a = getCPPAssertionHelper();
@@ -272,30 +299,36 @@ public class VariableReadWriteFlagsTest extends AST2TestBase {
 		a.assertReadWriteFlags("return arr[0];", "arr", READ);
 	}
 
-	//	class Test {
-	//  public:
-	//     int v;
-	//     void test() const {
-	//         decltype(v) o = 14;
-	//     }
-	//  };
+	private static final String testDeclType_data = """
+				class Test {
+			  public:
+			     int v;
+			     void test() const {
+			         decltype(v) o = 14;
+			     }
+			  };
+			""";
+
 	@Test
 	public void testDeclType() throws Exception {
 		AssertionHelper a = getCPPAssertionHelper();
 		a.assertReadWriteFlags("decltype(v) o = 14;", "v", READ);
 	}
 
-	//template <typename S, typename T>
-	//void g(S, T);
-	//
-	//struct A {
-	//	int field;
-	//
-	//	template <typename S>
-	//	void method3(S s) const {
-	//  	  g(s, field);
-	//	}
-	//};
+	private static final String testDependentType_data = """
+			template <typename S, typename T>
+			void g(S, T);
+
+			struct A {
+				int field;
+
+				template <typename S>
+				void method3(S s) const {
+			  	  g(s, field);
+				}
+			};
+			""";
+
 	@Test
 	public void testDependentType() throws Exception {
 		AssertionHelper a = getCPPAssertionHelper();

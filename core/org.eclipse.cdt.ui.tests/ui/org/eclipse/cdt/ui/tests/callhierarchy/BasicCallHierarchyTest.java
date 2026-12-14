@@ -47,14 +47,16 @@ public class BasicCallHierarchyTest extends CallHierarchyBaseTest {
 		doTestFunctions("functions.cpp");
 	}
 
-	// {testFunctions}
-	// void proto();
-	// void func() {
-	// };
-	// void main() {
-	//    proto(); //ref
-	//    func(); //ref
-	// };
+	private static final String testFunctions = """
+			 void proto();
+			 void func() {
+			 };
+			 void main() {
+			    proto(); //ref
+			    func(); //ref
+			 };
+			""";
+
 	private void doTestFunctions(String filename) throws IOException, Exception, PartInitException {
 		String content = readTaggedComment("testFunctions");
 		IFile file = createFile(getProject(), filename, content);
@@ -92,13 +94,15 @@ public class BasicCallHierarchyTest extends CallHierarchyBaseTest {
 		doTestVariables("variables.cpp");
 	}
 
-	// {testVariables}
-	// extern int extern_var;
-	// int global_var= 0;
-	// void main() {
-	//    int i= extern_var; //ref
-	//    i= global_var; //ref
-	// };
+	private static final String testVariables = """
+			 extern int extern_var;
+			 int global_var= 0;
+			 void main() {
+			    int i= extern_var; //ref
+			    i= global_var; //ref
+			 };
+			""";
+
 	private void doTestVariables(String filename) throws Exception {
 		String content = readTaggedComment("testVariables");
 		IFile file = createFile(getProject(), filename, content);
@@ -143,17 +147,20 @@ public class BasicCallHierarchyTest extends CallHierarchyBaseTest {
 		doTestEnumerator("enumerator.cpp", "testAnonymousEnumerator");
 	}
 
-	// {testEnumerator}
-	// enum Enum {enumerator=12};
-	// void main() {
-	//    int i= enumerator; //ref
-	// };
+	private static final String testEnumerator = """
+			 enum Enum {enumerator=12};
+			 void main() {
+			    int i= enumerator; //ref
+			 };
+			""";
 
-	// {testAnonymousEnumerator}
-	// enum {enumerator};
-	// void main() {
-	//    int i= enumerator; //ref
-	// };
+	private static final String testAnonymousEnumerator = """
+			 enum {enumerator};
+			 void main() {
+			    int i= enumerator; //ref
+			 };
+			""";
+
 	private void doTestEnumerator(String filename, String contentTag) throws Exception {
 		String content = readTaggedComment(contentTag);
 		IFile file = createFile(getProject(), filename, content);
@@ -180,35 +187,37 @@ public class BasicCallHierarchyTest extends CallHierarchyBaseTest {
 		checkTreeNode(tree, 0, "main() : void");
 	}
 
-	// {testStructMembers}
-	// struct s1 {
-	//    int mem1;
-	// };
-	// typedef struct s2 {
-	//    int mem2;
-	// } t2;
-	// typedef struct {
-	//    int mem3;
-	// } t3;
-	// struct s4 {
-	//    struct {
-	//       int mem5;
-	//    } mem4;
-	// };
-	//
-	// void main() {
-	//    struct s1 vs1;
-	//	  struct s2 vs2;
-	//	  struct s4 vs4;
-	//	  t2 vt2;
-	//	  t3 vt3;
-	//    int i;
-	//    i= vs1.mem1; //ref
-	//    i= vs2.mem2; //ref
-	//    i= vs4.mem4.mem5; //ref
-	//    i= vt2.mem2; //ref
-	//    i= vt3.mem3; //ref
-	// };
+	private static final String testStructMembers = """
+			 struct s1 {
+			    int mem1;
+			 };
+			 typedef struct s2 {
+			    int mem2;
+			 } t2;
+			 typedef struct {
+			    int mem3;
+			 } t3;
+			 struct s4 {
+			    struct {
+			       int mem5;
+			    } mem4;
+			 };
+
+			 void main() {
+			    struct s1 vs1;
+				  struct s2 vs2;
+				  struct s4 vs4;
+				  t2 vt2;
+				  t3 vt3;
+			    int i;
+			    i= vs1.mem1; //ref
+			    i= vs2.mem2; //ref
+			    i= vs4.mem4.mem5; //ref
+			    i= vt2.mem2; //ref
+			    i= vt3.mem3; //ref
+			 };
+			""";
+
 	public void testStructMembersC() throws Exception {
 		String content = readTaggedComment("testStructMembers");
 		IFile file = createFile(getProject(), "struct_member.c", content);
@@ -361,40 +370,42 @@ public class BasicCallHierarchyTest extends CallHierarchyBaseTest {
 		checkTreeNode(tree, 0, 0, "main() : void");
 	}
 
-	// {testUnionMembers}
-	// union u1 {
-	//    int mem1;
-	//    char c;
-	// };
-	// typedef union u2 {
-	//    int mem2;
-	//    char c;
-	// } t2;
-	// typedef union {
-	//    int mem3;
-	//    char c;
-	// } t3;
-	// union u4 {
-	//    union {
-	//       int mem5;
-	//       char c;
-	//    } mem4;
-	//    char c;
-	// };
-	//
-	// void main() {
-	//    union u1 vs1;
-	//	  union u2 vs2;
-	//	  union u4 vs4;
-	//	  t2 vt2;
-	//	  t3 vt3;
-	//    int i;
-	//    i= vs1.mem1; //ref
-	//    i= vs2.mem2; //ref
-	//    i= vs4.mem4.mem5; //ref
-	//    i= vt2.mem2; //ref
-	//    i= vt3.mem3; //ref
-	// };
+	private static final String testUnionMembers = """
+			 union u1 {
+			    int mem1;
+			    char c;
+			 };
+			 typedef union u2 {
+			    int mem2;
+			    char c;
+			 } t2;
+			 typedef union {
+			    int mem3;
+			    char c;
+			 } t3;
+			 union u4 {
+			    union {
+			       int mem5;
+			       char c;
+			    } mem4;
+			    char c;
+			 };
+
+			 void main() {
+			    union u1 vs1;
+				  union u2 vs2;
+				  union u4 vs4;
+				  t2 vt2;
+				  t3 vt3;
+			    int i;
+			    i= vs1.mem1; //ref
+			    i= vs2.mem2; //ref
+			    i= vs4.mem4.mem5; //ref
+			    i= vt2.mem2; //ref
+			    i= vt3.mem3; //ref
+			 };
+			""";
+
 	public void testUnionMembersC() throws Exception {
 		String content = readTaggedComment("testUnionMembers");
 		IFile file = createFile(getProject(), "union_member.c", content);
@@ -547,16 +558,21 @@ public class BasicCallHierarchyTest extends CallHierarchyBaseTest {
 		checkTreeNode(tree, 0, 0, "main() : void");
 	}
 
-	// void gf();
-	// static void sf() {
-	//     gf();
-	//     sf();
-	// }
+	private static final String[] testStaticFunctionsC_data = new String[] { //
+			"""
+					 void gf();
+					 static void sf() {
+					     gf();
+					     sf();
+					 }
+					""", //
+			"""
+					 void gf() {
+					     gf();
+					     sf();
+					 }
+					""" };
 
-	// void gf() {
-	//     gf();
-	//     sf();
-	// }
 	public void testStaticFunctionsC() throws Exception {
 		StringBuilder[] sbs = getContentsForTest(2);
 		String content2 = sbs[0].toString();
@@ -618,16 +634,21 @@ public class BasicCallHierarchyTest extends CallHierarchyBaseTest {
 		checkTreeNode(i1, 0, null);
 	}
 
-	// void gf();
-	// static void sf() {
-	//     gf();
-	//     sf();
-	// }
+	private static final String[] testStaticFunctionsCpp_data = new String[] { //
+			"""
+					 void gf();
+					 static void sf() {
+					     gf();
+					     sf();
+					 }
+					""", //
+			"""
+					 void gf() {
+					     gf();
+					     sf();
+					 }
+					""" };
 
-	// void gf() {
-	//     gf();
-	//     sf();
-	// }
 	public void testStaticFunctionsCpp() throws Exception {
 		StringBuilder[] sbs = getContentsForTest(2);
 		String content2 = sbs[0].toString();
@@ -698,14 +719,16 @@ public class BasicCallHierarchyTest extends CallHierarchyBaseTest {
 		doTestFunctionsWithParams("functionsWithParams.cpp");
 	}
 
-	// {testFunctionsWithParams}
-	// void proto(int);
-	// void func(int a) {
-	// };
-	// void main(int a) {
-	//    proto(1); //ref
-	//    func(1); //ref
-	// };
+	private static final String testFunctionsWithParams = """
+			 void proto(int);
+			 void func(int a) {
+			 };
+			 void main(int a) {
+			    proto(1); //ref
+			    func(1); //ref
+			 };
+			""";
+
 	private void doTestFunctionsWithParams(String filename) throws IOException, Exception, PartInitException {
 		ICProject triggerCompositeBindings = CProjectHelper.createCCProject("__disturb__", "bin",
 				IPDOMManager.ID_FAST_INDEXER);

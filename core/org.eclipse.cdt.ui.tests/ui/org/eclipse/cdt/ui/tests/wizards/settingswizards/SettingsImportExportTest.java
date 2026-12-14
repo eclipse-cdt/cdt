@@ -214,8 +214,9 @@ public class SettingsImportExportTest extends BaseUITestCase {
 		}
 	}
 
-	// {badXML1}
-	// blah blah blah
+	private static final String badXML1 = """
+			 blah blah blah
+			""";
 
 	// {badXML2}
 	// <cdtprojectproperties></cdtprojectproperties>
@@ -226,53 +227,59 @@ public class SettingsImportExportTest extends BaseUITestCase {
 	// </section>
 	// </cdtprojectproperties>
 
-	// {badXML4}
-	// <cdtprojectproperties>
-	// <section name="org.eclipse.cdt.internal.ui.wizards.settingswizards.Macros">
-	// <invalidtag>
-	// </invalidtag>
-	// </section>
-	// </cdtprojectproperties>
+	private static final String badXML4 = """
+			 <cdtprojectproperties>
+			 <section name="org.eclipse.cdt.internal.ui.wizards.settingswizards.Macros">
+			 <invalidtag>
+			 </invalidtag>
+			 </section>
+			 </cdtprojectproperties>
+			""";
 
-	// {badXML5}
-	// <cdtprojectproperties>
-	// <section name="org.eclipse.cdt.internal.ui.wizards.settingswizards.Macros">
-	// <macro>
-	// <name>aaaa</name><value></value>
-	// </macro>
-	// </section>
-	// </cdtprojectproperties>
+	private static final String badXML5 = """
+			 <cdtprojectproperties>
+			 <section name="org.eclipse.cdt.internal.ui.wizards.settingswizards.Macros">
+			 <macro>
+			 <name>aaaa</name><value></value>
+			 </macro>
+			 </section>
+			 </cdtprojectproperties>
+			""";
 
-	// {badXML6}
-	// <cdtprojectproperties>
-	// <section name="org.eclipse.cdt.internal.ui.wizards.settingswizards.Macros">
-	// <language name="GNU C++">
-	// <macro>
-	// <name>aaaa</name>
-	// </macro>
-	// </language>
-	// </section>
-	// </cdtprojectproperties>
+	private static final String badXML6 = """
+			 <cdtprojectproperties>
+			 <section name="org.eclipse.cdt.internal.ui.wizards.settingswizards.Macros">
+			 <language name="GNU C++">
+			 <macro>
+			 <name>aaaa</name>
+			 </macro>
+			 </language>
+			 </section>
+			 </cdtprojectproperties>
+			""";
 
-	// {badXML7}
-	// <cdtprojectproperties>
-	// <section name="org.eclipse.cdt.internal.ui.wizards.settingswizards.Macros">
-	// <language name="GNU C++">
-	// <macro>
-	// <name>aaaa</name><value></value><value></value>
-	// </macro>
-	// </language>
-	// </section>
-	// </cdtprojectproperties>
+	private static final String badXML7 = """
+			 <cdtprojectproperties>
+			 <section name="org.eclipse.cdt.internal.ui.wizards.settingswizards.Macros">
+			 <language name="GNU C++">
+			 <macro>
+			 <name>aaaa</name><value></value><value></value>
+			 </macro>
+			 </language>
+			 </section>
+			 </cdtprojectproperties>
+			""";
 
-	// {badXML8}
-	// <cdtprojectproperties>
-	// <section name="org.eclipse.cdt.internal.ui.wizards.settingswizards.IncludePaths">
-	// <language name="GNU C++">
-	// <includepath>C:\WINDOWS</includepath><invalid></invalid>
-	// </language>
-	// </section>
-	// </cdtprojectproperties>
+	private static final String badXML8 = """
+			 <cdtprojectproperties>
+			 <section name="org.eclipse.cdt.internal.ui.wizards.settingswizards.IncludePaths">
+			 <language name="GNU C++">
+			 <includepath>C:\\WINDOWS</includepath><invalid></invalid>
+			 </language>
+			 </section>
+			 </cdtprojectproperties>
+			""";
+
 	public void testNotValid() throws Exception {
 		vaidateCorrectErrorHandling(readTaggedComment("badXML1"));
 		// TODO badXML2 case was failing since the code was first written, but no one noticed

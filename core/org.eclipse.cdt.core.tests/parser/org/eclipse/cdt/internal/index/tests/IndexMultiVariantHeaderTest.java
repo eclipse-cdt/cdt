@@ -37,25 +37,30 @@ public class IndexMultiVariantHeaderTest extends IndexBindingResolutionTestBase 
 		setStrategy(new SinglePDOMTestNamedFilesStrategy(true));
 	}
 
-	// test.h
-	//	#ifdef func
-	//	#undef func
-	//	#endif
-	//
-	//	#define func(x) foo ## x
+	private static final String[] testExampleFromBug197989_Comment0_data = new String[] { //
+			"""
+					 test.h
+						#ifdef func
+						#undef func
+						#endif
 
-	// test.c *
-	//	#include "test.h"
-	//
-	//	void func(1)() {}
-	//
-	//	#undef func
-	//	#define func(x) bar ## x
-	//
-	//	void func(2)() {}
-	//
-	//	#include "test.h"
-	//	void func(3)() {}
+						#define func(x) foo ## x
+					""", //
+			"""
+					 test.c *
+						#include "test.h"
+
+						void func(1)() {}
+
+						#undef func
+						#define func(x) bar ## x
+
+						void func(2)() {}
+
+						#include "test.h"
+						void func(3)() {}
+					""" };
+
 	@Test
 	public void testExampleFromBug197989_Comment0() throws Exception {
 		IFunction f1 = getBindingFromASTName("func(1)", 7, IFunction.class);
@@ -66,77 +71,92 @@ public class IndexMultiVariantHeaderTest extends IndexBindingResolutionTestBase 
 		assertEquals("foo3", f3.getName());
 	}
 
-	// stddef.h
-	//	#if !defined(_STDDEF_H) || defined(__need_NULL)
-	//
-	//	#if !defined(__need_NULL)
-	//	#define _STDDEF_H
-	//	#endif /* !defined(__need_NULL) */
-	//
-	//	#if defined(_STDDEF_H) || defined(__need_NULL)
-	//	#define NULL 0
-	//	#endif /* defined(_STDDEF_H) || defined(__need_NULL)  */
-	//	#undef __need_NULL
-	//
-	//	#if defined(_STDDEF_H)
-	//	typedef unsigned int size_t;
-	//	#endif /* defined(_STDDEF_H) */
-	//
-	//	#endif /* !defined(_STDDEF_H) || defined(__need_NULL) */
+	private static final String[] testExampleFromBug197989_Comment73_data = new String[] { //
+			"""
+					 stddef.h
+						#if !defined(_STDDEF_H) || defined(__need_NULL)
 
-	// a.h
-	//  #ifndef A_H_
-	//  #define A_H_
-	//	#include "stddef.h"
-	//	#endif /* A_H_ */
+						#if !defined(__need_NULL)
+						#define _STDDEF_H
+						#endif /* !defined(__need_NULL) */
 
-	// a.cpp *
-	//	#define __need_NULL
-	//	#include "stddef.h"
-	//	void f1(char* p) {}
-	//	void test() {
-	//	  f1(NULL);
-	//	}
+						#if defined(_STDDEF_H) || defined(__need_NULL)
+						#define NULL 0
+						#endif /* defined(_STDDEF_H) || defined(__need_NULL)  */
+						#undef __need_NULL
 
-	// b.cpp
-	//	#include "stddef.h"
-	//	#include "a.h"
+						#if defined(_STDDEF_H)
+						typedef unsigned int size_t;
+						#endif /* defined(_STDDEF_H) */
 
-	// c.cpp *
-	//	#include "a.h"
-	//	void f2(char* p, size_t t) {}
-	//	void test() {
-	//	  f2(NULL, 1);
-	//	}
+						#endif /* !defined(_STDDEF_H) || defined(__need_NULL) */
+					""", //
+			"""
+					 a.h
+					  #ifndef A_H_
+					  #define A_H_
+						#include "stddef.h"
+						#endif /* A_H_ */
+					""", //
+			"""
+					 a.cpp *
+						#define __need_NULL
+						#include "stddef.h"
+						void f1(char* p) {}
+						void test() {
+						  f1(NULL);
+						}
+					""", //
+			"""
+					 b.cpp
+						#include "stddef.h"
+						#include "a.h"
+					""", //
+			"""
+					 c.cpp *
+						#include "a.h"
+						void f2(char* p, size_t t) {}
+						void test() {
+						  f2(NULL, 1);
+						}
+					""" };
+
 	@Test
 	public void testExampleFromBug197989_Comment73() throws Exception {
 		getBindingFromASTName("f1(NULL)", 2, ICPPFunction.class);
 		getBindingFromASTName("f2(NULL, 1)", 2, ICPPFunction.class);
 	}
 
-	// a.h
-	//	external int X;
+	private static final String[] testSignificantMacroDetection_data = new String[] { //
+			"""
+					 a.h
+						external int X;
+					""", //
+			"""
+					 b.h
+						#define X y
+						#include "a.h"
+						#undef X
+						#define X z
+						#include "a.h"
+					""", //
+			"""
+					 a.cpp *
+						#define X x
+						#include "a.h"
+					  static void test() {
+						  x = 0;
+						}
+					""", //
+			"""
+					 b.cpp *
+						#include "b.h"
+					  static void test() {
+						  y = 0;
+						  z = 0;
+						}
+					""" };
 
-	// b.h
-	//	#define X y
-	//	#include "a.h"
-	//	#undef X
-	//	#define X z
-	//	#include "a.h"
-
-	// a.cpp *
-	//	#define X x
-	//	#include "a.h"
-	//  static void test() {
-	//	  x = 0;
-	//	}
-
-	// b.cpp *
-	//	#include "b.h"
-	//  static void test() {
-	//	  y = 0;
-	//	  z = 0;
-	//	}
 	@Test
 	public void testSignificantMacroDetection() throws Exception {
 		getBindingFromASTName("x = 0", 1, ICPPVariable.class);
@@ -144,19 +164,25 @@ public class IndexMultiVariantHeaderTest extends IndexBindingResolutionTestBase 
 		getBindingFromASTName("z = 0", 1, ICPPVariable.class);
 	}
 
-	//	b.h
-	//	#ifndef _B
-	//	#define _B
-	//	#define SIG   // This internal modification is not propagated
-	//	#endif
+	private static final String[] testSignificantMacroDetection_367753a_data = new String[] { //
+			"""
+						b.h
+						#ifndef _B
+						#define _B
+						#define SIG   // This internal modification is not propagated
+						#endif
+					""", //
+			"""
+						a.h
+						#include "b.h"
+						#ifdef SIG    // Not significant, because it is defined in "b.h"
+						#endif
+					""", //
+			"""
+						a.cpp *
+						#include "a.h"
+					""" };
 
-	//	a.h
-	//	#include "b.h"
-	//	#ifdef SIG    // Not significant, because it is defined in "b.h"
-	//	#endif
-
-	//	a.cpp *
-	//	#include "a.h"
 	@Test
 	public void testSignificantMacroDetection_367753a() throws Exception {
 		IASTName includeName = findName("a.h", 0);
@@ -166,22 +192,29 @@ public class IndexMultiVariantHeaderTest extends IndexBindingResolutionTestBase 
 		assertNotNull(inc.getImportedIndexFile());
 	}
 
-	//  c.h
-	//	#define SIG   // This internal modification is not propagated
+	private static final String[] testSignificantMacroDetection_367753b_data = new String[] { //
+			"""
+					  c.h
+						#define SIG   // This internal modification is not propagated
+					""", //
+			"""
+						b.h
+						#ifndef _B
+						#define _B
+						#include "c.h"
+						#endif
+					""", //
+			"""
+						a.h
+						#include "b.h"
+						#ifdef SIG    // Not significant, because it is defined in "c.h"
+						#endif
+					""", //
+			"""
+						a.cpp *
+						#include "a.h"
+					""" };
 
-	//	b.h
-	//	#ifndef _B
-	//	#define _B
-	//	#include "c.h"
-	//	#endif
-
-	//	a.h
-	//	#include "b.h"
-	//	#ifdef SIG    // Not significant, because it is defined in "c.h"
-	//	#endif
-
-	//	a.cpp *
-	//	#include "a.h"
 	@Test
 	public void testSignificantMacroDetection_367753b() throws Exception {
 		IASTName includeName = findName("a.h", 0);

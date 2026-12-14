@@ -37,7 +37,10 @@ import org.junit.jupiter.api.Test;
 
 public class VariableTemplateTests extends AST2CPPTestBase {
 
-	// template<typename T> constexpr T pi = T(3);
+	private static final String testVariableTemplate_data = """
+			 template<typename T> constexpr T pi = T(3);
+			""";
+
 	@Test
 	public void testVariableTemplate() throws Exception {
 		parseAndCheckBindings();
@@ -49,9 +52,12 @@ public class VariableTemplateTests extends AST2CPPTestBase {
 		assertFalse(pi.isStatic());
 	}
 
-	// struct S {
-	//   template<typename T> static constexpr T pi = T(3);
-	// };
+	private static final String testFieldTemplate_data = """
+			 struct S {
+			   template<typename T> static constexpr T pi = T(3);
+			 };
+			""";
+
 	@Test
 	public void testFieldTemplate() throws Exception {
 		parseAndCheckBindings();
@@ -64,8 +70,11 @@ public class VariableTemplateTests extends AST2CPPTestBase {
 		assertEquals(ICPPASTVisibilityLabel.v_public, pi.getVisibility());
 	}
 
-	// template<typename T> const T c;
-	// template<typename T> const T c = T{};
+	private static final String testVariableTemplateDeclaration_data = """
+			 template<typename T> const T c;
+			 template<typename T> const T c = T{};
+			""";
+
 	@Test
 	public void testVariableTemplateDeclaration() throws Exception {
 		parseAndCheckBindings();
@@ -78,10 +87,13 @@ public class VariableTemplateTests extends AST2CPPTestBase {
 		assertEquals(decl, def);
 	}
 
-	// struct S{
-	//   template<typename T> static const T c;
-	// };
-	// template<typename T> const T S::c = T{};
+	private static final String testFieldTemplateDeclaration_data = """
+			 struct S{
+			   template<typename T> static const T c;
+			 };
+			 template<typename T> const T S::c = T{};
+			""";
+
 	@Test
 	public void testFieldTemplateDeclaration() throws Exception {
 		parseAndCheckBindings();
@@ -94,10 +106,13 @@ public class VariableTemplateTests extends AST2CPPTestBase {
 		assertEquals(decl, def);
 	}
 
-	// template<typename T> constexpr T pi = T(3);
-	//
-	// int foo() { return pi<int>/*1*/; }
-	// int bar() { return pi<int>/*2*/; }
+	private static final String testVariableTemplateUse_data = """
+			 template<typename T> constexpr T pi = T(3);
+
+			 int foo() { return pi<int>/*1*/; }
+			 int bar() { return pi<int>/*2*/; }
+			""";
+
 	@Test
 	public void testVariableTemplateUse() throws Exception {
 		parseAndCheckBindings();
@@ -114,11 +129,14 @@ public class VariableTemplateTests extends AST2CPPTestBase {
 		assertEquals(inst1, inst2);
 	}
 
-	// struct S {
-	//   template<typename T> static constexpr T pi = T(3);
-	// };
-	//
-	// int foo() { return S::pi<int>; }
+	private static final String testFieldTemplateUse_data = """
+			 struct S {
+			   template<typename T> static constexpr T pi = T(3);
+			 };
+
+			 int foo() { return S::pi<int>; }
+			""";
+
 	@Test
 	public void testFieldTemplateUse() throws Exception {
 		parseAndCheckBindings();
@@ -133,10 +151,13 @@ public class VariableTemplateTests extends AST2CPPTestBase {
 		assertEquals(template, inst.getSpecializedBinding());
 	}
 
-	// template<typename T> constexpr T pi = T(3);
-	// template<> constexpr float pi<float> = 4;
-	//
-	// float f(){ return pi<float>; }
+	private static final String testVariableTemplateSpecialization_data = """
+			 template<typename T> constexpr T pi = T(3);
+			 template<> constexpr float pi<float> = 4;
+
+			 float f(){ return pi<float>; }
+			""";
+
 	@Test
 	public void testVariableTemplateSpecialization() throws Exception {
 		parseAndCheckBindings();
@@ -154,12 +175,15 @@ public class VariableTemplateTests extends AST2CPPTestBase {
 		assertEquals(inst, ref);
 	}
 
-	// struct S {
-	//   template<typename T> static constexpr T pi = T(3);
-	// };
-	// template<> constexpr int S::pi<int> = 4;
-	//
-	// float f(){ return S::pi<int>; }
+	private static final String testFieldTemplateSpecialization_data = """
+			 struct S {
+			   template<typename T> static constexpr T pi = T(3);
+			 };
+			 template<> constexpr int S::pi<int> = 4;
+
+			 float f(){ return S::pi<int>; }
+			""";
+
 	@Test
 	public void testFieldTemplateSpecialization() throws Exception {
 		parseAndCheckBindings();
@@ -178,9 +202,12 @@ public class VariableTemplateTests extends AST2CPPTestBase {
 		assertEquals(inst, ref);
 	}
 
-	// template<typename T, int I> T c = T(I);
-	// template<int I> float c<float, I> = float(I+1);
-	// float f() { return c<float, 100>; }
+	private static final String testVariableTemplatePartialSpecialization_data = """
+			 template<typename T, int I> T c = T(I);
+			 template<int I> float c<float, I> = float(I+1);
+			 float f() { return c<float, 100>; }
+			""";
+
 	@Test
 	public void testVariableTemplatePartialSpecialization() throws Exception {
 		parseAndCheckBindings();
@@ -197,11 +224,14 @@ public class VariableTemplateTests extends AST2CPPTestBase {
 		assertEquals(spec, inst.getSpecializedBinding());
 	}
 
-	// struct S {
-	//   template<typename T, int I> static constexpr T c = T(I);
-	// };
-	// template<int I> constexpr float S::c<float, I> = float(I+1);
-	// float f() { return S::c<float, 100>; }
+	private static final String testFieldTemplatePartialSpecialization_data = """
+			 struct S {
+			   template<typename T, int I> static constexpr T c = T(I);
+			 };
+			 template<int I> constexpr float S::c<float, I> = float(I+1);
+			 float f() { return S::c<float, 100>; }
+			""";
+
 	@Test
 	public void testFieldTemplatePartialSpecialization() throws Exception {
 		parseAndCheckBindings();
@@ -218,10 +248,13 @@ public class VariableTemplateTests extends AST2CPPTestBase {
 		assertEquals(spec, inst.getSpecializedBinding());
 	}
 
-	// template<typename T> constexpr T pi = T(3);
-	// template constexpr int pi<int>;
-	//
-	// int f(){ return pi<int>; }
+	private static final String testVariableTemplateInstantiation_data = """
+			 template<typename T> constexpr T pi = T(3);
+			 template constexpr int pi<int>;
+
+			 int f(){ return pi<int>; }
+			""";
+
 	@Test
 	public void testVariableTemplateInstantiation() throws Exception {
 		parseAndCheckBindings();
@@ -240,12 +273,15 @@ public class VariableTemplateTests extends AST2CPPTestBase {
 		assertEquals(inst, use);
 	}
 
-	// struct S {
-	//   template<typename T> static constexpr T pi = T(3);
-	// };
-	// template constexpr double S::pi<double>;
-	//
-	// double f(){ return S::pi<double>; }
+	private static final String testFieldTemplateInstantiation_data = """
+			 struct S {
+			   template<typename T> static constexpr T pi = T(3);
+			 };
+			 template constexpr double S::pi<double>;
+
+			 double f(){ return S::pi<double>; }
+			""";
+
 	@Test
 	public void testFieldTemplateInstantiation() throws Exception {
 		parseAndCheckBindings();
@@ -266,11 +302,14 @@ public class VariableTemplateTests extends AST2CPPTestBase {
 		assertEquals(template, use.getSpecializedBinding());
 	}
 
-	// template<template<typename> class C, typename T> constexpr C<T> once = C<T>{ T{} };
-	//
-	// template<typename T> struct Vec{ T t; };
-	//
-	// void f(){ once<Vec, int>; }
+	private static final String testVariableTemplateWithTemplateTemplateParameter_data = """
+			 template<template<typename> class C, typename T> constexpr C<T> once = C<T>{ T{} };
+
+			 template<typename T> struct Vec{ T t; };
+
+			 void f(){ once<Vec, int>; }
+			""";
+
 	@Test
 	public void testVariableTemplateWithTemplateTemplateParameter() throws Exception {
 		parseAndCheckBindings();
@@ -284,14 +323,17 @@ public class VariableTemplateTests extends AST2CPPTestBase {
 		assertEquals("const Vec<int>", use.getType().toString());
 	}
 
-	// template<template<typename> class C>
-	// struct S {
-	//   template<typename T> static constexpr C<T> once = C<T>{ T{} };
-	// };
-	//
-	// template<typename T> struct Vec{ T t; };
-	//
-	// void f(){ S<Vec>::once<int>; }
+	private static final String testFieldTemplateInTemplate_data = """
+			 template<template<typename> class C>
+			 struct S {
+			   template<typename T> static constexpr C<T> once = C<T>{ T{} };
+			 };
+
+			 template<typename T> struct Vec{ T t; };
+
+			 void f(){ S<Vec>::once<int>; }
+			""";
+
 	@Test
 	public void testFieldTemplateInTemplate() throws Exception {
 		parseAndCheckBindings();
@@ -307,12 +349,15 @@ public class VariableTemplateTests extends AST2CPPTestBase {
 		assertEquals("const Vec<int>", useId.getType().toString());
 	}
 
-	// template<typename ... T> constexpr int Size = sizeof...(T);
-	//
-	// void f() {
-	//   auto a = Size<>;
-	//   auto b = Size<int, float, double>;
-	// }
+	private static final String testVariableTemplatePack_data = """
+			 template<typename ... T> constexpr int Size = sizeof...(T);
+
+			 void f() {
+			   auto a = Size<>;
+			   auto b = Size<int, float, double>;
+			 }
+			""";
+
 	@Test
 	public void testVariableTemplatePack() throws Exception {
 		parseAndCheckBindings();
@@ -331,22 +376,25 @@ public class VariableTemplateTests extends AST2CPPTestBase {
 		assertEquals(template, bInst.getSpecializedBinding());
 	}
 
-	//	template <typename T>
-	//	struct meta {
-	//		static const bool value = true;
-	//	};
-	//
-	//  template <typename T>
-	//  constexpr bool var = meta<T>::value;
-	//
-	//  template <bool> struct S {};
-	//
-	//  template <typename T>
-	//  S<var<T>> foo();
-	//
-	//	void bar() {
-	//		auto waldo = foo<int>();
-	//	}
+	private static final String test_bug494216_data = """
+				template <typename T>
+				struct meta {
+					static const bool value = true;
+				};
+
+			  template <typename T>
+			  constexpr bool var = meta<T>::value;
+
+			  template <bool> struct S {};
+
+			  template <typename T>
+			  S<var<T>> foo();
+
+				void bar() {
+					auto waldo = foo<int>();
+				}
+			""";
+
 	@Test
 	public void test_bug494216() throws Exception {
 		parseAndCheckBindings();
@@ -360,17 +408,20 @@ public class VariableTemplateTests extends AST2CPPTestBase {
 		assertValue(args[0].getNonTypeValue(), 1);
 	}
 
-	//	template<typename T, typename = class _, typename... P>
-	//	constexpr bool type_in_pack{type_in_pack<T, P...>};
-	//
-	//	template<typename T, typename... P>
-	//	constexpr bool type_in_pack<T, T, P...>{true};
-	//
-	//	template<typename T>
-	//	constexpr bool type_in_pack<T>{false};
-	//
-	//	constexpr bool waldo1 = type_in_pack<int, int, char>;
-	//	constexpr bool waldo2 = type_in_pack<int, float, char>;
+	private static final String testStackOverflow_513429_data = """
+				template<typename T, typename = class _, typename... P>
+				constexpr bool type_in_pack{type_in_pack<T, P...>};
+
+				template<typename T, typename... P>
+				constexpr bool type_in_pack<T, T, P...>{true};
+
+				template<typename T>
+				constexpr bool type_in_pack<T>{false};
+
+				constexpr bool waldo1 = type_in_pack<int, int, char>;
+				constexpr bool waldo2 = type_in_pack<int, float, char>;
+			""";
+
 	@Test
 	public void testStackOverflow_513429() throws Exception {
 		parseAndCheckBindings();
@@ -382,45 +433,51 @@ public class VariableTemplateTests extends AST2CPPTestBase {
 		assertVariableValue(waldo2, 0);
 	}
 
-	//	template <typename R>
-	//	auto L = []{ return R{}; };
-	//
-	//	decltype(L<int>()) waldo;
+	private static final String testLambdaValue_517670_data = """
+				template <typename R>
+				auto L = []{ return R{}; };
+
+				decltype(L<int>()) waldo;
+			""";
+
 	@Test
 	public void testLambdaValue_517670() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
 		helper.assertVariableType("waldo", CommonCPPTypes.int_);
 	}
 
-	//	template<bool _Test>
-	//	struct enable_if {
-	//	};
-	//
-	//	template <>
-	//	struct enable_if<true> {
-	//	  using typwe = int;
-	//	};
-	//
-	//	template <class ... _Traits>
-	//	inline constexpr bool trait_v = true;
-	//
-	//	template<class _Tx>
-	//	struct function_impl {
-	//	  template<class ... _Traits>
-	//	  using typse = typename enable_if<trait_v<_Traits...>>::typwe;
-	//	};
-	//
-	//	template <class _Fty>
-	//	class function : public function_impl<_Fty> {
-	//	public:
-	//	  template<class _Fx, typename function_impl<_Fty>::template typse<> = 0>
-	//	  function(_Fx _func) {
-	//	  }
-	//	};
-	//
-	//	int main() {
-	//	  function<void> func(0);
-	//	}
+	private static final String testVariableInstanceInImplicitName_data = """
+				template<bool _Test>
+				struct enable_if {
+				};
+
+				template <>
+				struct enable_if<true> {
+				  using typwe = int;
+				};
+
+				template <class ... _Traits>
+				inline constexpr bool trait_v = true;
+
+				template<class _Tx>
+				struct function_impl {
+				  template<class ... _Traits>
+				  using typse = typename enable_if<trait_v<_Traits...>>::typwe;
+				};
+
+				template <class _Fty>
+				class function : public function_impl<_Fty> {
+				public:
+				  template<class _Fx, typename function_impl<_Fty>::template typse<> = 0>
+				  function(_Fx _func) {
+				  }
+				};
+
+				int main() {
+				  function<void> func(0);
+				}
+			""";
+
 	@Test
 	public void testVariableInstanceInImplicitName() throws Exception {
 		parseAndCheckImplicitNameBindings();

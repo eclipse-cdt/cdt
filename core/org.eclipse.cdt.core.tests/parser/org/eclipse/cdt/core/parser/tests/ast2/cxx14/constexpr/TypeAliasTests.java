@@ -27,27 +27,37 @@ public abstract class TypeAliasTests extends TestBase {
 
 	}
 
-	//	constexpr int f() {
-	//		typedef int myint;
-	//		myint x = 5;
-	//		x *= 5;
-	//		return x;
-	//	}
+	private static final String[] testTypedefDeclaration_data = new String[] { //
+			"""
+						constexpr int f() {
+							typedef int myint;
+							myint x = 5;
+							x *= 5;
+							return x;
+						}
+					""", //
+			"""
+						constexpr int x = f();
+					""" };
 
-	//	constexpr int x = f();
 	@Test
 	public void testTypedefDeclaration() throws Exception {
 		assertEvaluationEquals(25);
 	}
 
-	//	constexpr int f() {
-	//		using myint = int;
-	//		myint x = 5;
-	//		x *= 5;
-	//		return x;
-	//	}
+	private static final String[] testAliasDeclaration_data = new String[] { //
+			"""
+						constexpr int f() {
+							using myint = int;
+							myint x = 5;
+							x *= 5;
+							return x;
+						}
+					""", //
+			"""
+						constexpr int x = f();
+					""" };
 
-	//	constexpr int x = f();
 	@Test
 	public void testAliasDeclaration() throws Exception {
 		assertEvaluationEquals(25);

@@ -63,28 +63,33 @@ public class TypeHierarchyAcrossProjectsTest extends TypeHierarchyBaseTest {
 		super.tearDown();
 	}
 
-	// class Simple1 {
-	// public:
-	//    int field1;
-	//    int method1();
-	// };
-	// class Simple2 : public Simple1 {
-	// public:
-	//    int field2;
-	//    int method2();
-	// };
+	private static final String[] testSimpleInheritanceAcross_data = new String[] { //
+			"""
+					 class Simple1 {
+					 public:
+					    int field1;
+					    int method1();
+					 };
+					 class Simple2 : public Simple1 {
+					 public:
+					    int field2;
+					    int method2();
+					 };
+					""", //
+			"""
+					 #include "simpleHeader.h"
+					 class Simple3 : public Simple2 {
+					 public:
+					    int field3;
+					    int method3();
+					 };
+					 class Simple4 : public Simple1 {
+					 public:
+					    int field4;
+					    int method4();
+					 };
+					""" };
 
-	// #include "simpleHeader.h"
-	// class Simple3 : public Simple2 {
-	// public:
-	//    int field3;
-	//    int method3();
-	// };
-	// class Simple4 : public Simple1 {
-	// public:
-	//    int field4;
-	//    int method4();
-	// };
 	public void testSimpleInheritanceAcross() throws Exception {
 		CharSequence[] content = getContentsForTest(2);
 		String header = content[0].toString();

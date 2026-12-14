@@ -75,14 +75,17 @@ public class PDOMCBugsTest extends BaseTestCase5 {
 		}
 	}
 
-	// // check we get the right IProblemBinding objects
-	// typedef A B;
-	// typedef C D;
-	// typedef E E;
-	// typedef typeof(G) G;
-	// typedef H *H;
-	// typedef I *************I;
-	// typedef int (*J)(J);
+	private static final String test192165_data = """
+			 // check we get the right IProblemBinding objects
+			 typedef A B;
+			 typedef C D;
+			 typedef E E;
+			 typedef typeof(G) G;
+			 typedef H *H;
+			 typedef I *************I;
+			 typedef int (*J)(J);
+			""";
+
 	@Test
 	public void test192165() throws Exception {
 		pdom.acquireReadLock();

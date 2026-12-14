@@ -588,16 +588,19 @@ public class CSelectionNoIndexerTests extends BaseSelectionTests {
 		assertEquals(11, ((ASTNode) decl).getLength());
 	}
 
-	// int myFunc(var)
-	// int var;
-	// {
-	//     return var;
-	// }
-	//
-	// int main(void)
-	// {
-	//     return myFunc(0);
-	// }
+	private static final String testKRstyleFunctions_Bug221635_data = """
+			 int myFunc(var)
+			 int var;
+			 {
+			     return var;
+			 }
+
+			 int main(void)
+			 {
+			     return myFunc(0);
+			 }
+			""";
+
 	public void testKRstyleFunctions_Bug221635() throws Exception {
 		String code = getContentsForTest(1)[0].toString();
 		IFile file = importFile("source.c", code);

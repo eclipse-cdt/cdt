@@ -179,34 +179,43 @@ public class AST2Tests extends AST2TestBase {
 		isParameterSignatureEqual(sd.getDeclarators()[0], "(int=0, int*=0)"); //$NON-NLS-1$
 	}
 
-	// int *p1; int *p2;
-	// union {
-	// struct {int a; int b;} A;
-	// struct {int a; int b;};
-	// } MyStruct;
-	// void test (void) {
-	// p1 = &MyStruct.A.a;
-	// p2 = &MyStruct.b;
-	//         MyStruct.b = 1;
-	// }
+	private static final String testBug78103_data = """
+			 int *p1; int *p2;
+			 union {
+			 struct {int a; int b;} A;
+			 struct {int a; int b;};
+			 } MyStruct;
+			 void test (void) {
+			 p1 = &MyStruct.A.a;
+			 p2 = &MyStruct.b;
+			         MyStruct.b = 1;
+			 }
+			""";
+
 	@Test
 	public void testBug78103() throws Exception {
 		parseAndCheckBindings(getAboveComment());
 	}
 
-	// int m(int);
-	// int (*pm)(int) = &m;
-	// int f(int);
-	// int x = f((*pm)(5));
+	private static final String testBug43241_data = """
+			 int m(int);
+			 int (*pm)(int) = &m;
+			 int f(int);
+			 int x = f((*pm)(5));
+			""";
+
 	@Test
 	public void testBug43241() throws Exception {
 		parseAndCheckBindings(getAboveComment());
 	}
 
-	// int *zzz1 (char);
-	// int (*zzz2) (char);
-	// int ((*zzz3)) (char);
-	// int (*(zzz4)) (char);
+	private static final String testBug40768_data = """
+			 int *zzz1 (char);
+			 int (*zzz2) (char);
+			 int ((*zzz3)) (char);
+			 int (*(zzz4)) (char);
+			""";
+
 	@Test
 	public void testBug40768() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -215,10 +224,13 @@ public class AST2Tests extends AST2TestBase {
 		assertNoProblemBindings(col);
 	}
 
-	// int x;
-	// void f(int y) {
-	//    int z = x + y;
-	// }
+	private static final String testBasicFunction_data = """
+			 int x;
+			 void f(int y) {
+			    int z = x + y;
+			 }
+			""";
+
 	@Test
 	public void testBasicFunction() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -347,14 +359,17 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// typedef struct {
-	//     int x;
-	// } S;
-	//
-	// void f() {
-	//     S myS;
-	//     myS.x = 5;
-	// }
+	private static final String testSimpleStruct_data = """
+			 typedef struct {
+			     int x;
+			 } S;
+
+			 void f() {
+			     S myS;
+			     myS.x = 5;
+			 }
+			""";
+
 	@Test
 	public void testSimpleStruct() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -689,13 +704,16 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//	#define F(a) a
-	//	#define _MACRO "macro"
-	//	#define MACRO _MACRO
-	//	void f(const char* s);
-	//	void test() {
-	//	  F(f("aaa"MACRO));
-	//	}
+	private static final String testStringConcatenationWithMacro_data = """
+				#define F(a) a
+				#define _MACRO "macro"
+				#define MACRO _MACRO
+				void f(const char* s);
+				void test() {
+				  F(f("aaa"MACRO));
+				}
+			""";
+
 	@Test
 	public void testStringConcatenationWithMacro() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -817,10 +835,13 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// struct x {};
-	// void f(int x) {
-	//    struct x i;
-	// }
+	private static final String testStructureNamespace_data = """
+			 struct x {};
+			 void f(int x) {
+			    struct x i;
+			 }
+			""";
+
 	@Test
 	public void testStructureNamespace() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -905,10 +926,13 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// void f(int a);
-	// void f(int b) {
-	//    b;
-	// }
+	private static final String testFunctionParameters_data = """
+			 void f(int a);
+			 void f(int b) {
+			    b;
+			 }
+			""";
+
 	@Test
 	public void testFunctionParameters() throws Exception {
 		final String code = getAboveComment();
@@ -1015,7 +1039,10 @@ public class AST2Tests extends AST2TestBase {
 		tu = validateCopy(tu);
 	}
 
-	// void f(int a, int b) { }
+	private static final String testSimpleFunction_data = """
+			 void f(int a, int b) { }
+			""";
+
 	@Test
 	public void testSimpleFunction() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -1062,11 +1089,14 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// void f();
-	// void g() {
-	//    f();
-	// }
-	// void f() { }
+	private static final String testSimpleFunctionCall_data = """
+			 void f();
+			 void g() {
+			    f();
+			 }
+			 void f() { }
+			""";
+
 	@Test
 	public void testSimpleFunctionCall() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -1128,11 +1158,14 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// void f() {
-	//    for (int i = 0; i < 5; i++) {
-	//       i;
-	//    }
-	// }
+	private static final String testForLoop_data = """
+			 void f() {
+			    for (int i = 0; i < 5; i++) {
+			       i;
+			    }
+			 }
+			""";
+
 	@Test
 	public void testForLoop() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -1203,10 +1236,13 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// struct A { int x; };
-	// void f() {
-	//    ((struct A *) 1)->x;
-	// }
+	private static final String testExpressionFieldReference_data = """
+			 struct A { int x; };
+			 void f() {
+			    ((struct A *) 1)->x;
+			 }
+			""";
+
 	@Test
 	public void testExpressionFieldReference() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -1258,13 +1294,16 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// void f() {
-	//    while (1) {
-	//       if (1)
-	//          goto end;
-	//    }
-	//    end: ;
-	// }
+	private static final String testLabels_data = """
+			 void f() {
+			    while (1) {
+			       if (1)
+			          goto end;
+			    }
+			    end: ;
+			 }
+			""";
+
 	@Test
 	public void testLabels() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -1298,8 +1337,11 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// typedef struct { } X;
-	// int f(X x);
+	private static final String testAnonStruct_data = """
+			 typedef struct { } X;
+			 int f(X x);
+			""";
+
 	@Test
 	public void testAnonStruct() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -1347,14 +1389,17 @@ public class AST2Tests extends AST2TestBase {
 		assertEquals(decls[0], name_x);
 	}
 
-	// enum hue { red, blue, green };
-	// enum hue col, *cp;
-	// void f() {
-	//    col = blue;
-	//    cp = &col;
-	//    if (*cp != red)
-	//       return;
-	// }
+	private static final String testEnumerations_data = """
+			 enum hue { red, blue, green };
+			 enum hue col, *cp;
+			 void f() {
+			    col = blue;
+			    cp = &col;
+			    if (*cp != red)
+			       return;
+			 }
+			""";
+
 	@Test
 	public void testEnumerations() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -1518,12 +1563,15 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// int a;
-	// char * b;
-	// const int c;
-	// const char * const d;
-	// const char ** e;
-	// const char * const * const volatile ** const * f;
+	private static final String testBasicTypes_data = """
+			 int a;
+			 char * b;
+			 const int c;
+			 const char * const d;
+			 const char ** e;
+			 const char * const * const volatile ** const * f;
+			""";
+
 	@Test
 	public void testBasicTypes() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -1617,10 +1665,13 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// int plainInt = 7;
-	// signed int signedInt = -2;
-	// unsigned int unsignedInt = 99;
-	// noSpec= 12;
+	private static final String testBug270275_int_is_equivalent_to_signed_int_data = """
+			 int plainInt = 7;
+			 signed int signedInt = -2;
+			 unsigned int unsignedInt = 99;
+			 noSpec= 12;
+			""";
+
 	@Test
 	public void testBug270275_int_is_equivalent_to_signed_int() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -1639,10 +1690,13 @@ public class AST2Tests extends AST2TestBase {
 		assertTrue(plainInt.isSameType(noSpec));
 	}
 
-	// struct A {} a1;
-	// typedef struct A * AP;
-	// struct A * const a2;
-	// AP a3;
+	private static final String testCompositeTypes_data = """
+			 struct A {} a1;
+			 typedef struct A * AP;
+			 struct A * const a2;
+			 AP a3;
+			""";
+
 	@Test
 	public void testCompositeTypes() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -1717,10 +1771,13 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// int a[restrict];
-	// char * b[][];
-	// const char * const c[][][];
-	// char* d[const][];
+	private static final String testArrayTypes_data = """
+			 int a[restrict];
+			 char * b[][];
+			 const char * const c[][][];
+			 char* d[const][];
+			""";
+
 	@Test
 	public void testArrayTypes() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -1799,10 +1856,13 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// struct A;
-	// int * f(int i, char c);
-	// void (*g) (struct A *);
-	// void (* (*h)(struct A**)) (int d);
+	private static final String testFunctionTypes_data = """
+			 struct A;
+			 int * f(int i, char c);
+			 void (*g) (struct A *);
+			 void (* (*h)(struct A**)) (int d);
+			""";
+
 	@Test
 	public void testFunctionTypes() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -1923,19 +1983,22 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// typedef struct {
-	//  int x;
-	//  int y;
-	// } Coord;
-	// typedef struct {
-	// Coord *pos;
-	// int width;
-	// } Point;
-	// int main(int argc, char *argv[])
-	// {
-	// Coord xy = {.y = 10, .x = 11};
-	// Point point = {.width = 100, .pos = &xy};
-	// }
+	private static final String testDesignatedInitializers_data = """
+			 typedef struct {
+			  int x;
+			  int y;
+			 } Coord;
+			 typedef struct {
+			 Coord *pos;
+			 int width;
+			 } Point;
+			 int main(int argc, char *argv[])
+			 {
+			 Coord xy = {.y = 10, .x = 11};
+			 Point point = {.width = 100, .pos = &xy};
+			 }
+			""";
+
 	@Test
 	public void testDesignatedInitializers() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -2034,13 +2097,16 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// struct S {
-	//  int a;
-	//  int b;
-	// } s;
-	// int f() {
-	// struct S s = {.a=1,.b=2};
-	// }
+	private static final String testMoregetDeclarationsInAST1_data = """
+			 struct S {
+			  int a;
+			  int b;
+			 } s;
+			 int f() {
+			 struct S s = {.a=1,.b=2};
+			 }
+			""";
+
 	@Test
 	public void testMoregetDeclarationsInAST1() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -2077,10 +2143,13 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//  struct S {
-	//  int a;
-	//  int b;
-	// } s = {.a=1,.b=2};
+	private static final String testMoregetDeclarationsInAST2_data = """
+			  struct S {
+			  int a;
+			  int b;
+			 } s = {.a=1,.b=2};
+			""";
+
 	@Test
 	public void testMoregetDeclarationsInAST2() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -2114,13 +2183,16 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//  typedef struct S {
-	//  int a;
-	//  int b;
-	// } s;
-	// typedef s t;
-	// typedef t y;
-	// y x = {.a=1,.b=2};
+	private static final String testMoregetDeclarationsInAST3_data = """
+			  typedef struct S {
+			  int a;
+			  int b;
+			 } s;
+			 typedef s t;
+			 typedef t y;
+			 y x = {.a=1,.b=2};
+			""";
+
 	@Test
 	public void testMoregetDeclarationsInAST3() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -2206,11 +2278,14 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//	void func(int** p);
-	//
-	//	void test(int a[]) {
-	//	  func(&a);
-	//	}
+	private static final String testArrayPointer_261417_data = """
+				void func(int** p);
+
+				void test(int a[]) {
+				  func(&a);
+				}
+			""";
+
 	@Test
 	public void testArrayPointer_261417() throws Exception {
 		String code = getAboveComment();
@@ -2220,9 +2295,12 @@ public class AST2Tests extends AST2TestBase {
 		baCpp.assertNonProblem("func(&a)", 4, ICPPFunction.class);
 	}
 
-	// int f() {}
-	// int *f2() {}
-	// int (* f3())() {}
+	private static final String testFunctionDefTypes_data = """
+			 int f() {}
+			 int *f2() {}
+			 int (* f3())() {}
+			""";
+
 	@Test
 	public void testFunctionDefTypes() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -2340,9 +2418,12 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// typedef void DWORD;
-	// typedef DWORD v;
-	// v signal(int);
+	private static final String testTypedefExample4a_data = """
+			 typedef void DWORD;
+			 typedef DWORD v;
+			 v signal(int);
+			""";
+
 	@Test
 	public void testTypedefExample4a() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -2396,9 +2477,12 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// typedef void DWORD;
-	// typedef DWORD (*pfv)(int);
-	// pfv signal(int, pfv);
+	private static final String testTypedefExample4b_data = """
+			 typedef void DWORD;
+			 typedef DWORD (*pfv)(int);
+			 pfv signal(int, pfv);
+			""";
+
 	@Test
 	public void testTypedefExample4b() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -2476,10 +2560,13 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// typedef void fv(int), (*pfv)(int);
-	// void (*signal1(int, void (*)(int)))(int);
-	// fv *signal2(int, fv *);
-	// pfv signal3(int, pfv);
+	private static final String testTypedefExample4c_data = """
+			 typedef void fv(int), (*pfv)(int);
+			 void (*signal1(int, void (*)(int)))(int);
+			 fv *signal2(int, fv *);
+			 pfv signal3(int, pfv);
+			""";
+
 	@Test
 	public void testTypedefExample4c() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -2558,8 +2645,11 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// const int x = 10;
-	// int y [ const static x ];
+	private static final String testBug80992_data = """
+			 const int x = 10;
+			 int y [ const static x ];
+			""";
+
 	@Test
 	public void testBug80992() throws Exception {
 		ICASTArrayModifier mod = (ICASTArrayModifier) ((IASTArrayDeclarator) ((IASTSimpleDeclaration) parse(
@@ -2571,7 +2661,10 @@ public class AST2Tests extends AST2TestBase {
 		assertFalse(mod.isVariableSized());
 	}
 
-	// int y (int [ const *]);
+	private static final String testBug80978_data = """
+			 int y (int [ const *]);
+			""";
+
 	@Test
 	public void testBug80978() throws Exception {
 		ICASTArrayModifier mod = (ICASTArrayModifier) ((IASTArrayDeclarator) ((IASTStandardFunctionDeclarator) ((IASTSimpleDeclaration) parse(
@@ -2584,31 +2677,36 @@ public class AST2Tests extends AST2TestBase {
 		assertFalse(mod.isVolatile());
 	}
 
-	//AJN: bug 77383 don't do external variables
-	//    // void f() {
-	//    //    if (a == 0)
-	//    //       a = a + 3;
-	//    // }
-	//    public void testExternalVariable() throws Exception {
-	//        IASTTranslationUnit tu = parse(getAboveComment(), C);
-	//        NameCollector col = new NameCollector();
-	//        tu.accept(col);
-	//
-	//        IVariable a = (IVariable) col.getName(1).resolveBinding();
-	//        assertNotNull(a);
-	//        assertTrue(a instanceof ICExternalBinding);
-	//        assertInstances(col, a, 3);
-	//    }
+	private static final String[] testExternalDefs_data = new String[] { //
+			"""
+					AJN: bug 77383 don't do external variables
+					    // void f() {
+					    //    if (a == 0)
+					    //       a = a + 3;
+					    // }
+					    public void testExternalVariable() throws Exception {
+					        IASTTranslationUnit tu = parse(getAboveComment(), C);
+					        NameCollector col = new NameCollector();
+					        tu.accept(col);
 
-	// void f() {
-	//    int a = 1;
-	//    if (a == 0)
-	//       g(a);
-	//    if (a < 0)
-	//       g(a >> 1);
-	//    if (a > 0)
-	//       g(*(&a + 2));
-	// }
+					        IVariable a = (IVariable) col.getName(1).resolveBinding();
+					        assertNotNull(a);
+					        assertTrue(a instanceof ICExternalBinding);
+					        assertInstances(col, a, 3);
+					    }
+					""", //
+			"""
+					 void f() {
+					    int a = 1;
+					    if (a == 0)
+					       g(a);
+					    if (a < 0)
+					       g(a >> 1);
+					    if (a > 0)
+					       g(*(&a + 2));
+					 }
+					""" };
+
 	@Test
 	public void testExternalDefs() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -2631,10 +2729,13 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// typedef struct { int x; int y; } Coord;
-	// int f() {
-	//    Coord xy = { .x = 10, .y = 11 };
-	// }
+	private static final String testFieldDesignators_data = """
+			 typedef struct { int x; int y; } Coord;
+			 int f() {
+			    Coord xy = { .x = 10, .y = 11 };
+			 }
+			""";
+
 	@Test
 	public void testFieldDesignators() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -2656,11 +2757,14 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// enum { member_one, member_two };
-	// const char *nm[] = {
-	//    [member_one] = "one",
-	//    [member_two] = "two"
-	// };
+	private static final String testArrayDesignator_data = """
+			 enum { member_one, member_two };
+			 const char *nm[] = {
+			    [member_one] = "one",
+			    [member_two] = "two"
+			 };
+			""";
+
 	@Test
 	public void testArrayDesignator() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -2680,14 +2784,17 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// void f() {
-	// if (a == 0)
-	// g(a);
-	// else if (a < 0)
-	// g(a >> 1);
-	// else if (a > 0)
-	// g(*(&a + 2));
-	// }
+	private static final String testBug83737_data = """
+			 void f() {
+			 if (a == 0)
+			 g(a);
+			 else if (a < 0)
+			 g(a >> 1);
+			 else if (a > 0)
+			 g(*(&a + 2));
+			 }
+			""";
+
 	@Test
 	public void testBug83737() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -2708,12 +2815,15 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// void f() {
-	//    while (1) {
-	//       if (1) goto end;
-	//    }
-	//    end: ;
-	// }
+	private static final String testBug84090_LabelReferences_data = """
+			 void f() {
+			    while (1) {
+			       if (1) goto end;
+			    }
+			    end: ;
+			 }
+			""";
+
 	@Test
 	public void testBug84090_LabelReferences() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -2733,8 +2843,11 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// enum col { red, blue };
-	// enum col c;
+	private static final String testBug84092_EnumReferences_data = """
+			 enum col { red, blue };
+			 enum col c;
+			""";
+
 	@Test
 	public void testBug84092_EnumReferences() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -2781,8 +2894,11 @@ public class AST2Tests extends AST2TestBase {
 		ps[0].getMessage();
 	}
 
-	// enum e;
-	// enum e{ one };
+	private static final String testEnumerationForwards_data = """
+			 enum e;
+			 enum e{ one };
+			""";
+
 	@Test
 	public void testEnumerationForwards() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -2803,10 +2919,13 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// void f() {
-	//    int (*p) [2];
-	//    (&p)[0] = 1;
-	// }
+	private static final String testBug84185_data = """
+			 void f() {
+			    int (*p) [2];
+			    (&p)[0] = 1;
+			 }
+			""";
+
 	@Test
 	public void testBug84185() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -2823,10 +2942,13 @@ public class AST2Tests extends AST2TestBase {
 		assertInstances(col, p, 2);
 	}
 
-	// void f() {
-	//    int (*p) [2];
-	//    (&p)[0] = 1;
-	// }
+	private static final String testBug84185_2_data = """
+			 void f() {
+			    int (*p) [2];
+			    (&p)[0] = 1;
+			 }
+			""";
+
 	@Test
 	public void testBug84185_2() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -2841,22 +2963,28 @@ public class AST2Tests extends AST2TestBase {
 		assertSame(p_ref, p_decl);
 	}
 
-	// // example from: C99 6.5.2.5-16
-	// struct s { int i; };
-	// void f (void)
-	// {
-	// 		 struct s *p = 0, *q;
-	// int j = 0;
-	// q = p;
-	// p = &((struct s) { j++ });
-	// }
+	private static final String testBug84176_data = """
+			 // example from: C99 6.5.2.5-16
+			 struct s { int i; };
+			 void f (void)
+			 {
+			 		 struct s *p = 0, *q;
+			 int j = 0;
+			 q = p;
+			 p = &((struct s) { j++ });
+			 }
+			""";
+
 	@Test
 	public void testBug84176() throws Exception {
 		parse(getAboveComment(), C, ScannerKind.STD, true);
 	}
 
-	// struct s { double i; } f(void);
-	// struct s f(void) {}
+	private static final String testBug84266_data = """
+			 struct s { double i; } f(void);
+			 struct s f(void) {}
+			""";
+
 	@Test
 	public void testBug84266() throws Exception {
 		final String code = getAboveComment();
@@ -2907,8 +3035,11 @@ public class AST2Tests extends AST2TestBase {
 				.getDeclaration() instanceof IASTSimpleDeclaration);
 	}
 
-	// struct s1 { struct s2 *s2p; /* ... */ }; // D1
-	// struct s2 { struct s1 *s1p; /* ... */ }; // D2
+	private static final String testBug84186_data = """
+			 struct s1 { struct s2 *s2p; /* ... */ }; // D1
+			 struct s2 { struct s1 *s1p; /* ... */ }; // D2
+			""";
+
 	@Test
 	public void testBug84186() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -2933,11 +3064,14 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// typedef struct { int a; } S;
-	// void g(S* (*funcp) (void)) {
-	//    (*funcp)()->a;
-	//    funcp()->a;
-	// }
+	private static final String testBug84267_data = """
+			 typedef struct { int a; } S;
+			 void g(S* (*funcp) (void)) {
+			    (*funcp)()->a;
+			    funcp()->a;
+			 }
+			""";
+
 	@Test
 	public void testBug84267() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -2961,11 +3095,14 @@ public class AST2Tests extends AST2TestBase {
 		assertSame(((IPointerType) ft.getReturnType()).getType(), S);
 	}
 
-	// void f(int m, int c[m][m]);
-	// void f(int m, int c[m][m]) {
-	//    int x;
-	//    { int x = x; }
-	// }
+	private static final String testBug84228_data = """
+			 void f(int m, int c[m][m]);
+			 void f(int m, int c[m][m]) {
+			    int x;
+			    { int x = x; }
+			 }
+			""";
+
 	@Test
 	public void testBug84228() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -3003,10 +3140,13 @@ public class AST2Tests extends AST2TestBase {
 
 	}
 
-	// typedef int B;
-	// void g() {
-	// B * bp;  //1
-	// }
+	private static final String testBug85049_data = """
+			 typedef int B;
+			 void g() {
+			 B * bp;  //1
+			 }
+			""";
+
 	@Test
 	public void testBug85049() throws Exception {
 		IASTTranslationUnit t = parse(getAboveComment(), C);
@@ -3087,14 +3227,17 @@ public class AST2Tests extends AST2TestBase {
 		assertSame(bs[0], v1);
 	}
 
-	// struct S {};
-	// int S;
-	// void f() {
-	//    int S;
-	//    {
-	//       S :  ;
-	//    }
-	// }
+	private static final String testFind_data = """
+			 struct S {};
+			 int S;
+			 void f() {
+			    int S;
+			    {
+			       S :  ;
+			    }
+			 }
+			""";
+
 	@Test
 	public void testFind() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -3142,11 +3285,14 @@ public class AST2Tests extends AST2TestBase {
 		assertNoProblemBindings(nameResolver);
 	}
 
-	// void func() {
-	//     int i=0;
-	// i= i&0x00ff;
-	// i= (i)&0x00ff;
-	// }
+	private static final String testBug95720_data = """
+			 void func() {
+			     int i=0;
+			 i= i&0x00ff;
+			 i= (i)&0x00ff;
+			 }
+			""";
+
 	@Test
 	public void testBug95720() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -3155,23 +3301,29 @@ public class AST2Tests extends AST2TestBase {
 		assertNoProblemBindings(nameResolver);
 	}
 
-	// #define ONE(a, ...) int x
-	// #define TWO(b, args...) int y
-	// int main()
-	// {
-	// ONE("string"); /* err */
-	// TWO("string"); /* err */
-	// return 0;
-	// }
+	private static final String testBug94365_data = """
+			 #define ONE(a, ...) int x
+			 #define TWO(b, args...) int y
+			 int main()
+			 {
+			 ONE("string"); /* err */
+			 TWO("string"); /* err */
+			 return 0;
+			 }
+			""";
+
 	@Test
 	public void testBug94365() throws Exception {
 		parse(getAboveComment(), C);
 	}
 
-	// #define MACRO(a)
-	// void main() {
-	// MACRO('"');
-	// }
+	private static final String testBug95119_a_data = """
+			 #define MACRO(a)
+			 void main() {
+			 MACRO('"');
+			 }
+			""";
+
 	@Test
 	public void testBug95119_a() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -3184,10 +3336,13 @@ public class AST2Tests extends AST2TestBase {
 				.getStatements()[0] instanceof IASTNullStatement);
 	}
 
-	// #define MACRO(a)
-	// void main() {
-	// MACRO('X');
-	// }
+	private static final String testBug95119_b_data = """
+			 #define MACRO(a)
+			 void main() {
+			 MACRO('X');
+			 }
+			""";
+
 	@Test
 	public void testBug95119_b() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C);
@@ -3200,16 +3355,22 @@ public class AST2Tests extends AST2TestBase {
 				.getStatements()[0] instanceof IASTNullStatement);
 	}
 
-	// typedef long _TYPE;
-	// typedef _TYPE TYPE;
-	// int function(TYPE (* pfv)(int parm));
+	private static final String testBug81739_data = """
+			 typedef long _TYPE;
+			 typedef _TYPE TYPE;
+			 int function(TYPE (* pfv)(int parm));
+			""";
+
 	@Test
 	public void testBug81739() throws Exception {
 		parse(getAboveComment(), C);
 	}
 
-	// float _Complex x;
-	// double _Complex y;
+	private static final String testBug95757_data = """
+			 float _Complex x;
+			 double _Complex y;
+			""";
+
 	@Test
 	public void testBug95757() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C, ScannerKind.GNU, true);
@@ -3223,9 +3384,12 @@ public class AST2Tests extends AST2TestBase {
 				IASTSimpleDeclSpecifier.t_double);
 	}
 
-	// int foo();
-	// typeof({ int x = foo();
-	//          x; }) zoot;
+	private static final String testBug93980_data = """
+			 int foo();
+			 typeof({ int x = foo();
+			          x; }) zoot;
+			""";
+
 	@Test
 	public void testBug93980() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C, ScannerKind.GNU);
@@ -3260,12 +3424,15 @@ public class AST2Tests extends AST2TestBase {
 		assertSame(e.getType(), etion);
 	}
 
-	// typedef struct _loop_data {
-	//    enum { PIPERR } pipe_err;
-	// } loop_data;
-	// void f() {
-	//    PIPERR;
-	// }
+	private static final String testBug98365_data = """
+			 typedef struct _loop_data {
+			    enum { PIPERR } pipe_err;
+			 } loop_data;
+			 void f() {
+			    PIPERR;
+			 }
+			""";
+
 	@Test
 	public void testBug98365() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C, ScannerKind.GNU);
@@ -3281,21 +3448,27 @@ public class AST2Tests extends AST2TestBase {
 		parse("void foo() {void *f; f=__null;}", C, ScannerKind.GNU, true); //$NON-NLS-1$
 	}
 
-	// void f1(int*) {
-	// }
-	// void f2() {
-	//   f1(__null);
-	// }
+	private static final String testBug240567_data = """
+			 void f1(int*) {
+			 }
+			 void f2() {
+			   f1(__null);
+			 }
+			""";
+
 	@Test
 	public void testBug240567() throws Exception {
 		BindingAssertionHelper bh = new AST2AssertionHelper(getAboveComment(), false);
 		bh.assertNonProblem("f1(__null", 2, IFunction.class);
 	}
 
-	// void f() {
-	//    int a;
-	//    { a; int a; }
-	// }
+	private static final String testBug98960_data = """
+			 void f() {
+			    int a;
+			    { a; int a; }
+			 }
+			""";
+
 	@Test
 	public void testBug98960() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C, ScannerKind.GNU);
@@ -3318,15 +3491,18 @@ public class AST2Tests extends AST2TestBase {
 		assertNoProblemBindings(col);
 	}
 
-	// struct nfa;
-	// void f() {
-	//    struct nfa * n;
-	//    freenfa(n);
-	// }
-	// static void freenfa(nfa)
-	// struct nfa * nfa;
-	// {
-	// }
+	private static final String testBug98760_data = """
+			 struct nfa;
+			 void f() {
+			    struct nfa * n;
+			    freenfa(n);
+			 }
+			 static void freenfa(nfa)
+			 struct nfa * nfa;
+			 {
+			 }
+			""";
+
 	@Test
 	public void testBug98760() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C, ScannerKind.GNU);
@@ -3340,14 +3516,17 @@ public class AST2Tests extends AST2TestBase {
 		assertSame(free, col.getName(6).resolveBinding());
 	}
 
-	// void testCasting() {
-	// typedef struct {
-	//     int employee_id;
-	// int dept_id;
-	// } Employee;
-	// #define MY_DETAILS { 20, 30 }
-	// Employee e = (Employee)MY_DETAILS;
-	// }
+	private static final String testBug79650_data = """
+			 void testCasting() {
+			 typedef struct {
+			     int employee_id;
+			 int dept_id;
+			 } Employee;
+			 #define MY_DETAILS { 20, 30 }
+			 Employee e = (Employee)MY_DETAILS;
+			 }
+			""";
+
 	@Test
 	public void testBug79650() throws Exception {
 		parseAndCheckBindings(getAboveComment());
@@ -3358,30 +3537,36 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings("static var;"); //$NON-NLS-1$
 	}
 
-	// enum E_OPTIONCODE {
-	//     red = 1,
-	// black = 2,
-	// };
-	// void arithConversionTest(enum E_OPTIONCODE eOption)
-	// {
-	// int myColor = 5;
-	// int temp = eOption - myColor; /* Syntax error */
-	// if (eOption-myColor) /* Invalid arithmetic conversion */
-	// {
-	// }
-	// }
+	private static final String testBug79067_data = """
+			 enum E_OPTIONCODE {
+			     red = 1,
+			 black = 2,
+			 };
+			 void arithConversionTest(enum E_OPTIONCODE eOption)
+			 {
+			 int myColor = 5;
+			 int temp = eOption - myColor; /* Syntax error */
+			 if (eOption-myColor) /* Invalid arithmetic conversion */
+			 {
+			 }
+			 }
+			""";
+
 	@Test
 	public void testBug79067() throws Exception {
 		parseAndCheckBindings(getAboveComment());
 	}
 
-	// enum COLOR {
-	// RED=1
-	// };
-	// enum COLOR getColor() {
-	// enum COLOR ret;
-	// return ret;
-	// }
+	private static final String testBug84759_data = """
+			 enum COLOR {
+			 RED=1
+			 };
+			 enum COLOR getColor() {
+			 enum COLOR ret;
+			 return ret;
+			 }
+			""";
+
 	@Test
 	public void testBug84759() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment());
@@ -3390,9 +3575,12 @@ public class AST2Tests extends AST2TestBase {
 
 	}
 
-	// int f() {
-	// int x = 4;  while (x < 10) blah: ++x;
-	// }
+	private static final String test1043290_data = """
+			 int f() {
+			 int x = 4;  while (x < 10) blah: ++x;
+			 }
+			""";
+
 	@Test
 	public void test1043290() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment());
@@ -3405,11 +3593,14 @@ public class AST2Tests extends AST2TestBase {
 		assertTrue(es.getExpression() instanceof IASTUnaryExpression);
 	}
 
-	// void f() {
-	//    int x;
-	//    for (int x; ;)
-	//       blah: x;
-	// }
+	private static final String testBug104390_2_data = """
+			 void f() {
+			    int x;
+			    for (int x; ;)
+			       blah: x;
+			 }
+			""";
+
 	@Test
 	public void testBug104390_2() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C, ScannerKind.GNU);
@@ -3423,11 +3614,14 @@ public class AST2Tests extends AST2TestBase {
 		assertTrue(col.getName(3).resolveBinding() instanceof ILabel);
 	}
 
-	// int f() {
-	// int i;
-	// do { ++i; } while (i < 10);
-	// return 0;
-	// }
+	private static final String testBug104800_data = """
+			 int f() {
+			 int i;
+			 do { ++i; } while (i < 10);
+			 return 0;
+			 }
+			""";
+
 	@Test
 	public void testBug104800() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment());
@@ -3499,62 +3693,68 @@ public class AST2Tests extends AST2TestBase {
 		assertFalse(tu.getDeclarations()[1] instanceof IASTProblemDeclaration);
 	}
 
-	// NWindow NewWindowDuplicate(NWindow theWindow, bool insert)\n");
-	// {
-	//         NWindow newWindow;
-	//                 newWindow = new GenericWindow();
-	//     if (newWindow == NULL)
-	//     return NULL;
-	//     TwinWindowOF(theWindow) = newWindow;
-	//     TwinWindowOF(newWindow) = NULL;
-	//     ParentWindowOF(newWindow) = ParentWindowOF(theWindow);
-	//     DGlobalsOF(newWindow) = DGlobalsOF(theWindow);
-	//     HashMapOF(newWindow) = HashMapOF(theWindow);
-	//     OwnerWindowOF(newWindow) = OwnerWindowOF(theWindow);
-	//     ChildOF(newWindow) = ChildOF(theWindow);
-	//         MakeNameOF(newWindow, NameOF(theWindow));
-	//     KindOF(newWindow) = KindOF(theWindow);
-	//     IsVisibleOF(newWindow) = IsVisibleOF(theWindow);
-	//     FocusOF(newWindow) = FocusOF(theWindow);
-	//     IsFloating(newWindow) = IsFloating(theWindow);
-	//     HasCloseBox(newWindow) = HasCloseBox(theWindow);
-	//     IsSearchNB(newWindow) = IsSearchNB(theWindow);
-	//     IsFBWindow(newWindow) = FALSE;
-	//     ShellOF(newWindow) = ShellOF(theWindow);
-	//     DrawOnOF(newWindow) = DrawOnOF(theWindow);
-	//     IsBusyOF(newWindow) = IsBusyOF(theWindow);
-	//     InvalRgnOF(newWindow) = XCreateRegion();
-	//     IdleOF(newWindow) = IdleOF(theWindow);
-	//     ShellPainterOF(newWindow)  = ShellPainterOF(theWindow);
-	//     CanvasPainterOF(newWindow) = CanvasPainterOF(theWindow);
-	//     StatusPainterOF(newWindow) = StatusPainterOF(theWindow);
-	//     NotebookOF(newWindow) = NotebookOF(theWindow);
-	//     PopupWindowOF(newWindow) = PopupWindowOF(theWindow);
-	//     IC_IsFromIM(theWindow) = FALSE;
-	//     IsDestroyPendingOF(newWindow) = FALSE;
-	//     if (IsNotebookWindow(newWindow))
-	//             DockedWindowOF(newWindow) = NewDockedWindow(newWindow, false);
-	//     else
-	//         DockedWindowOF(newWindow) = NULL;
-	//     if (insert)
-	//         _addToListHead(newWindow);
-	//     return newWindow;
-	// }
+	private static final String testBug143502_data = """
+			 NWindow NewWindowDuplicate(NWindow theWindow, bool insert)\\n");
+			 {
+			         NWindow newWindow;
+			                 newWindow = new GenericWindow();
+			     if (newWindow == NULL)
+			     return NULL;
+			     TwinWindowOF(theWindow) = newWindow;
+			     TwinWindowOF(newWindow) = NULL;
+			     ParentWindowOF(newWindow) = ParentWindowOF(theWindow);
+			     DGlobalsOF(newWindow) = DGlobalsOF(theWindow);
+			     HashMapOF(newWindow) = HashMapOF(theWindow);
+			     OwnerWindowOF(newWindow) = OwnerWindowOF(theWindow);
+			     ChildOF(newWindow) = ChildOF(theWindow);
+			         MakeNameOF(newWindow, NameOF(theWindow));
+			     KindOF(newWindow) = KindOF(theWindow);
+			     IsVisibleOF(newWindow) = IsVisibleOF(theWindow);
+			     FocusOF(newWindow) = FocusOF(theWindow);
+			     IsFloating(newWindow) = IsFloating(theWindow);
+			     HasCloseBox(newWindow) = HasCloseBox(theWindow);
+			     IsSearchNB(newWindow) = IsSearchNB(theWindow);
+			     IsFBWindow(newWindow) = FALSE;
+			     ShellOF(newWindow) = ShellOF(theWindow);
+			     DrawOnOF(newWindow) = DrawOnOF(theWindow);
+			     IsBusyOF(newWindow) = IsBusyOF(theWindow);
+			     InvalRgnOF(newWindow) = XCreateRegion();
+			     IdleOF(newWindow) = IdleOF(theWindow);
+			     ShellPainterOF(newWindow)  = ShellPainterOF(theWindow);
+			     CanvasPainterOF(newWindow) = CanvasPainterOF(theWindow);
+			     StatusPainterOF(newWindow) = StatusPainterOF(theWindow);
+			     NotebookOF(newWindow) = NotebookOF(theWindow);
+			     PopupWindowOF(newWindow) = PopupWindowOF(theWindow);
+			     IC_IsFromIM(theWindow) = FALSE;
+			     IsDestroyPendingOF(newWindow) = FALSE;
+			     if (IsNotebookWindow(newWindow))
+			             DockedWindowOF(newWindow) = NewDockedWindow(newWindow, false);
+			     else
+			         DockedWindowOF(newWindow) = NULL;
+			     if (insert)
+			         _addToListHead(newWindow);
+			     return newWindow;
+			 }
+			""";
+
 	@Test
 	public void testBug143502() throws Exception {
 		parse(getAboveComment(), C, ScannerKind.GNU, false);
 	}
 
-	// void func(int a) {
-	//    int z=0;
-	//    z= (a)+z;
-	//    z= (a)-z;
-	//    z= (a)*z;
-	//    z= (a)&z;
-	//    z= (a)|z;
-	//    z= (a)/z;
-	//    z= (a)%z;
-	// }
+	private static final String testBracketAroundIdentifier_168924_data = """
+			 void func(int a) {
+			    int z=0;
+			    z= (a)+z;
+			    z= (a)-z;
+			    z= (a)*z;
+			    z= (a)&z;
+			    z= (a)|z;
+			    z= (a)/z;
+			    z= (a)%z;
+			 }
+			""";
+
 	@Test
 	public void testBracketAroundIdentifier_168924() throws IOException, ParserException {
 		String content = getAboveComment();
@@ -3571,10 +3771,13 @@ public class AST2Tests extends AST2TestBase {
 		assertEquals(7, tu.getReferences(binding).length);
 	}
 
-	//  #define MAC(x) x
-	//  void func() {
-	//     MAC(");
-	//  }
+	private static final String testBug179383_data = """
+			  #define MAC(x) x
+			  void func() {
+			     MAC(");
+			  }
+			""";
+
 	@Test
 	public void testBug179383() throws ParserException, IOException {
 		parse(getAboveComment(), C, ScannerKind.STD, false);
@@ -3618,10 +3821,13 @@ public class AST2Tests extends AST2TestBase {
 		// TODO: exhaustive macro testing
 	}
 
-	// void (decl)(char);
-	// void foo() {
-	//    decl('a');
-	// }
+	private static final String testBug181305_1_data = """
+			 void (decl)(char);
+			 void foo() {
+			    decl('a');
+			 }
+			""";
+
 	@Test
 	public void testBug181305_1() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -3640,10 +3846,13 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// void (*decl)(char);
-	// void foo() {
-	//    decl('a');
-	// }
+	private static final String testBug181305_2_data = """
+			 void (*decl)(char);
+			 void foo() {
+			    decl('a');
+			 }
+			""";
+
 	@Test
 	public void testBug181305_2() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -3670,9 +3879,12 @@ public class AST2Tests extends AST2TestBase {
 			parseAndCheckBindings(code, lang);
 	}
 
-	// void test() {
-	//    char d= *"b";
-	// }
+	private static final String testBug181942_data = """
+			 void test() {
+			    char d= *"b";
+			 }
+			""";
+
 	@Test
 	public void testBug181942() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values())
@@ -3705,7 +3917,10 @@ public class AST2Tests extends AST2TestBase {
 
 	}
 
-	// int __builtin_sin;
+	private static final String testBug182464_data = """
+			 int __builtin_sin;
+			""";
+
 	@Test
 	public void testBug182464() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values())
@@ -3720,30 +3935,33 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(code, C);
 	}
 
-	//	template <typename T>
-	//	class auto_ptr {
-	//	private:
-	//	  T* ptr;
-	//	public:
-	//	  explicit auto_ptr(T* p = 0) : ptr(p) {}
-	//	  ~auto_ptr()                 { delete ptr; }
-	//	  T& operator*()              { return *ptr; }
-	//	  T* operator->()             { return ptr; }
-	//	};
-	//
-	//	class A {
-	//	public:
-	//	  int method() { return 0; }
-	//	};
-	//
-	//	class B {
-	//	  auto_ptr<A> a;
-	//
-	//	  void f() {
-	//	    int b = a->method();        // Problem: method
-	//	    int c = (*a).method();      // Problem: method
-	//	  }
-	//	};
+	private static final String test186736_data = """
+				template <typename T>
+				class auto_ptr {
+				private:
+				  T* ptr;
+				public:
+				  explicit auto_ptr(T* p = 0) : ptr(p) {}
+				  ~auto_ptr()                 { delete ptr; }
+				  T& operator*()              { return *ptr; }
+				  T* operator->()             { return ptr; }
+				};
+
+				class A {
+				public:
+				  int method() { return 0; }
+				};
+
+				class B {
+				  auto_ptr<A> a;
+
+				  void f() {
+				    int b = a->method();        // Problem: method
+				    int c = (*a).method();      // Problem: method
+				  }
+				};
+			""";
+
 	@Test
 	public void test186736() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment(), CPP);
@@ -3764,39 +3982,42 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//	template <typename T, typename U>
-	//	class odd_pair {
-	//	private:
-	//	  T* ptr1;
-	//	  U* ptr2;
-	//	public:
-	//	  T* operator->()             { return 0; }
-	//	  U* operator->() const       { return 0; }
-	//	};
-	//
-	//	class A {
-	//	public:
-	//	  int method() { return 0; }
-	//	};
-	//
-	//	class AA {
-	//	public:
-	//	  int method() { return 0; }
-	//	};
-	//
-	//	class B {
-	//	public:
-	//	  odd_pair<A, AA> a1;
-	//	  const odd_pair<A, AA> a2;
-	//
-	//	  B() {
-	//	  }
-	//
-	//	  void f() {
-	//	    int b1 = a1->method();        // Problem: method
-	//	    int b2 = a2->method();        // Problem: method
-	//	  }
-	//	};
+	private static final String test186736_variant1_data = """
+				template <typename T, typename U>
+				class odd_pair {
+				private:
+				  T* ptr1;
+				  U* ptr2;
+				public:
+				  T* operator->()             { return 0; }
+				  U* operator->() const       { return 0; }
+				};
+
+				class A {
+				public:
+				  int method() { return 0; }
+				};
+
+				class AA {
+				public:
+				  int method() { return 0; }
+				};
+
+				class B {
+				public:
+				  odd_pair<A, AA> a1;
+				  const odd_pair<A, AA> a2;
+
+				  B() {
+				  }
+
+				  void f() {
+				    int b1 = a1->method();        // Problem: method
+				    int b2 = a2->method();        // Problem: method
+				  }
+				};
+			""";
+
 	@Test
 	public void test186736_variant1() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment(), CPP);
@@ -3817,58 +4038,70 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//	class B {
-	//		public:
-	//			void bar() {}
-	//	};
-	//	class A {
-	//		public:
-	//			B* operator->() { return new B(); }
-	//			void foo() {}
-	//	};
-	//
-	//	void main() {
-	//		A a, &aa=a, *ap= new A();
-	//		a.foo();
-	//		ap->foo();
-	//		aa.foo();
-	//		(*ap)->bar();
-	//		(&aa)->foo();
-	//		(&a)->foo();
-	//	}
+	private static final String test186736_variant2_data = """
+				class B {
+					public:
+						void bar() {}
+				};
+				class A {
+					public:
+						B* operator->() { return new B(); }
+						void foo() {}
+				};
+
+				void main() {
+					A a, &aa=a, *ap= new A();
+					a.foo();
+					ap->foo();
+					aa.foo();
+					(*ap)->bar();
+					(&aa)->foo();
+					(&a)->foo();
+				}
+			""";
+
 	@Test
 	public void test186736_variant2() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment(), CPP);
 		validateCopy(tu);
 	}
 
-	// typedef int int32;
-	// int32 f(int32 (*p)) {
-	//   return *p;
-	// }
+	private static final String test167833_data = """
+			 typedef int int32;
+			 int32 f(int32 (*p)) {
+			   return *p;
+			 }
+			""";
+
 	@Test
 	public void test167833() throws Exception {
 		parseAndCheckBindings(getAboveComment(), CPP);
 		parseAndCheckBindings(getAboveComment(), C);
 	}
 
-	// // this is a \
-	// single line comment
-	// char str[] = " multi \
-	// line \
-	// string";
+	private static final String testBug188707_backslashNewline_data = """
+			 // this is a \\
+			 single line comment
+			 char str[] = " multi \\
+			 line \\
+			 string";
+			""";
+
 	@Test
 	public void testBug188707_backslashNewline() throws Exception {
 		parseAndCheckBindings(getAboveComment());
 	}
 
-	// typedef A B;
-	// typedef C D;
-	// typedef E E;
-	// typedef typeof(G) G;
-	// typedef H *H;
-	// typedef I *************I;
-	// typedef int (*J)(J);
+	private static final String testBug192165_data = """
+			 typedef A B;
+			 typedef C D;
+			 typedef E E;
+			 typedef typeof(G) G;
+			 typedef H *H;
+			 typedef I *************I;
+			 typedef int (*J)(J);
+			""";
+
 	@Test
 	public void testBug192165() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -3903,10 +4136,13 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// /* a comment */
-	// #define INVALID(a, b)  ## a ## b
-	// INVALID(1, 2)
-	//
+	private static final String test192639_data = """
+			 /* a comment */
+			 #define INVALID(a, b)  ## a ## b
+			 INVALID(1, 2)
+
+			""";
+
 	@Test
 	public void test192639() throws Exception {
 		parse(getAboveComment(), CPP, ScannerKind.STD, false);
@@ -3928,7 +4164,10 @@ public class AST2Tests extends AST2TestBase {
 		assertTrue(System.currentTimeMillis() - time < 2000);
 	}
 
-	// int array[12]= {};
+	private static final String testBug196468_emptyArrayInitializer_data = """
+			 int array[12]= {};
+			""";
+
 	@Test
 	public void testBug196468_emptyArrayInitializer() throws Exception {
 		final String content = getAboveComment();
@@ -3942,16 +4181,19 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//  #define foo(f,...)
-	//	void bar(void) {}
-	//	int main(int argc, char **argv) {
-	//	   foo("a", bar);        // ok
-	//	   foo("a", bar, bar);   // ok
-	//	   foo("a", bar());      // Eclipse Syntax error
-	//	   foo("a", bar, bar()); // Eclipse Syntax error
-	//	   foo("a", bar(), bar); // Eclipse Syntax error
-	//     return 0;
-	//  }
+	private static final String testBug197633_parenthesisInVarargMacros_data = """
+			  #define foo(f,...)
+				void bar(void) {}
+				int main(int argc, char **argv) {
+				   foo("a", bar);        // ok
+				   foo("a", bar, bar);   // ok
+				   foo("a", bar());      // Eclipse Syntax error
+				   foo("a", bar, bar()); // Eclipse Syntax error
+				   foo("a", bar(), bar); // Eclipse Syntax error
+			     return 0;
+			  }
+			""";
+
 	@Test
 	public void testBug197633_parenthesisInVarargMacros() throws Exception {
 		final String content = getAboveComment();
@@ -3959,19 +4201,25 @@ public class AST2Tests extends AST2TestBase {
 		parse(content, C);
 	}
 
-	// void  (__attribute__((__stdcall__))* foo1) (int);
-	// void  (* __attribute__((__stdcall__)) foo2) (int);
-	// void  (* __attribute__((__stdcall__))* foo3) (int);
+	private static final String testBug191450_attributesInBetweenPointers_data = """
+			 void  (__attribute__((__stdcall__))* foo1) (int);
+			 void  (* __attribute__((__stdcall__)) foo2) (int);
+			 void  (* __attribute__((__stdcall__))* foo3) (int);
+			""";
+
 	@Test
 	public void testBug191450_attributesInBetweenPointers() throws Exception {
 		parse(getAboveComment(), CPP, ScannerKind.GNU, true);
 		parse(getAboveComment(), C, ScannerKind.GNU, true);
 	}
 
-	// class NameClash {};
-	// namespace NameClash {};
-	// namespace NameClash2 {};
-	// class NameClash2 {};
+	private static final String testBug202271_nameClash_data = """
+			 class NameClash {};
+			 namespace NameClash {};
+			 namespace NameClash2 {};
+			 class NameClash2 {};
+			""";
+
 	@Test
 	public void testBug202271_nameClash() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment(), CPP, ScannerKind.GNU);
@@ -3988,10 +4236,13 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// #define WRAP(var) var
-	// #define MACRO 1
-	// int a= MACRO;
-	// int b= WRAP(MACRO);
+	private static final String testBug94673_refsForMacrosAsArguments_data = """
+			 #define WRAP(var) var
+			 #define MACRO 1
+			 int a= MACRO;
+			 int b= WRAP(MACRO);
+			""";
+
 	@Test
 	public void testBug94673_refsForMacrosAsArguments() throws Exception {
 		String content = getAboveComment();
@@ -4011,45 +4262,50 @@ public class AST2Tests extends AST2TestBase {
 		assertEquals(idx + 5, iloc.getNodeOffset());
 	}
 
-	//	void OSi_Panic(const char *file, int line) {};
-	//	void OSi_Panic(const char *file, int line, const char *fmt, ...) {};
-	//
-	//	#define ASSERT(exp, args...)\
-	//	{\
-	//	    if (!(exp))\
-	//	    {\
-	//	        OSi_Panic(__FILE__, __LINE__, ##args);\
-	//	    }\
-	//	}\
-	//
-	//	int main()
-	//	{
-	//	    int a = 0;
-	//	    int b = 0;
-	//	    ASSERT(a > b, "Error: a=%d, b=%d", a, b);// marked with error
-	//	    ASSERT(a > b, "Error!");// marked with error also
-	//	    ASSERT(false);// fine
-	//	}
+	private static final String[] testBug188855_gccExtensionForVariadicMacros_data = new String[] { //
+			"""
+						void OSi_Panic(const char *file, int line) {};
+						void OSi_Panic(const char *file, int line, const char *fmt, ...) {};
 
-	//	void OSi_Panic(const char *file, int line) {};
-	//	void OSi_Panic(const char *file, int line, const char *fmt, ...) {};
-	//
-	//	#define ASSERT(exp, ...)\
-	//	{\
-	//	    if (!(exp))\
-	//	    {\
-	//	        OSi_Panic(__FILE__, __LINE__, ##__VA_ARGS__);\
-	//	    }\
-	//	}\
-	//
-	//	int main()
-	//	{
-	//	    int a = 0;
-	//	    int b = 0;
-	//	    ASSERT(a > b, "Error: a=%d, b=%d", a, b);// marked with error
-	//	    ASSERT(a > b, "Error!");// marked with error also
-	//	    ASSERT(false);// fine
-	//	}
+						#define ASSERT(exp, args...)\\
+						{\\
+						    if (!(exp))\\
+						    {\\
+						        OSi_Panic(__FILE__, __LINE__, ##args);\\
+						    }\\
+						}\\
+
+						int main()
+						{
+						    int a = 0;
+						    int b = 0;
+						    ASSERT(a > b, "Error: a=%d, b=%d", a, b);// marked with error
+						    ASSERT(a > b, "Error!");// marked with error also
+						    ASSERT(false);// fine
+						}
+					""", //
+			"""
+						void OSi_Panic(const char *file, int line) {};
+						void OSi_Panic(const char *file, int line, const char *fmt, ...) {};
+
+						#define ASSERT(exp, ...)\\
+						{\\
+						    if (!(exp))\\
+						    {\\
+						        OSi_Panic(__FILE__, __LINE__, ##__VA_ARGS__);\\
+						    }\\
+						}\\
+
+						int main()
+						{
+						    int a = 0;
+						    int b = 0;
+						    ASSERT(a > b, "Error: a=%d, b=%d", a, b);// marked with error
+						    ASSERT(a > b, "Error!");// marked with error also
+						    ASSERT(false);// fine
+						}
+					""" };
+
 	@Test
 	public void testBug188855_gccExtensionForVariadicMacros() throws Exception {
 		CharSequence[] buffer = getContents(2);
@@ -4122,47 +4378,50 @@ public class AST2Tests extends AST2TestBase {
 		assertField(col.getName(45).resolveBinding(), "y", "Point");
 	}
 
-	// struct S1 {
-	//   int i;
-	//   float f;
-	//   int a[2];
-	// };
-	//
-	// struct S1 x = {
-	//   .f=3.1,
-	//   .i=2,
-	//   .a[1]=9
-	// };
-	//
-	// struct S2 {
-	//   int x, y;
-	// };
-	//
-	// struct S2 a1[3] = {1, 2, 3, 4, 5, 6};
-	//
-	// struct S2 a2[3] =
-	// {{1, 2},{3, 4}, 5, 6};
-	//
-	// struct S2 a3[3] =
-	// {
-	//   [2].y=6, [2].x=5,
-	//   [1].y=4, [1].x=3,
-	//   [0].y=2, [0].x=1
-	// };
-	//
-	// struct S2 a4[3] =
-	// {
-	//   [0].x=1, [0].y=2,
-	//   {.x=3, .y=4},
-	//   5, [2].y=6
-	// };
-	//
-	// struct S2 a5[3] =
-	// {
-	//   [2].x=5, 6,
-	//   [0].x=1, 2,
-	//   3, 4
-	// };
+	private static final String testBug210019_designatedInitializers_data = """
+			 struct S1 {
+			   int i;
+			   float f;
+			   int a[2];
+			 };
+
+			 struct S1 x = {
+			   .f=3.1,
+			   .i=2,
+			   .a[1]=9
+			 };
+
+			 struct S2 {
+			   int x, y;
+			 };
+
+			 struct S2 a1[3] = {1, 2, 3, 4, 5, 6};
+
+			 struct S2 a2[3] =
+			 {{1, 2},{3, 4}, 5, 6};
+
+			 struct S2 a3[3] =
+			 {
+			   [2].y=6, [2].x=5,
+			   [1].y=4, [1].x=3,
+			   [0].y=2, [0].x=1
+			 };
+
+			 struct S2 a4[3] =
+			 {
+			   [0].x=1, [0].y=2,
+			   {.x=3, .y=4},
+			   5, [2].y=6
+			 };
+
+			 struct S2 a5[3] =
+			 {
+			   [2].x=5, 6,
+			   [0].x=1, 2,
+			   3, 4
+			 };
+			""";
+
 	@Test
 	public void testBug210019_designatedInitializers() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment(), C);
@@ -4195,29 +4454,35 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// extern "C" {
-	// extern "C" {
-	//    void externFunc();
-	// }
-	// }
-	// void test() {
-	//    externFunc();
-	// }
+	private static final String testBug183126_nestedLinkageSpecs_data = """
+			 extern "C" {
+			 extern "C" {
+			    void externFunc();
+			 }
+			 }
+			 void test() {
+			    externFunc();
+			 }
+			""";
+
 	@Test
 	public void testBug183126_nestedLinkageSpecs() throws Exception {
 		parseAndCheckBindings(getAboveComment(), CPP);
 	}
 
-	// int* i= 0;
-	// void f1(const int**);
-	// void f2(int *const*);
-	// void f3(const int *const*);
-	//
-	// void test() {
-	//  f1(&i); // forbidden
-	//  f2(&i); // ok
-	//  f3(&i); // ok
-	// }
+	private static final String testBug213029_cvConversion_data = """
+			 int* i= 0;
+			 void f1(const int**);
+			 void f2(int *const*);
+			 void f3(const int *const*);
+
+			 void test() {
+			  f1(&i); // forbidden
+			  f2(&i); // ok
+			  f3(&i); // ok
+			 }
+			""";
+
 	@Test
 	public void testBug213029_cvConversion() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), CPP, ScannerKind.STD);
@@ -4232,13 +4497,16 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// void isTrue(int field, int bit) {
-	//    return ((field) & (bit));
-	// }
-	// void test() {
-	//   int foux=0, bhar=0;
-	//   foux = (foux) - bhar1;
-	// }
+	private static final String testBug100641_106279_castAmbiguity_data = """
+			 void isTrue(int field, int bit) {
+			    return ((field) & (bit));
+			 }
+			 void test() {
+			   int foux=0, bhar=0;
+			   foux = (foux) - bhar1;
+			 }
+			""";
+
 	@Test
 	public void testBug100641_106279_castAmbiguity() throws Exception {
 		boolean cpp = false;
@@ -4251,37 +4519,40 @@ public class AST2Tests extends AST2TestBase {
 		} while (cpp);
 	}
 
-	//    void f1(int& r) {}
-	//    void f2(const int& r) {}
-	//    void f3(volatile int& r) {}
-	//    void f4(const volatile int& r) {}
-	//
-	//    void ref() {
-	//    	int i= 1;
-	//    	const int ci= 1;
-	//    	volatile int vi= 2;
-	//    	const volatile int cvi = 3;
-	//
-	//    	f1(i);
-	//    	f1(ci); // should be an error
-	//    	f1(vi); // should be an error
-	//    	f1(cvi); // should be an error
-	//
-	//    	f2(i);
-	//    	f2(ci);
-	//    	f2(vi); // should be an error
-	//    	f2(cvi); // should be an error
-	//
-	//    	f3(i);
-	//    	f3(ci); // should be an error
-	//    	f3(vi);
-	//    	f3(cvi); // should be an error
-	//
-	//    	f4(i);
-	//    	f4(ci);
-	//    	f4(vi);
-	//    	f4(cvi);
-	//    }
+	private static final String testBug222418_a_data = """
+			    void f1(int& r) {}
+			    void f2(const int& r) {}
+			    void f3(volatile int& r) {}
+			    void f4(const volatile int& r) {}
+
+			    void ref() {
+			    	int i= 1;
+			    	const int ci= 1;
+			    	volatile int vi= 2;
+			    	const volatile int cvi = 3;
+
+			    	f1(i);
+			    	f1(ci); // should be an error
+			    	f1(vi); // should be an error
+			    	f1(cvi); // should be an error
+
+			    	f2(i);
+			    	f2(ci);
+			    	f2(vi); // should be an error
+			    	f2(cvi); // should be an error
+
+			    	f3(i);
+			    	f3(ci); // should be an error
+			    	f3(vi);
+			    	f3(cvi); // should be an error
+
+			    	f4(i);
+			    	f4(ci);
+			    	f4(vi);
+			    	f4(cvi);
+			    }
+			""";
+
 	@Test
 	public void testBug222418_a() throws Exception {
 		BindingAssertionHelper ba = new AST2AssertionHelper(getAboveComment(), true);
@@ -4306,22 +4577,25 @@ public class AST2Tests extends AST2TestBase {
 		ba.assertNonProblem("f4(cvi)", 2);
 	}
 
-	//    void f1(int& r) {} // 1
-	//    void f1(const int& r) {} // 2
-	//    void f1(volatile int& r) {} // 3
-	//    void f1(const volatile int& r) {} // 4
-	//
-	//    void ref() {
-	//    	int i= 1;
-	//    	const int ci= 1;
-	//    	volatile int vi= 2;
-	//    	const volatile int cvi = 3;
-	//
-	//    	f1(i); // (1)
-	//    	f1(ci); // (2)
-	//    	f1(vi); // (3)
-	//    	f1(cvi); // (4)
-	//    }
+	private static final String testBug222418_b_data = """
+			    void f1(int& r) {} // 1
+			    void f1(const int& r) {} // 2
+			    void f1(volatile int& r) {} // 3
+			    void f1(const volatile int& r) {} // 4
+
+			    void ref() {
+			    	int i= 1;
+			    	const int ci= 1;
+			    	volatile int vi= 2;
+			    	const volatile int cvi = 3;
+
+			    	f1(i); // (1)
+			    	f1(ci); // (2)
+			    	f1(vi); // (3)
+			    	f1(cvi); // (4)
+			    }
+			""";
+
 	@Test
 	public void testBug222418_b() throws Exception {
 		BindingAssertionHelper ba = new AST2AssertionHelper(getAboveComment(), true);
@@ -4337,10 +4611,13 @@ public class AST2Tests extends AST2TestBase {
 		assertEquals(ASTTypeUtil.getParameterTypeString(f1_4.getType()), "(const volatile int &)");
 	}
 
-	//    void f1(int r) {} // 1
-	//    void f1(const int r) {} // 2
-	//    void f1(volatile int r) {} // 3
-	//    void f1(const volatile int r) {} // 4
+	private static final String testBug222418_b_regression_data = """
+			    void f1(int r) {} // 1
+			    void f1(const int r) {} // 2
+			    void f1(volatile int r) {} // 3
+			    void f1(const volatile int r) {} // 4
+			""";
+
 	@Test
 	public void testBug222418_b_regression() throws Exception {
 		BindingAssertionHelper ba = new AST2AssertionHelper(getAboveComment(), true);
@@ -4350,24 +4627,27 @@ public class AST2Tests extends AST2TestBase {
 		ba.assertProblem("f1(const v", 2);
 	}
 
-	//    void fa(int& r) {}
-	//    void fb(const int& r) {}
-	//    void fc(volatile int& r) {}
-	//    void fd(const volatile int& r) {}
-	//
-	//    int five() { return 5; }
-	//
-	//    void ref() {
-	//    	fa(5); // should be an error
-	//    	fb(5); // ok
-	//    	fc(5); // should be an error
-	//    	fd(5); // should be an error
-	//
-	//    	fb(five()); // ok
-	//      fa(five()); // should be an error
-	//    	fc(five()); // should be an error
-	//    	fd(five()); // should be an error
-	//    }
+	private static final String testBug222418_c_data = """
+			    void fa(int& r) {}
+			    void fb(const int& r) {}
+			    void fc(volatile int& r) {}
+			    void fd(const volatile int& r) {}
+
+			    int five() { return 5; }
+
+			    void ref() {
+			    	fa(5); // should be an error
+			    	fb(5); // ok
+			    	fc(5); // should be an error
+			    	fd(5); // should be an error
+
+			    	fb(five()); // ok
+			      fa(five()); // should be an error
+			    	fc(five()); // should be an error
+			    	fd(five()); // should be an error
+			    }
+			""";
+
 	@Test
 	public void testBug222418_c() throws Exception {
 		BindingAssertionHelper ba = new AST2AssertionHelper(getAboveComment(), true);
@@ -4389,18 +4669,21 @@ public class AST2Tests extends AST2TestBase {
 		assertEquals(ASTTypeUtil.getParameterTypeString(fb2.getType()), "(const int &)");
 	}
 
-	//	class X {
-	//		public:
-	//			X(int x) {}
-	//	};
-	//
-	//	void f_const(const X& x) {}
-	//	void f_nonconst(X& x) {}
-	//
-	//	void ref() {
-	//		f_const(2);    // ok
-	//		f_nonconst(2); // should be an error
-	//	}
+	private static final String testBug222418_d_data = """
+				class X {
+					public:
+						X(int x) {}
+				};
+
+				void f_const(const X& x) {}
+				void f_nonconst(X& x) {}
+
+				void ref() {
+					f_const(2);    // ok
+					f_nonconst(2); // should be an error
+				}
+			""";
+
 	@Test
 	public void testBug222418_d() throws Exception {
 		BindingAssertionHelper ba = new AST2AssertionHelper(getAboveComment(), true);
@@ -4408,39 +4691,42 @@ public class AST2Tests extends AST2TestBase {
 		ba.assertProblem("f_nonconst(2", 10);
 	}
 
-	//	class A {};
-	//
-	//	void f1(A& r) {}
-	//	void f2(const A& r) {}
-	//	void f3(volatile A& r) {}
-	//	void f4(const volatile A& r) {}
-	//
-	//	void ref() {
-	//		A i= *new A();
-	//		const A ci= *new A();
-	//		volatile A vi= *new A();
-	//		const volatile A cvi = *new A();
-	//
-	//		f1(i);
-	//		f1(ci);  // should be an error
-	//		f1(vi);  // should be an error
-	//		f1(cvi); // should be an error
-	//
-	//		f2(i);
-	//		f2(ci);
-	//		f2(vi);  // should be an error
-	//		f2(cvi); // should be an error
-	//
-	//		f3(i);
-	//		f3(ci);  // should be an error
-	//		f3(vi);
-	//		f3(cvi); // should be an error
-	//
-	//		f4(i);
-	//		f4(ci);
-	//		f4(vi);
-	//		f4(cvi);
-	//	}
+	private static final String testBug222418_e_data = """
+				class A {};
+
+				void f1(A& r) {}
+				void f2(const A& r) {}
+				void f3(volatile A& r) {}
+				void f4(const volatile A& r) {}
+
+				void ref() {
+					A i= *new A();
+					const A ci= *new A();
+					volatile A vi= *new A();
+					const volatile A cvi = *new A();
+
+					f1(i);
+					f1(ci);  // should be an error
+					f1(vi);  // should be an error
+					f1(cvi); // should be an error
+
+					f2(i);
+					f2(ci);
+					f2(vi);  // should be an error
+					f2(cvi); // should be an error
+
+					f3(i);
+					f3(ci);  // should be an error
+					f3(vi);
+					f3(cvi); // should be an error
+
+					f4(i);
+					f4(ci);
+					f4(vi);
+					f4(cvi);
+				}
+			""";
+
 	@Test
 	public void testBug222418_e() throws Exception {
 		BindingAssertionHelper ba = new AST2AssertionHelper(getAboveComment(), true);
@@ -4465,58 +4751,61 @@ public class AST2Tests extends AST2TestBase {
 		ba.assertNonProblem("f4(cvi)", 2);
 	}
 
-	//	class B {};
-	//
-	//	class A {
-	//	public:
-	//		A() {}
-	//		A(const A&) {}
-	//		A(int i) {}
-	//		A(B b, int i=5) {}
-	//	};
-	//
-	//	class C {
-	//		public:
-	//			C() {}
-	//		operator A&() {return *new A();}
-	//	};
-	//
-	//	class D {
-	//		public:
-	//			D() {}
-	//		operator A() {return *new A();}
-	//	};
-	//
-	//
-	//	void foo1(A a) {}
-	//	void foo2(A& a) {}
-	//
-	//	int refs() {
-	//		A a;
-	//		B b;
-	//		C c;
-	//		D d;
-	//
-	//		foo1(a);
-	//		foo2(a); // not copied
-	//
-	//		foo1(3);
-	//		foo2(4); // should be an error (222418)
-	//
-	//		foo1(A(5));
-	//		foo2(A(6)); // should be an error (222418)
-	//
-	//		foo1(c);
-	//		foo2(c);
-	//
-	//		foo1(d);
-	//		foo2(d); // should be an error
-	//
-	//		foo1(b);
-	//		foo2(b); // should be an error
-	//
-	//		return 0;
-	//	}
+	private static final String testBug222418_f_data = """
+				class B {};
+
+				class A {
+				public:
+					A() {}
+					A(const A&) {}
+					A(int i) {}
+					A(B b, int i=5) {}
+				};
+
+				class C {
+					public:
+						C() {}
+					operator A&() {return *new A();}
+				};
+
+				class D {
+					public:
+						D() {}
+					operator A() {return *new A();}
+				};
+
+
+				void foo1(A a) {}
+				void foo2(A& a) {}
+
+				int refs() {
+					A a;
+					B b;
+					C c;
+					D d;
+
+					foo1(a);
+					foo2(a); // not copied
+
+					foo1(3);
+					foo2(4); // should be an error (222418)
+
+					foo1(A(5));
+					foo2(A(6)); // should be an error (222418)
+
+					foo1(c);
+					foo2(c);
+
+					foo1(d);
+					foo2(d); // should be an error
+
+					foo1(b);
+					foo2(b); // should be an error
+
+					return 0;
+				}
+			""";
+
 	@Test
 	public void testBug222418_f() throws Exception {
 		BindingAssertionHelper ba = new AST2AssertionHelper(getAboveComment(), true);
@@ -4534,81 +4823,93 @@ public class AST2Tests extends AST2TestBase {
 		ba.assertProblem("foo2(b)", 4);
 	}
 
-	// class A {};
-	// class B : public A {};
-	//
-	// void f(const A) {}
-	// void ref() {
-	//    B b;
-	//    const B& b2= b;
-	//    f(b2);
-	// }
+	private static final String testBug222418_g_regression_data = """
+			 class A {};
+			 class B : public A {};
+
+			 void f(const A) {}
+			 void ref() {
+			    B b;
+			    const B& b2= b;
+			    f(b2);
+			 }
+			""";
+
 	@Test
 	public void testBug222418_g_regression() throws Exception {
 		BindingAssertionHelper ba = new AST2AssertionHelper(getAboveComment(), true);
 		ba.assertNonProblem("f(b2)", 1);
 	}
 
-	// void f(int &i) {}
-	// void ref() {
-	//    int a=3;
-	//    int& r= a;
-	//    f(r);
-	// }
+	private static final String testBug222418_h_regression_data = """
+			 void f(int &i) {}
+			 void ref() {
+			    int a=3;
+			    int& r= a;
+			    f(r);
+			 }
+			""";
+
 	@Test
 	public void testBug222418_h_regression() throws Exception {
 		BindingAssertionHelper ba = new AST2AssertionHelper(getAboveComment(), true);
 		ba.assertNonProblem("f(r)", 1);
 	}
 
-	// class A {};
-	// class B : public A {};
-	// void f(A &a) {}
-	// void ref() {
-	//    B b;
-	//    B& b2= b;
-	//    f(b2);
-	// }
+	private static final String testBug222418_i_regression_data = """
+			 class A {};
+			 class B : public A {};
+			 void f(A &a) {}
+			 void ref() {
+			    B b;
+			    B& b2= b;
+			    f(b2);
+			 }
+			""";
+
 	@Test
 	public void testBug222418_i_regression() throws Exception {
 		BindingAssertionHelper ba = new AST2AssertionHelper(getAboveComment(), true);
 		ba.assertNonProblem("f(b2)", 1);
 	}
 
-	//  // test adapted from IndexNamesTests.testReadWriteFlagsCpp()
-	//
-	//	int ri, wi, rwi, ridebug;
-	//	int* rp; int* wp; int* rwp;
-	//	int* const rpc= 0;
-	//	const int * const rcpc= 0;
-	//	void fi(int);
-	//	void fp(int*);
-	//	void fr(int&);
-	//	void fcp(const int*);
-	//	void fcr(const int&);
-	//	void fpp(int**);
-	//	void fpr(int*&);
-	//	void fcpp(int const**);
-	//	void fcpr(int const*&);
-	//	void fpcp(int *const*);
-	//	void fpcr(int *const&);
-	//	void fcpcp(int const *const*);
-	//	void fcpcr(int const *const&);
-	//
-	//	int test() {
-	//		fi(ri); fp(&rwi); fcp(&ri);
-	//		fi(*rp); fp(rp); fcp(rp); fpp(&rwp); fpcp(&rpc); fcpcp(&rcpc);
-	//		fr(rwi); fcr(ri);
-	//		fpcr(&rwi); fcpcr(&ri);
-	//		fpr(rwp); fpcr(rp); fcpcr(rp);
-	//
-	//		fcpp(&rwp);     // should be error
-	//		fpr(&rwi);      // should be error
-	//		fcpr(&ridebug); // should be error
-	//		fcpr(rwp);      // should be error
-	//
-	//		return ri;
-	//	}
+	private static final String testBug222418_j_data = """
+			  // test adapted from IndexNamesTests.testReadWriteFlagsCpp()
+
+				int ri, wi, rwi, ridebug;
+				int* rp; int* wp; int* rwp;
+				int* const rpc= 0;
+				const int * const rcpc= 0;
+				void fi(int);
+				void fp(int*);
+				void fr(int&);
+				void fcp(const int*);
+				void fcr(const int&);
+				void fpp(int**);
+				void fpr(int*&);
+				void fcpp(int const**);
+				void fcpr(int const*&);
+				void fpcp(int *const*);
+				void fpcr(int *const&);
+				void fcpcp(int const *const*);
+				void fcpcr(int const *const&);
+
+				int test() {
+					fi(ri); fp(&rwi); fcp(&ri);
+					fi(*rp); fp(rp); fcp(rp); fpp(&rwp); fpcp(&rpc); fcpcp(&rcpc);
+					fr(rwi); fcr(ri);
+					fpcr(&rwi); fcpcr(&ri);
+					fpr(rwp); fpcr(rp); fcpcr(rp);
+
+					fcpp(&rwp);     // should be error
+					fpr(&rwi);      // should be error
+					fcpr(&ridebug); // should be error
+					fcpr(rwp);      // should be error
+
+					return ri;
+				}
+			""";
+
 	@Test
 	public void testBug222418_j() throws Exception {
 		BindingAssertionHelper ba = new AST2AssertionHelper(getAboveComment(), true);
@@ -4640,37 +4941,43 @@ public class AST2Tests extends AST2TestBase {
 		ba.assertProblem("fcpr(rwp)", 4);
 	}
 
-	// class A {
-	//    public:
-	//       void foo() {}
-	//       void foo() const {}
-	// };
-	// void ref() {
-	//    A a;
-	//    a.foo();
-	// }
+	private static final String testBug222418_k_regression_data = """
+			 class A {
+			    public:
+			       void foo() {}
+			       void foo() const {}
+			 };
+			 void ref() {
+			    A a;
+			    a.foo();
+			 }
+			""";
+
 	@Test
 	public void testBug222418_k_regression() throws Exception {
 		BindingAssertionHelper ba = new AST2AssertionHelper(getAboveComment(), true);
 		ba.assertNonProblem("foo();", 3);
 	}
 
-	//	class B {};
-	//
-	//	class C {
-	//	public:
-	//		operator const B() const { return *new B();}
-	//	};
-	//
-	//	void foo(B b) {}
-	//
-	//	void refs() {
-	//		const C c= *new C();
-	//		const B b= *new B();
-	//
-	//		foo(b);
-	//		foo(c);
-	//	}
+	private static final String testBug222444_a_data = """
+				class B {};
+
+				class C {
+				public:
+					operator const B() const { return *new B();}
+				};
+
+				void foo(B b) {}
+
+				void refs() {
+					const C c= *new C();
+					const B b= *new B();
+
+					foo(b);
+					foo(c);
+				}
+			""";
+
 	@Test
 	public void testBug222444_a() throws Exception {
 		BindingAssertionHelper ba = new AST2AssertionHelper(getAboveComment(), true);
@@ -4678,52 +4985,61 @@ public class AST2Tests extends AST2TestBase {
 		ICPPFunction foo2 = ba.assertNonProblem("foo(c", 3, ICPPFunction.class);
 	}
 
-	//	class A {};
-	//  class B : public A {};
-	//
-	//	class C {
-	//	public:
-	//		operator const B() { return *new B();}
-	//	};
-	//
-	//	void foo(A a) {}
-	//
-	//	void refs() {
-	//		C c= *new C();
-	//
-	//		foo(c);
-	//	}
+	private static final String testBug222444_b_data = """
+				class A {};
+			  class B : public A {};
+
+				class C {
+				public:
+					operator const B() { return *new B();}
+				};
+
+				void foo(A a) {}
+
+				void refs() {
+					C c= *new C();
+
+					foo(c);
+				}
+			""";
+
 	@Test
 	public void testBug222444_b() throws Exception {
 		BindingAssertionHelper ba = new AST2AssertionHelper(getAboveComment(), true);
 		ICPPFunction foo2 = ba.assertNonProblem("foo(c", 3, ICPPFunction.class);
 	}
 
-	//	class A {};
-	//  class B : public A {};
-	//
-	//	class C {
-	//	public:
-	//		operator const B&() { return *new B();}
-	//	};
-	//
-	//	void foo(A a) {}
-	//
-	//	void refs() {
-	//		C c= *new C();
-	//
-	//		foo(c);
-	//	}
+	private static final String testBug222444_c_data = """
+				class A {};
+			  class B : public A {};
+
+				class C {
+				public:
+					operator const B&() { return *new B();}
+				};
+
+				void foo(A a) {}
+
+				void refs() {
+					C c= *new C();
+
+					foo(c);
+				}
+			""";
+
 	@Test
 	public void testBug222444_c() throws Exception {
 		BindingAssertionHelper ba = new AST2AssertionHelper(getAboveComment(), true);
 		ICPPFunction foo2 = ba.assertNonProblem("foo(c", 3, ICPPFunction.class);
 	}
 
-	// int a, b, c;
-	// void test() {
-	//    a= b ? : c;
-	// }
+	private static final String testOmittedPositiveExpression_212905_data = """
+			 int a, b, c;
+			 void test() {
+			    a= b ? : c;
+			 }
+			""";
+
 	@Test
 	public void testOmittedPositiveExpression_212905() throws Exception {
 		final String code = getAboveComment();
@@ -4731,11 +5047,14 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(code, CPP);
 	}
 
-	// #define __inline__ __inline__ __attribute__((always_inline))
-	// typedef int __u32;
-	// static __inline__  __u32 f(int x) {
-	//   return x;
-	// }
+	private static final String testRedefinedGCCKeywords_226112_data = """
+			 #define __inline__ __inline__ __attribute__((always_inline))
+			 typedef int __u32;
+			 static __inline__  __u32 f(int x) {
+			   return x;
+			 }
+			""";
+
 	@Test
 	public void testRedefinedGCCKeywords_226112() throws Exception {
 		final String code = getAboveComment();
@@ -4743,8 +5062,11 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(code, CPP, ScannerKind.GNU);
 	}
 
-	//	int foo asm ("myfoo") __attribute__((__used__)), ff asm("ss") = 2;
-	//	extern void func () asm ("FUNC") __attribute__((__used__));
+	private static final String testASMLabels_226121_data = """
+				int foo asm ("myfoo") __attribute__((__used__)), ff asm("ss") = 2;
+				extern void func () asm ("FUNC") __attribute__((__used__));
+			""";
+
 	@Test
 	public void testASMLabels_226121() throws Exception {
 		final String code = getAboveComment();
@@ -4752,9 +5074,12 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(code, CPP, ScannerKind.GNU);
 	}
 
-	// void test() {
-	//    ({1;}) != 0;
-	// }
+	private static final String testCompoundStatementExpression_226274_data = """
+			 void test() {
+			    ({1;}) != 0;
+			 }
+			""";
+
 	@Test
 	public void testCompoundStatementExpression_226274() throws Exception {
 		final String code = getAboveComment();
@@ -4762,9 +5087,12 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(code, CPP, ScannerKind.GNU);
 	}
 
-	//  int main() {
-	//      (typeof(({ 0; }))) 0;
-	//  }
+	private static final String testTypeofStatementExpressionInCastExpression_427950_data = """
+			  int main() {
+			      (typeof(({ 0; }))) 0;
+			  }
+			""";
+
 	@Test
 	public void testTypeofStatementExpressionInCastExpression_427950() throws Exception {
 		final String code = getAboveComment();
@@ -4772,10 +5100,13 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(code, CPP, ScannerKind.GNU);
 	}
 
-	// void test(int count) {
-	//    __typeof__(count) a= 1;
-	//    int ret0 = ((__typeof__(count)) 1);
-	// }
+	private static final String testTypeofUnaryExpression_226492_data = """
+			 void test(int count) {
+			    __typeof__(count) a= 1;
+			    int ret0 = ((__typeof__(count)) 1);
+			 }
+			""";
+
 	@Test
 	public void testTypeofUnaryExpression_226492() throws Exception {
 		final String code = getAboveComment();
@@ -4783,9 +5114,12 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(code, CPP, ScannerKind.GNU);
 	}
 
-	// void test(int count) {
-	//    typeof(count==1) a= 1;
-	// }
+	private static final String testTypeofExpression_226492_data = """
+			 void test(int count) {
+			    typeof(count==1) a= 1;
+			 }
+			""";
+
 	@Test
 	public void testTypeofExpression_226492() throws Exception {
 		final String code = getAboveComment();
@@ -4793,9 +5127,12 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(code, CPP, ScannerKind.GNU);
 	}
 
-	//	void func() {
-	//	  typeof(__attribute__((regparm(3)))void (*)(int *)) a;
-	//	}
+	private static final String testTypeofExpressionWithAttribute_226492_data = """
+				void func() {
+				  typeof(__attribute__((regparm(3)))void (*)(int *)) a;
+				}
+			""";
+
 	@Test
 	public void testTypeofExpressionWithAttribute_226492() throws Exception {
 		final String code = getAboveComment();
@@ -4803,25 +5140,31 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(code, CPP, ScannerKind.GNU);
 	}
 
-	//    struct test {
-	//        int field;
-	//    };
-	//
-	//    int main() {
-	//        struct test t;
-	//        const typeof(t) x;
-	//        x.field;
-	//    }
+	private static final String testTypeofInsideQualifier_471907_data = """
+			    struct test {
+			        int field;
+			    };
+
+			    int main() {
+			        struct test t;
+			        const typeof(t) x;
+			        x.field;
+			    }
+			""";
+
 	@Test
 	public void testTypeofInsideQualifier_471907() throws Exception {
 		parseAndCheckBindings(getAboveComment(), C);
 	}
 
-	// void test(int count) {
-	//    switch(count) {
-	//       case 1 ... 3: break;
-	//    }
-	// }
+	private static final String testCaseRange_211882_data = """
+			 void test(int count) {
+			    switch(count) {
+			       case 1 ... 3: break;
+			    }
+			 }
+			""";
+
 	@Test
 	public void testCaseRange_211882() throws Exception {
 		final String code = getAboveComment();
@@ -4851,9 +5194,12 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//	typedef int* TIntPtr;
-	//	int x(int (int * a));
-	//	int x(int(TIntPtr));
+	private static final String testInfiniteRecursion_269052_data = """
+				typedef int* TIntPtr;
+				int x(int (int * a));
+				int x(int(TIntPtr));
+			""";
+
 	@Test
 	public void testInfiniteRecursion_269052() throws Exception {
 		final String code = getAboveComment();
@@ -4861,18 +5207,24 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(code, CPP, ScannerKind.GNU);
 	}
 
-	//	template<typename T> class X {
-	//		typename T::t func() {
-	//			return typename T::t();
-	//		}
-	//	};
+	private static final String testTypenameInExpression_data = """
+				template<typename T> class X {
+					typename T::t func() {
+						return typename T::t();
+					}
+				};
+			""";
+
 	@Test
 	public void testTypenameInExpression() throws Exception {
 		final String code = getAboveComment();
 		parseAndCheckBindings(code, CPP);
 	}
 
-	//	struct __attribute__((declspec)) bla;
+	private static final String testAttributeInElaboratedTypeSpecifier_227085_data = """
+				struct __attribute__((declspec)) bla;
+			""";
+
 	@Test
 	public void testAttributeInElaboratedTypeSpecifier_227085() throws Exception {
 		final String code = getAboveComment();
@@ -4880,16 +5232,22 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(code, CPP, ScannerKind.GNU);
 	}
 
-	// struct X;
-	// void test(struct X* __restrict result);
+	private static final String testRestrictReference_227110_data = """
+			 struct X;
+			 void test(struct X* __restrict result);
+			""";
+
 	@Test
 	public void testRestrictReference_227110() throws Exception {
 		final String code = getAboveComment();
 		parseAndCheckBindings(code, CPP, ScannerKind.GNU);
 	}
 
-	// char buf[256];
-	// int x= sizeof(buf)[0];
+	private static final String testSizeofUnaryWithParenthesis_227122_data = """
+			 char buf[256];
+			 int x= sizeof(buf)[0];
+			""";
+
 	@Test
 	public void testSizeofUnaryWithParenthesis_227122() throws Exception {
 		final String code = getAboveComment();
@@ -4897,49 +5255,58 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(code, CPP);
 	}
 
-	//	class X {
-	//		public:
-	//			void* operator new(unsigned int sz, char* buf) {return buf;}
-	//	};
-	//
-	//	char* buffer;
-	//	void test1() {
-	//		X* it = buffer == 0 ?  new (buffer) X : 0;
-	//	}
+	private static final String testPlacementNewInConditionalExpression_227104_data = """
+				class X {
+					public:
+						void* operator new(unsigned int sz, char* buf) {return buf;}
+				};
+
+				char* buffer;
+				void test1() {
+					X* it = buffer == 0 ?  new (buffer) X : 0;
+				}
+			""";
+
 	@Test
 	public void testPlacementNewInConditionalExpression_227104() throws Exception {
 		final String code = getAboveComment();
 		parseAndCheckBindings(code, CPP);
 	}
 
-	// int f(x) {
-	//    return 0;
-	// }
+	private static final String testBug228422_noKnrParam_data = """
+			 int f(x) {
+			    return 0;
+			 }
+			""";
+
 	@Test
 	public void testBug228422_noKnrParam() throws Exception {
 		CharSequence buffer = getContents(1)[0];
 		parse(buffer.toString(), C, ScannerKind.STD);
 	}
 
-	//    struct {
-	//    	char foo;
-	//    } myStruct, *myStructPointer;
-	//
-	//    union {
-	//    	char foo;
-	//    } myUnion, *myUnionPointer;
-	//
-	//    void test() {
-	//    	myStruct.foo=1;
-	//    	myStructPointer->foo=2;
-	//    	myUnion.foo=3;
-	//    	myUnionPointer->foo=4;
-	//
-	//    	myStruct.bar=1;
-	//    	myStructPointer->bar=2;
-	//    	myUnion.bar=3;
-	//    	myUnionPointer->bar=4;
-	//    }
+	private static final String testBug228504_nonExistingMembers_data = """
+			    struct {
+			    	char foo;
+			    } myStruct, *myStructPointer;
+
+			    union {
+			    	char foo;
+			    } myUnion, *myUnionPointer;
+
+			    void test() {
+			    	myStruct.foo=1;
+			    	myStructPointer->foo=2;
+			    	myUnion.foo=3;
+			    	myUnionPointer->foo=4;
+
+			    	myStruct.bar=1;
+			    	myStructPointer->bar=2;
+			    	myUnion.bar=3;
+			    	myUnionPointer->bar=4;
+			    }
+			""";
+
 	@Test
 	public void testBug228504_nonExistingMembers() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -4951,25 +5318,28 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//    struct S {
-	//    	int value;
-	//    };
-	//    typedef struct S *PtrS;
-	//    struct T {
-	//    	PtrS ptrS;
-	//    };
-	//
-	//    void testint(int x);
-	//    void testptr(struct T* x);
-	//
-	//    void test() {
-	//    	struct T* t;
-	//    	t->ptrS->value;
-	//    	(t->ptrS+1)->value;
-	//    	testptr(t-0);
-	//    	testint(t-t);
-	//    	testint(0-t);
-	//    }
+	private static final String testTypeOfPointerOperations_data = """
+			    struct S {
+			    	int value;
+			    };
+			    typedef struct S *PtrS;
+			    struct T {
+			    	PtrS ptrS;
+			    };
+
+			    void testint(int x);
+			    void testptr(struct T* x);
+
+			    void test() {
+			    	struct T* t;
+			    	t->ptrS->value;
+			    	(t->ptrS+1)->value;
+			    	testptr(t-0);
+			    	testint(t-t);
+			    	testint(0-t);
+			    }
+			""";
+
 	@Test
 	public void testTypeOfPointerOperations() throws Exception {
 		String code = getAboveComment();
@@ -4977,16 +5347,19 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(code, CPP);
 	}
 
-	//    int globalArray[4] = {1,2,3,4};
-	//    void function1(); // decl
-	//
-	//    void function1() {
-	//        getArray()[0] = 1;
-	//    }
-	//
-	//    void function2() {
-	//        function1(); // ref
-	//    }
+	private static final String testOutOfOrderResolution_232300_data = """
+			    int globalArray[4] = {1,2,3,4};
+			    void function1(); // decl
+
+			    void function1() {
+			        getArray()[0] = 1;
+			    }
+
+			    void function2() {
+			        function1(); // ref
+			    }
+			""";
+
 	@Test
 	public void testOutOfOrderResolution_232300() throws Exception {
 		String code = getAboveComment();
@@ -5000,8 +5373,11 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// #define foo __typeof__((int*)0 - (int*)0)
-	// typedef foo ptrdiff_t;
+	private static final String testRedefinePtrdiff_230895_data = """
+			 #define foo __typeof__((int*)0 - (int*)0)
+			 typedef foo ptrdiff_t;
+			""";
+
 	@Test
 	public void testRedefinePtrdiff_230895() throws Exception {
 		String code = getAboveComment();
@@ -5015,10 +5391,13 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// int a;
-	// int b= a; // ref
-	// struct S;
-	// typedef struct S S; // td
+	private static final String testRedefineStructInScopeThatIsFullyResolved_data = """
+			 int a;
+			 int b= a; // ref
+			 struct S;
+			 typedef struct S S; // td
+			""";
+
 	@Test
 	public void testRedefineStructInScopeThatIsFullyResolved() throws Exception {
 		String code = getAboveComment();
@@ -5034,10 +5413,13 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//    void checkLong(long);
-	//    void test() {
-	//    	checkLong(__builtin_expect(1, 1));
-	//    }
+	private static final String testReturnTypeOfBuiltin_234309_data = """
+			    void checkLong(long);
+			    void test() {
+			    	checkLong(__builtin_expect(1, 1));
+			    }
+			""";
+
 	@Test
 	public void testReturnTypeOfBuiltin_234309() throws Exception {
 		String code = getAboveComment();
@@ -5045,9 +5427,12 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(code, CPP, ScannerKind.GNU);
 	}
 
-	//    typedef void VOID;
-	//    VOID func(void) {
-	//    }
+	private static final String testTypedefVoid_221567_data = """
+			    typedef void VOID;
+			    VOID func(void) {
+			    }
+			""";
+
 	@Test
 	public void testTypedefVoid_221567() throws Exception {
 		String code = getAboveComment();
@@ -5068,12 +5453,15 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//    #define str(s) # s
-	//
-	//    void foo() {
-	//    	printf(str(this is a // this should go away
-	//    	string));
-	//    }
+	private static final String testCommentInExpansion_84276_data = """
+			    #define str(s) # s
+
+			    void foo() {
+			    	printf(str(this is a // this should go away
+			    	string));
+			    }
+			""";
+
 	@Test
 	public void testCommentInExpansion_84276() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment());
@@ -5085,12 +5473,15 @@ public class AST2Tests extends AST2TestBase {
 		assertEquals("\"this is a string\"", lit.toString());
 	}
 
-	// typedef int tint;
-	// tint f1(tint (tint));
-	// int f2(int (int));
-	// int f3(int (tint));
-	// int f4(int (identifier));
-	// int f5(int *(tint[10]));
+	private static final String testParamWithFunctionType_84242_data = """
+			 typedef int tint;
+			 tint f1(tint (tint));
+			 int f2(int (int));
+			 int f3(int (tint));
+			 int f4(int (identifier));
+			 int f5(int *(tint[10]));
+			""";
+
 	@Test
 	public void testParamWithFunctionType_84242() throws Exception {
 		final String comment = getAboveComment();
@@ -5114,8 +5505,11 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// class C { };
-	// void f1(int(C)) { }
+	private static final String testParamWithFunctionTypeCpp_84242_data = """
+			 class C { };
+			 void f1(int(C)) { }
+			""";
+
 	@Test
 	public void testParamWithFunctionTypeCpp_84242() throws Exception {
 		BindingAssertionHelper ba = new AST2AssertionHelper(getAboveComment(), true);
@@ -5124,8 +5518,11 @@ public class AST2Tests extends AST2TestBase {
 		isTypeEqual(f.getType(), "void (int (*)(C))");
 	}
 
-	// int (*f1(int par))[5] {};
-	// int (*f1 (int par))[5];
+	private static final String testFunctionReturningPtrToArray_216609_data = """
+			 int (*f1(int par))[5] {};
+			 int (*f1 (int par))[5];
+			""";
+
 	@Test
 	public void testFunctionReturningPtrToArray_216609() throws Exception {
 		final String comment = getAboveComment();
@@ -5140,14 +5537,17 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// void f1() {}
-	// void (f2)() {}
-	// void (f3()) {}
-	// void ((f4)()) {}
-	// void f1();
-	// void (f2)();
-	// void (f3());
-	// void ((f4)());
+	private static final String testNestedFunctionDeclarators_data = """
+			 void f1() {}
+			 void (f2)() {}
+			 void (f3()) {}
+			 void ((f4)()) {}
+			 void f1();
+			 void (f2)();
+			 void (f3());
+			 void ((f4)());
+			""";
+
 	@Test
 	public void testNestedFunctionDeclarators() throws Exception {
 		final String comment = getAboveComment();
@@ -5199,10 +5599,13 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//  void f() {
-	//    int a,b;
-	//    { b; a; int a; }
-	//  }
+	private static final String testLocalVariableResolution_235831_data = """
+			  void f() {
+			    int a,b;
+			    { b; a; int a; }
+			  }
+			""";
+
 	@Test
 	public void testLocalVariableResolution_235831() throws Exception {
 		final String comment = getAboveComment();
@@ -5219,7 +5622,10 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// int foo(int (*ptr) (int, int));
+	private static final String testComplexParameterBinding_214482_data = """
+			 int foo(int (*ptr) (int, int));
+			""";
+
 	@Test
 	public void testComplexParameterBinding_214482() throws Exception {
 		final String comment = getAboveComment();
@@ -5230,8 +5636,11 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// void test() {}
-	// +
+	private static final String testTrailingSyntaxErrorInTU_data = """
+			 void test() {}
+			 +
+			""";
+
 	@Test
 	public void testTrailingSyntaxErrorInTU() throws Exception {
 		final String comment = getAboveComment();
@@ -5243,10 +5652,13 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// struct X {
-	// int test;
-	// +
-	// };
+	private static final String testTrailingSyntaxErrorInCompositeType_data = """
+			 struct X {
+			 int test;
+			 +
+			 };
+			""";
+
 	@Test
 	public void testTrailingSyntaxErrorInCompositeType() throws Exception {
 		final String comment = getAboveComment();
@@ -5259,12 +5671,15 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// void func() {
-	//    {
-	//       int test;
-	//       +
-	//    }
-	// }
+	private static final String testTrailingSyntaxErrorInCompoundStatements_data = """
+			 void func() {
+			    {
+			       int test;
+			       +
+			    }
+			 }
+			""";
+
 	@Test
 	public void testTrailingSyntaxErrorInCompoundStatements() throws Exception {
 		final String comment = getAboveComment();
@@ -5278,10 +5693,13 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// struct X {
-	//  ;
-	// };
-	// ;
+	private static final String testEmptyDeclarations_data = """
+			 struct X {
+			  ;
+			 };
+			 ;
+			""";
+
 	@Test
 	public void testEmptyDeclarations() throws Exception {
 		final String comment = getAboveComment();
@@ -5295,14 +5713,17 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// void test() {
-	//    int foux = 3;
-	//    switch(foux)    // no brace!
-	//       case 0:
-	//       case 1:
-	//          foux= 0;
-	//    foux= 1;
-	// }
+	private static final String testSwitchWithoutCompound_105334_data = """
+			 void test() {
+			    int foux = 3;
+			    switch(foux)    // no brace!
+			       case 0:
+			       case 1:
+			          foux= 0;
+			    foux= 1;
+			 }
+			""";
+
 	@Test
 	public void testSwitchWithoutCompound_105334() throws Exception {
 		final String comment = getAboveComment();
@@ -5315,30 +5736,35 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// typedef int t;
-	// int a,b;
-	// void test() {
+	private static final String[] testBinaryVsCastAmbiguities_237057_data = new String[] { //
+			"""
+					 typedef int t;
+					 int a,b;
+					 void test() {
+					""", //
+			"""
+					 b* (t)+a *b	 		// b,t,a,unary+,cast,*,b,*
+					 b*(a) + a*b			// b,a,*,a,b,*,+
+					 b* (t)-a *b 			// b,t,a,unary-,cast,*,b,*
+					 b*(a) - a*b			// b,a,*,a,b,*,-
+					 b* (t)*a *b 			// b,t,a,unary*,cast,*,b,*
+					 b*(a) * a * b		// b,a,*,a,*,b,*
+					 b == (t)&a < b 		// b,t,a,unary&,cast,b,<,==
+					 b < (t)&a == b 		// b,t,a,unary&,cast,<,b,==
+					 b==(a) & a<b			// b,a,==,a,b,<,&
+					 +(t)+1				// t,1,unary+,cast,unary+
+					 +(a)+1				// a,unary+,1,+
+					 sizeof +(t)+1       	// t,1,unary+,cast,unary+,sizeof
+					 sizeof +(a)+1       	// a,unary+,sizeof,1,+
+					 b* (t)(t)+a * b		// b,t,t,a,unary+,cast,cast,*,b,*
+					 b* (t)(a)+a * b		// b,t,a,cast,*,a,b,*,+
+					 (int)(t)+1 		    // int,t,1,unary+,cast,cast
+					 (int)(a)+1 		    // int,a,cast,1,+
+					 a*a*(t)+a*a*a		// a,a,*,t,a,unary+,cast,*,a,*,a,*
+					 (typeof a)(t)-a  	// typeof a,t,a,unary-,cast,cast
+					 (typeof a)(a)-a  	// typeof a,a,cast,a,-
+					""" };
 
-	// b* (t)+a *b	 		// b,t,a,unary+,cast,*,b,*
-	// b*(a) + a*b			// b,a,*,a,b,*,+
-	// b* (t)-a *b 			// b,t,a,unary-,cast,*,b,*
-	// b*(a) - a*b			// b,a,*,a,b,*,-
-	// b* (t)*a *b 			// b,t,a,unary*,cast,*,b,*
-	// b*(a) * a * b		// b,a,*,a,*,b,*
-	// b == (t)&a < b 		// b,t,a,unary&,cast,b,<,==
-	// b < (t)&a == b 		// b,t,a,unary&,cast,<,b,==
-	// b==(a) & a<b			// b,a,==,a,b,<,&
-	// +(t)+1				// t,1,unary+,cast,unary+
-	// +(a)+1				// a,unary+,1,+
-	// sizeof +(t)+1       	// t,1,unary+,cast,unary+,sizeof
-	// sizeof +(a)+1       	// a,unary+,sizeof,1,+
-	// b* (t)(t)+a * b		// b,t,t,a,unary+,cast,cast,*,b,*
-	// b* (t)(a)+a * b		// b,t,a,cast,*,a,b,*,+
-	// (int)(t)+1 		    // int,t,1,unary+,cast,cast
-	// (int)(a)+1 		    // int,a,cast,1,+
-	// a*a*(t)+a*a*a		// a,a,*,t,a,unary+,cast,*,a,*,a,*
-	// (typeof a)(t)-a  	// typeof a,t,a,unary-,cast,cast
-	// (typeof a)(a)-a  	// typeof a,a,cast,a,-
 	@Test
 	public void testBinaryVsCastAmbiguities_237057() throws Exception {
 		CharSequence[] input = getContents(2);
@@ -5358,28 +5784,33 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// struct s {int b;};
-	// typedef int t;
-	// struct s* a;
-	// struct s* f(struct s*);
-	// void test() {
+	private static final String[] testCastVsFunctionCallAmbiguities_237057_data = new String[] { //
+			"""
+					 struct s {int b;};
+					 typedef int t;
+					 struct s* a;
+					 struct s* f(struct s*);
+					 void test() {
+					""", //
+			"""
+					 (t)(a)	 			// t,a,cast
+					 (f)(a)				// f,a,()
+					 (t)(t)(a)			// t,t,a,cast,cast
+					 (t)(f)(a)			// t,f,a,(),cast
+					 (f)(a)(a)			// f,a,(),a,()
+					 (t)(f)(a)++			// t,f,a,(),++,cast
+					 (t)(t)(a)++			// t,t,a,++,cast,cast
+					 (t)(f)(a)--			// t,f,a,(),--,cast
+					 (t)(t)(a)--			// t,t,a,--,cast,cast
+					 (t)(f)(a)[0]			// t,f,a,(),0,[],cast
+					 (t)(t)(a)[0]			// t,t,a,0,[],cast,cast
+					 (t)(f)(a)->b			// t,f,a,(),b,->,cast
+					 (t)(t)(a)->b			// t,t,a,b,->,cast,cast
+					 (t)(a)+1				// t,a,cast,1,+
+					 (f)(a)+1				// f,a,(),1,+
+					 (t)(t)+1				// t,t,1,unary+,cast,cast
+					""" };
 
-	// (t)(a)	 			// t,a,cast
-	// (f)(a)				// f,a,()
-	// (t)(t)(a)			// t,t,a,cast,cast
-	// (t)(f)(a)			// t,f,a,(),cast
-	// (f)(a)(a)			// f,a,(),a,()
-	// (t)(f)(a)++			// t,f,a,(),++,cast
-	// (t)(t)(a)++			// t,t,a,++,cast,cast
-	// (t)(f)(a)--			// t,f,a,(),--,cast
-	// (t)(t)(a)--			// t,t,a,--,cast,cast
-	// (t)(f)(a)[0]			// t,f,a,(),0,[],cast
-	// (t)(t)(a)[0]			// t,t,a,0,[],cast,cast
-	// (t)(f)(a)->b			// t,f,a,(),b,->,cast
-	// (t)(t)(a)->b			// t,t,a,b,->,cast,cast
-	// (t)(a)+1				// t,a,cast,1,+
-	// (f)(a)+1				// f,a,(),1,+
-	// (t)(t)+1				// t,t,1,unary+,cast,cast
 	@Test
 	public void testCastVsFunctionCallAmbiguities_237057() throws Exception {
 		CharSequence[] input = getContents(2);
@@ -5399,13 +5830,18 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// int a,b;
-	// void test() {
+	private static final String[] testBinaryExpressionBinding_data = new String[] { //
+			"""
+					 int a,b;
+					 void test() {
+					""", //
+			"""
+					 1+2+3 		 				// 1,2,+,3,+
+					 a=b=1   			    		// a,b,1,=,=
+					 0, a= 1 ? 2,3 : b= 4, 5    	// 0,a,1,2,3,,,b,4,=,?,=,5,,
+					 1 ? 2 ? 3 : 4 ? 5 : 6 : 7    // 1,2,3,4,5,6,?,?,7,?
+					""" };
 
-	// 1+2+3 		 				// 1,2,+,3,+
-	// a=b=1   			    		// a,b,1,=,=
-	// 0, a= 1 ? 2,3 : b= 4, 5    	// 0,a,1,2,3,,,b,4,=,?,=,5,,
-	// 1 ? 2 ? 3 : 4 ? 5 : 6 : 7    // 1,2,3,4,5,6,?,?,7,?
 	@Test
 	public void testBinaryExpressionBinding() throws Exception {
 		CharSequence[] input = getContents(2);
@@ -5425,13 +5861,18 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// int a,b;
-	// void test(int a=
+	private static final String[] testConstantExpressionBinding_data = new String[] { //
+			"""
+					 int a,b;
+					 void test(int a=
+					""", //
+			"""
+					 1+2+3 		 				// 1,2,+,3,+
+					 a=b=1   			    		// a,b,1,=,=
+					 1 ? 2,3 : b= 4	    		// 1,2,3,,,b,4,=,?
+					 1 ? 2 ? 3 : 4 ? 5 : 6 : 7    // 1,2,3,4,5,6,?,?,7,?
+					""" };
 
-	// 1+2+3 		 				// 1,2,+,3,+
-	// a=b=1   			    		// a,b,1,=,=
-	// 1 ? 2,3 : b= 4	    		// 1,2,3,,,b,4,=,?
-	// 1 ? 2 ? 3 : 4 ? 5 : 6 : 7    // 1,2,3,4,5,6,?,?,7,?
 	@Test
 	public void testConstantExpressionBinding() throws Exception {
 		CharSequence[] input = getContents(2);
@@ -5586,17 +6027,23 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//	typedef struct {
-	//		int x;
-	//	} spinlock_t;
-	//	spinlock_t _lock = (spinlock_t) {  };
+	private static final String testCompoundInitializer_145387_data = """
+				typedef struct {
+					int x;
+				} spinlock_t;
+				spinlock_t _lock = (spinlock_t) {  };
+			""";
+
 	@Test
 	public void testCompoundInitializer_145387() throws Exception {
 		// valid in C99, not in C++.
 		parseAndCheckBindings(getAboveComment(), C, ScannerKind.GNU);
 	}
 
-	// enum __declspec(uuid("uuid")) bla { a, b};
+	private static final String testDeclspecInEnumSpecifier_241203_data = """
+			 enum __declspec(uuid("uuid")) bla { a, b};
+			""";
+
 	@Test
 	public void testDeclspecInEnumSpecifier_241203() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -5604,24 +6051,30 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//	using MyType = __declspec(dllexport) int;
-	//
-	//	template <typename T>
-	//	class Vector {
-	//	};
-	//	void test() {
-	//		Vector <__declspec(dllexport) int> a;
-	//	}
+	private static final String testDeclspecTypeId_574578_data = """
+				using MyType = __declspec(dllexport) int;
+
+				template <typename T>
+				class Vector {
+				};
+				void test() {
+					Vector <__declspec(dllexport) int> a;
+				}
+			""";
+
 	@Test
 	public void testDeclspecTypeId_574578() throws Exception {
 		parseAndCheckBindings(getAboveComment(), CPP, ScannerKind.GNU);
 	}
 
-	//typedef struct _MyStruct {
-	//} MyStruct;
-	//
-	//MyStruct __declspec(dllexport) foo;
-	//MyStruct  __declspec(dllexport) __declspec(deprecated) bar;
+	private static final String testDeclspecAfterDeclSpecifierIdentifier_464624_data = """
+			typedef struct _MyStruct {
+			} MyStruct;
+
+			MyStruct __declspec(dllexport) foo;
+			MyStruct  __declspec(dllexport) __declspec(deprecated) bar;
+			""";
+
 	@Test
 	public void testDeclspecAfterDeclSpecifierIdentifier_464624() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -5629,14 +6082,17 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// struct Outer {
-	//    struct {int a1;};
-	//    struct {int a2;} a3;
-	// };
-	// void test() {
-	//    struct Outer o;
-	//    o.a1=0; o.a2=0; o.a3=0;
-	// }
+	private static final String testAnonymousUnionMember_data = """
+			 struct Outer {
+			    struct {int a1;};
+			    struct {int a2;} a3;
+			 };
+			 void test() {
+			    struct Outer o;
+			    o.a1=0; o.a2=0; o.a3=0;
+			 }
+			""";
+
 	@Test
 	public void testAnonymousUnionMember() throws Exception {
 		final boolean[] isCpps = { false, true };
@@ -5648,11 +6104,14 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// void test() {
-	//    char* p;
-	//    if (__builtin_types_compatible_p(typeof(p), char[])) {
-	//    }
-	// }
+	private static final String testBuiltinTypesCompatible_241570_data = """
+			 void test() {
+			    char* p;
+			    if (__builtin_types_compatible_p(typeof(p), char[])) {
+			    }
+			 }
+			""";
+
 	@Test
 	public void testBuiltinTypesCompatible_241570() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -5660,43 +6119,55 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//	void alloc(const char * id) {}
-	//	void test() {
-	//	    alloc(__func__);
-	//	}
+	private static final String testPredefinedFunctionName_247747_data = """
+				void alloc(const char * id) {}
+				void test() {
+				    alloc(__func__);
+				}
+			""";
+
 	@Test
 	public void testPredefinedFunctionName_247747() throws Exception {
 		parseAndCheckBindings(getAboveComment(), C, ScannerKind.STD);
 		parseAndCheckBindings(getAboveComment(), CPP, ScannerKind.STD);
 	}
 
-	//	void alloc(const char * id) {}
-	//	void test() {
-	//	    alloc(__func__);
-	//	    alloc(__FUNCTION__);
-	//	    alloc(__PRETTY_FUNCTION__);
-	//	}
+	private static final String testPredefinedFunctionNameGcc_247747_data = """
+				void alloc(const char * id) {}
+				void test() {
+				    alloc(__func__);
+				    alloc(__FUNCTION__);
+				    alloc(__PRETTY_FUNCTION__);
+				}
+			""";
+
 	@Test
 	public void testPredefinedFunctionNameGcc_247747() throws Exception {
 		parseAndCheckBindings(getAboveComment(), C, ScannerKind.GNU);
 		parseAndCheckBindings(getAboveComment(), CPP, ScannerKind.GNU);
 	}
 
-	//	int foo = 42;
-	//  typedef char StupidType;
-	//  StupidType const *bar = (StupidType const*)&foo;
+	private static final String testUnusualDeclSpecOrdering_251514_data = """
+				int foo = 42;
+			  typedef char StupidType;
+			  StupidType const *bar = (StupidType const*)&foo;
+			""";
+
 	@Test
 	public void testUnusualDeclSpecOrdering_251514() throws Exception {
 		parseAndCheckBindings(getAboveComment(), C, ScannerKind.GNU);
 		parseAndCheckBindings(getAboveComment(), CPP, ScannerKind.GNU);
 	}
 
-	//	#define IF      if
-	//	#define IF_P    if (
-	//	#define IF_P_T  if (1
-	//	#define SEMI_IF ; if
-	//	#define IF_COND if (1)
-	//  void test() {
+	private static final String testLeadingSyntax_250251_data = """
+				#define IF      if
+				#define IF_P    if (
+				#define IF_P_T  if (1
+				#define SEMI_IF ; if
+				#define IF_COND if (1)
+			  void test() {
+			""";
+
 	@Test
 	public void testLeadingSyntax_250251() throws Exception {
 		String code = getAboveComment();
@@ -5783,12 +6254,15 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//  #define P(x) )
-	//	#define BLOCK() {}
-	//  #define T_P 1)
-	//  #define P_BLOCK ){}
-	//	#define IF_COND if (1)
-	//  void test() {
+	private static final String testTrailingSyntax_250251_data = """
+			  #define P(x) )
+				#define BLOCK() {}
+			  #define T_P 1)
+			  #define P_BLOCK ){}
+				#define IF_COND if (1)
+			  void test() {
+			""";
+
 	@Test
 	public void testTrailingSyntax_250251() throws Exception {
 		String code = getAboveComment();
@@ -5868,12 +6342,15 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//	#define IF      if
-	//	#define IF_P    if (
-	//	#define IF_P_T  if (1
-	//	#define SEMI_IF ; if
-	//	#define IF_COND if (1)
-	//  void test() {
+	private static final String testSyntax_250251_data = """
+				#define IF      if
+				#define IF_P    if (
+				#define IF_P_T  if (1
+				#define SEMI_IF ; if
+				#define IF_COND if (1)
+			  void test() {
+			""";
+
 	@Test
 	public void testSyntax_250251() throws Exception {
 		String code = getAboveComment();
@@ -5948,12 +6425,15 @@ public class AST2Tests extends AST2TestBase {
 		assertEquals(image.length(), token.getLength());
 	}
 
-	//	void test() {
-	//	   int x,y;
-	//	   x
-	//     <<
-	//     y;
-	// }
+	private static final String testSyntaxWithNL_280175_data = """
+				void test() {
+				   int x,y;
+				   x
+			     <<
+			     y;
+			 }
+			""";
+
 	@Test
 	public void testSyntaxWithNL_280175() throws Exception {
 		String code = getAboveComment();
@@ -5988,10 +6468,13 @@ public class AST2Tests extends AST2TestBase {
 		assertNull(syntax);
 	}
 
-	// int a= 1+2-3*4+10/2; // -4
-	// int b= a+4;
-	// int* c= &b;
-	// enum X {e0, e4=4, e5, e2=2, e3};
+	private static final String testValues_data = """
+			 int a= 1+2-3*4+10/2; // -4
+			 int b= a+4;
+			 int* c= &b;
+			 enum X {e0, e4=4, e5, e2=2, e3};
+			""";
+
 	@Test
 	public void testValues() throws Exception {
 		final String code = getAboveComment();
@@ -6024,11 +6507,14 @@ public class AST2Tests extends AST2TestBase {
 		assertEquals(i, numericalValue.intValue());
 	}
 
-	//	void myfunc(char *arg) {}
-	//	void (*funcVar2)(char *) = myfunc;
-	//	void caller() {
-	//	   myfunc("");
-	//	}
+	private static final String testReferencesInInitializer_251514_data = """
+				void myfunc(char *arg) {}
+				void (*funcVar2)(char *) = myfunc;
+				void caller() {
+				   myfunc("");
+				}
+			""";
+
 	@Test
 	public void testReferencesInInitializer_251514() throws Exception {
 		final String code = getAboveComment();
@@ -6040,9 +6526,12 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// void test() {
-	//    const void* p = &"string";
-	// }
+	private static final String testAdressOfStringLiteral_252970_data = """
+			 void test() {
+			    const void* p = &"string";
+			 }
+			""";
+
 	@Test
 	public void testAdressOfStringLiteral_252970() throws Exception {
 		final String code = getAboveComment();
@@ -6051,11 +6540,17 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// int a[]= {
+	private static final String[] testScalabilityOfLargeTrivialInitializer_253690_data = new String[] { //
+			"""
+					 int a[]= {
+					""", //
+			"""
+					 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+					""", //
+			"""
+					 };
+					""" };
 
-	// 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-
-	// };
 	@Test
 	public void testScalabilityOfLargeTrivialInitializer_253690() throws Exception {
 		sValidateCopy = false;
@@ -6075,16 +6570,22 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//	struct MyStrcutType {};
-	//	MyStructType Data [1000000] = {
-	//	   {1,2,3},
-	//	   1.2,
-	//	   {
+	private static final String[] testLargeTrivialAggregateInitializer_253690_data = new String[] { //
+			"""
+						struct MyStrcutType {};
+						MyStructType Data [1000000] = {
+						   {1,2,3},
+						   1.2,
+						   {
+					""", //
+			"""
+					 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+					""", //
+			"""
+						   }
+						};
+					""" };
 
-	// 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-
-	//	   }
-	//	};
 	@Test
 	public void testLargeTrivialAggregateInitializer_253690() throws Exception {
 		sValidateCopy = false;
@@ -6105,11 +6606,17 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// int a[]= {
+	private static final String[] testMaximumTrivialExpressionsInInitializers_412380_data = new String[] { //
+			"""
+					 int a[]= {
+					""", //
+			"""
+					 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+					""", //
+			"""
+					 };
+					""" };
 
-	// 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-
-	// };
 	@Test
 	public void testMaximumTrivialExpressionsInInitializers_412380() throws Exception {
 		sValidateCopy = false;
@@ -6212,8 +6719,11 @@ public class AST2Tests extends AST2TestBase {
 		return mem;
 	}
 
-	// int n= 0;
-	// int a[]= {0x00, sizeof(n)};
+	private static final String testNonTrivialInitializer_253690_data = """
+			 int n= 0;
+			 int a[]= {0x00, sizeof(n)};
+			""";
+
 	@Test
 	public void testNonTrivialInitializer_253690() throws Exception {
 		final String code = getAboveComment();
@@ -6226,9 +6736,12 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// void test() {
-	//    const void* p = 1+2;
-	// }
+	private static final String testGetChildren_256127_data = """
+			 void test() {
+			    const void* p = 1+2;
+			 }
+			""";
+
 	@Test
 	public void testGetChildren_256127() throws Exception {
 		final String code = getAboveComment();
@@ -6269,13 +6782,16 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//	struct s {
-	//		int (mem);
-	//	};
-	//	void foo() {
-	//		struct s v;
-	//		v.mem = 1;
-	//	}
+	private static final String testNestedDeclarator_257540_data = """
+				struct s {
+					int (mem);
+				};
+				void foo() {
+					struct s v;
+					v.mem = 1;
+				}
+			""";
+
 	@Test
 	public void testNestedDeclarator_257540() throws Exception {
 		final String code = getAboveComment();
@@ -6283,14 +6799,17 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(code, CPP);
 	}
 
-	//	typedef struct {
-	//	    float a;
-	//	    int b;
-	//	} cs;
-	//	void x(void) {
-	//	    cs foo;
-	//	    foo = ((cs) {1.2,1});
-	//	}
+	private static final String testCompoundLiterals_258496_data = """
+				typedef struct {
+				    float a;
+				    int b;
+				} cs;
+				void x(void) {
+				    cs foo;
+				    foo = ((cs) {1.2,1});
+				}
+			""";
+
 	@Test
 	public void testCompoundLiterals_258496() throws Exception {
 		final String code = getAboveComment();
@@ -6298,9 +6817,12 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(code, CPP);
 	}
 
-	// __thread int i;
-	// static __thread int j;
-	// extern __thread int k;
+	private static final String testThreadLocalVariables_260387_data = """
+			 __thread int i;
+			 static __thread int j;
+			 extern __thread int k;
+			""";
+
 	@Test
 	public void testThreadLocalVariables_260387() throws Exception {
 		final String code = getAboveComment();
@@ -6308,10 +6830,13 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(code, CPP, ScannerKind.GNU);
 	}
 
-	// void test() {
-	//    int a,b;
-	//    if ((a)+b);
-	// }
+	private static final String testAmbiguityResolutionInIfCondition_261043_data = """
+			 void test() {
+			    int a,b;
+			    if ((a)+b);
+			 }
+			""";
+
 	@Test
 	public void testAmbiguityResolutionInIfCondition_261043() throws Exception {
 		final String code = getAboveComment();
@@ -6324,11 +6849,14 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// typedef int TInt;
-	// struct X {
-	//    const TInt; // declaration without name
-	//    const a;    // declares a;
-	// };
+	private static final String testAmbiguousDeclaration_259373_data = """
+			 typedef int TInt;
+			 struct X {
+			    const TInt; // declaration without name
+			    const a;    // declares a;
+			 };
+			""";
+
 	@Test
 	public void testAmbiguousDeclaration_259373() throws Exception {
 		final String code = getAboveComment();
@@ -6338,20 +6866,23 @@ public class AST2Tests extends AST2TestBase {
 		IField f = bh.assertNonProblem("a;", 1);
 	}
 
-	//	struct beta {
-	//		int glob;
-	//	};
-	//	void foo() {
-	//		struct beta* pg;
-	//		struct beta;
-	//		struct beta* pl;
-	//
-	//		struct beta {
-	//			char loc;
-	//		};
-	//		pg->glob= 0;
-	//		pl->loc= 1;
-	//	}
+	private static final String testLocalVsGlobalStruct_255973_data = """
+				struct beta {
+					int glob;
+				};
+				void foo() {
+					struct beta* pg;
+					struct beta;
+					struct beta* pl;
+
+					struct beta {
+						char loc;
+					};
+					pg->glob= 0;
+					pl->loc= 1;
+				}
+			""";
+
 	@Test
 	public void testLocalVsGlobalStruct_255973() throws Exception {
 		final String code = getAboveComment();
@@ -6360,9 +6891,12 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// typedef struct A A;
-	// struct A; // struct
-	// struct A* a;
+	private static final String testTypedefWithSameName_data = """
+			 typedef struct A A;
+			 struct A; // struct
+			 struct A* a;
+			""";
+
 	@Test
 	public void testTypedefWithSameName() throws Exception {
 		final String code = getAboveComment();
@@ -6378,12 +6912,15 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//	typedef long unsigned int size_t;
-	//
-	//	size_t a = 0;
-	//	size_t x = a + 5;
-	//	size_t y = 2 + a;
-	//	size_t y = a * 2;
+	private static final String testTypeOfExpressionWithTypedef_380498_1_data = """
+				typedef long unsigned int size_t;
+
+				size_t a = 0;
+				size_t x = a + 5;
+				size_t y = 2 + a;
+				size_t y = a * 2;
+			""";
+
 	@Test
 	public void testTypeOfExpressionWithTypedef_380498_1() throws Exception {
 		String code = getAboveComment();
@@ -6401,12 +6938,15 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//	typedef void* VoidPtr;
-	//	typedef VoidPtr (*Func)();
-	//
-	//	void test(Func f) {
-	//	  f();
-	//	}
+	private static final String testTypeOfExpressionWithTypedef_380498_2_data = """
+				typedef void* VoidPtr;
+				typedef VoidPtr (*Func)();
+
+				void test(Func f) {
+				  f();
+				}
+			""";
+
 	@Test
 	public void testTypeOfExpressionWithTypedef_380498_2() throws Exception {
 		String code = getAboveComment();
@@ -6418,8 +6958,11 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// typedef int TInt;
-	// int a= TInt; //ref
+	private static final String testTypeAsExpressionIsProblem_261175_data = """
+			 typedef int TInt;
+			 int a= TInt; //ref
+			""";
+
 	@Test
 	public void testTypeAsExpressionIsProblem_261175() throws Exception {
 		final String code = getAboveComment();
@@ -6430,11 +6973,14 @@ public class AST2Tests extends AST2TestBase {
 		bh.assertProblem("TInt; //ref", 4);
 	}
 
-	// typedef int x, y;
-	// void func(int c) {
-	//    c= sizeof(x(y));
-	//    x(y);
-	// }
+	private static final String testSizeofFunctionType_252243_data = """
+			 typedef int x, y;
+			 void func(int c) {
+			    c= sizeof(x(y));
+			    x(y);
+			 }
+			""";
+
 	@Test
 	public void testSizeofFunctionType_252243() throws Exception {
 		final String code = getAboveComment();
@@ -6445,7 +6991,10 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// int* v;
+	private static final String testPointerOperatorsAsChildren_260461_data = """
+			 int* v;
+			""";
+
 	@Test
 	public void testPointerOperatorsAsChildren_260461() throws Exception {
 		final String code = getAboveComment();
@@ -6459,15 +7008,18 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//  int a = -142;
-	//  int b = 456L;
-	//  int c = 100000LL;
-	//  int d = 0U;
-	//  int e = 1UL;
-	//  int f = 9u;
-	//  int g = 1234l;
-	//  int h = -123ll;
-	//  int i = 8888uL;
+	private static final String testBug269705_int_literal_data = """
+			  int a = -142;
+			  int b = 456L;
+			  int c = 100000LL;
+			  int d = 0U;
+			  int e = 1UL;
+			  int f = 9u;
+			  int g = 1234l;
+			  int h = -123ll;
+			  int i = 8888uL;
+			""";
+
 	@Test
 	public void testBug269705_int_literal() throws Exception {
 		final String code = getAboveComment();
@@ -6570,11 +7122,14 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//  int a = -142.0;
-	//  int b = 456.1f;
-	//  int c = 100000.99F;
-	//  int d = 0.123l;
-	//  int e = 1.3L;
+	private static final String testBug269705_float_literal_data = """
+			  int a = -142.0;
+			  int b = 456.1f;
+			  int c = 100000.99F;
+			  int d = 0.123l;
+			  int e = 1.3L;
+			""";
+
 	@Test
 	public void testBug269705_float_literal() throws Exception {
 		final String code = getAboveComment();
@@ -6648,49 +7203,55 @@ public class AST2Tests extends AST2TestBase {
 				.getExpressionType();
 	}
 
-	//	void test() {
-	//	    __DATE__;
-	//	    __FILE__;
-	//	    __LINE__;
-	//	    __STDC_HOSTED__;
-	//	    __STDC_VERSION__;
-	//	    __TIME__;
-	//	}
+	private static final String testPredefinedMacroNamesC_data = """
+				void test() {
+				    __DATE__;
+				    __FILE__;
+				    __LINE__;
+				    __STDC_HOSTED__;
+				    __STDC_VERSION__;
+				    __TIME__;
+				}
+			""";
+
 	@Test
 	public void testPredefinedMacroNamesC() throws Exception {
 		parseAndCheckBindings(getAboveComment(), C);
 	}
 
-	// long double longDouble = 1.0;
-	// double _double = 1.0;
-	// float _float= 1.0;
-	// signed long long int longLongInt = 1;
-	// signed long int longInt = 1;
-	// signed int _int = 1;
-	// signed short int shortInt = 1;
-	// signed char _char = 1;
-	//
-	// float var;
-	// void test() {
-	//    /* The following should all be long double */
-	//    var = longDouble + longDouble;
-	//    var = longDouble + _double;
-	//    var = longDouble + _float;
-	//    var = longDouble + longLongInt;
-	//    var = longDouble + longInt;
-	//    var = longDouble + _int;
-	//    var = longDouble + shortInt;
-	//    var = longDouble + _char;
-	//
-	//    var = longDouble + longDouble;
-	//    var = _double + longDouble;
-	//    var = _float + longDouble;
-	//    var = longLongInt + longDouble;
-	//    var = longInt + longDouble;
-	//    var = _int + longDouble;
-	//    var = shortInt + longDouble;
-	//    var = _char + longDouble;
-	// }
+	private static final String testTypePromotion_long_double_data = """
+			 long double longDouble = 1.0;
+			 double _double = 1.0;
+			 float _float= 1.0;
+			 signed long long int longLongInt = 1;
+			 signed long int longInt = 1;
+			 signed int _int = 1;
+			 signed short int shortInt = 1;
+			 signed char _char = 1;
+
+			 float var;
+			 void test() {
+			    /* The following should all be long double */
+			    var = longDouble + longDouble;
+			    var = longDouble + _double;
+			    var = longDouble + _float;
+			    var = longDouble + longLongInt;
+			    var = longDouble + longInt;
+			    var = longDouble + _int;
+			    var = longDouble + shortInt;
+			    var = longDouble + _char;
+
+			    var = longDouble + longDouble;
+			    var = _double + longDouble;
+			    var = _float + longDouble;
+			    var = longLongInt + longDouble;
+			    var = longInt + longDouble;
+			    var = _int + longDouble;
+			    var = shortInt + longDouble;
+			    var = _char + longDouble;
+			 }
+			""";
+
 	@Test
 	public void testTypePromotion_long_double() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -6717,33 +7278,36 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// double _double = 1.0;
-	// float _float= 1.0;
-	// long long int longLongInt = 1;
-	// long int longInt = 1;
-	// int _int = 1;
-	// short int shortInt = 1;
-	// char _char = 1;
-	//
-	// float var;
-	// void test() {
-	//    /* The following should all be double */
-	//    var = _double + _double;
-	//    var = _double + _float;
-	//    var = _double + longLongInt;
-	//    var = _double + longInt;
-	//    var = _double + _int;
-	//    var = _double + shortInt;
-	//    var = _double + _char;
-	//
-	//    var = _float + _double;
-	//    var = longLongInt + _double;
-	//    var = longInt + _double;
-	//    var = _int + _double;
-	//    var = shortInt + _double;
-	//    var = _char + _double;
-	//
-	// }
+	private static final String testTypePromotion_double_data = """
+			 double _double = 1.0;
+			 float _float= 1.0;
+			 long long int longLongInt = 1;
+			 long int longInt = 1;
+			 int _int = 1;
+			 short int shortInt = 1;
+			 char _char = 1;
+
+			 float var;
+			 void test() {
+			    /* The following should all be double */
+			    var = _double + _double;
+			    var = _double + _float;
+			    var = _double + longLongInt;
+			    var = _double + longInt;
+			    var = _double + _int;
+			    var = _double + shortInt;
+			    var = _double + _char;
+
+			    var = _float + _double;
+			    var = longLongInt + _double;
+			    var = longInt + _double;
+			    var = _int + _double;
+			    var = shortInt + _double;
+			    var = _char + _double;
+
+			 }
+			""";
+
 	@Test
 	public void testTypePromotion_double() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -6770,29 +7334,32 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// float _float= 1.0;
-	// long long int longLongInt = 1;
-	// long int longInt = 1;
-	// int _int = 1;
-	// short int shortInt = 1;
-	// char _char = 1;
-	//
-	// float var;
-	// void test() {
-	//    /* The following should all be float */
-	//    var = _float + longLongInt;
-	//    var = _float + longInt;
-	//    var = _float + _int;
-	//    var = _float + shortInt;
-	//    var = _float + _char;
-	//
-	//    var = longLongInt + _float;
-	//    var = longInt + _float;
-	//    var = _int + _float;
-	//    var = shortInt + _float;
-	//    var = _char + _float;
-	//
-	// }
+	private static final String testTypePromotion_float_data = """
+			 float _float= 1.0;
+			 long long int longLongInt = 1;
+			 long int longInt = 1;
+			 int _int = 1;
+			 short int shortInt = 1;
+			 char _char = 1;
+
+			 float var;
+			 void test() {
+			    /* The following should all be float */
+			    var = _float + longLongInt;
+			    var = _float + longInt;
+			    var = _float + _int;
+			    var = _float + shortInt;
+			    var = _float + _char;
+
+			    var = longLongInt + _float;
+			    var = longInt + _float;
+			    var = _int + _float;
+			    var = shortInt + _float;
+			    var = _char + _float;
+
+			 }
+			""";
+
 	@Test
 	public void testTypePromotion_float() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -6818,29 +7385,32 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// long long int longLongInt = 1;
-	// long int longInt = 1;
-	// int _int = 1;
-	// short int shortInt = 1;
-	// char _char = 1;
-	//
-	// float var;
-	// void test() {
-	//    /* The following should all be long long int */
-	//    var = longLongInt + longLongInt;
-	//    var = longLongInt + longInt;
-	//    var = longLongInt + _int;
-	//    var = longLongInt + shortInt;
-	//    var = longLongInt + _char;
-	//
-	//    var = longLongInt + longLongInt;
-	//    var = longInt + longLongInt;
-	//    var = _int + longLongInt;
-	//    var = shortInt + longLongInt;
-	//    var = _char + longLongInt;
-	//
-	// }
-	//
+	private static final String testTypePromotion_longlongint_data = """
+			 long long int longLongInt = 1;
+			 long int longInt = 1;
+			 int _int = 1;
+			 short int shortInt = 1;
+			 char _char = 1;
+
+			 float var;
+			 void test() {
+			    /* The following should all be long long int */
+			    var = longLongInt + longLongInt;
+			    var = longLongInt + longInt;
+			    var = longLongInt + _int;
+			    var = longLongInt + shortInt;
+			    var = longLongInt + _char;
+
+			    var = longLongInt + longLongInt;
+			    var = longInt + longLongInt;
+			    var = _int + longLongInt;
+			    var = shortInt + longLongInt;
+			    var = _char + longLongInt;
+
+			 }
+
+			""";
+
 	@Test
 	public void testTypePromotion_longlongint() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -6867,25 +7437,28 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// long long int longLongInt = 1;
-	// long int longInt = 1;
-	// int _int = 1;
-	// short int shortInt = 1;
-	// char _char = 1;
-	//
-	// float var;
-	// void test() {
-	//    /* The following should all be long int */
-	//    var = longInt + longInt;
-	//    var = longInt + _int;
-	//    var = longInt + shortInt;
-	//    var = longInt + _char;
-	//
-	//    var = _int + longInt;
-	//    var = shortInt + longInt;
-	//    var = _char + longInt;
-	//
-	// }
+	private static final String testTypePromotion_longint_data = """
+			 long long int longLongInt = 1;
+			 long int longInt = 1;
+			 int _int = 1;
+			 short int shortInt = 1;
+			 char _char = 1;
+
+			 float var;
+			 void test() {
+			    /* The following should all be long int */
+			    var = longInt + longInt;
+			    var = longInt + _int;
+			    var = longInt + shortInt;
+			    var = longInt + _char;
+
+			    var = _int + longInt;
+			    var = shortInt + longInt;
+			    var = _char + longInt;
+
+			 }
+			""";
+
 	@Test
 	public void testTypePromotion_longint() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -6912,21 +7485,24 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// int _int = 1;
-	// short int shortInt = 1;
-	// char _char = 1;
-	//
-	// float var;
-	// void test() {
-	//    /* The following should all be int */
-	//    var = _int + _int;
-	//    var = _int + shortInt;
-	//    var = _int + _char;
-	//
-	//    var = shortInt + _int;
-	//    var = _char + _int;
-	//
-	// }
+	private static final String testTypePromotion_int_data = """
+			 int _int = 1;
+			 short int shortInt = 1;
+			 char _char = 1;
+
+			 float var;
+			 void test() {
+			    /* The following should all be int */
+			    var = _int + _int;
+			    var = _int + shortInt;
+			    var = _int + _char;
+
+			    var = shortInt + _int;
+			    var = _char + _int;
+
+			 }
+			""";
+
 	@Test
 	public void testTypePromotion_int() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -6954,18 +7530,21 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// short int shortInt = 1;
-	// char _char = 1;
-	//
-	// float var;
-	// void test() {
-	//    /* The following should all be signed int */
-	//    var = shortInt + shortInt;
-	//    var = shortInt + _char;
-	//
-	//    var = _char + shortInt;
-	//
-	// }
+	private static final String testTypePromotion_short_int_data = """
+			 short int shortInt = 1;
+			 char _char = 1;
+
+			 float var;
+			 void test() {
+			    /* The following should all be signed int */
+			    var = shortInt + shortInt;
+			    var = shortInt + _char;
+
+			    var = _char + shortInt;
+
+			 }
+			""";
+
 	@Test
 	public void testTypePromotion_short_int() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -6994,13 +7573,16 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// char _char = 1;
-	//
-	// float var;
-	// void test() {
-	//    /* The following should all be signed int */
-	//    var = _char + _char;
-	// }
+	private static final String testTypePromotion_char_data = """
+			 char _char = 1;
+
+			 float var;
+			 void test() {
+			    /* The following should all be signed int */
+			    var = _char + _char;
+			 }
+			""";
+
 	@Test
 	public void testTypePromotion_char() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -7029,39 +7611,42 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//
-	//  char _char = 1;
-	//  signed char signedChar = 1;
-	//  unsigned char unsignedChar = 1;
-	//  signed int signedInt = 1;
-	//  unsigned int unsignedInt = 1;
-	//  signed long int signedLongInt = 1;
-	//  unsigned long int unsignedLongInt = 1;
-	//  signed long long int longLongInt = 1;
-	//  unsigned long long int unsignedlongLongInt = 1;
-	//  unsigned long long var = 1;
-	//  void test() {
-	//      /* (0) Should be an signed int */
-	//      var = signedChar + unsignedChar;
-	//
-	//      /* (1) Should be an signed int */
-	//      var = unsignedChar + signedChar;
-	//
-	//      /* (2) Should be a signed int*/
-	//      var = unsignedChar + signedInt;
-	//
-	//      /* (3) Should be an unsigned int*/
-	//      var = unsignedInt + signedChar;
-	//
-	// 	    /* (4) Should be a signed long int */
-	//      var = signedLongInt + unsignedInt;
-	//
-	//      /* (5) Should be an unsigned long int*/
-	//      var = signedLongInt + unsignedLongInt;
-	//
-	//      /* (6) Should be an unsigned long int*/
-	//      var = unsignedLongInt + signedLongInt;
-	//  }
+	private static final String testTypePromotion_signedAndUnsignedInts_data = """
+
+			  char _char = 1;
+			  signed char signedChar = 1;
+			  unsigned char unsignedChar = 1;
+			  signed int signedInt = 1;
+			  unsigned int unsignedInt = 1;
+			  signed long int signedLongInt = 1;
+			  unsigned long int unsignedLongInt = 1;
+			  signed long long int longLongInt = 1;
+			  unsigned long long int unsignedlongLongInt = 1;
+			  unsigned long long var = 1;
+			  void test() {
+			      /* (0) Should be an signed int */
+			      var = signedChar + unsignedChar;
+
+			      /* (1) Should be an signed int */
+			      var = unsignedChar + signedChar;
+
+			      /* (2) Should be a signed int*/
+			      var = unsignedChar + signedInt;
+
+			      /* (3) Should be an unsigned int*/
+			      var = unsignedInt + signedChar;
+
+			 	    /* (4) Should be a signed long int */
+			      var = signedLongInt + unsignedInt;
+
+			      /* (5) Should be an unsigned long int*/
+			      var = signedLongInt + unsignedLongInt;
+
+			      /* (6) Should be an unsigned long int*/
+			      var = unsignedLongInt + signedLongInt;
+			  }
+			""";
+
 	@Test
 	public void testTypePromotion_signedAndUnsignedInts() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -7169,13 +7754,16 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//  unsigned long int unsignedLongInt = 1;
-	//  signed long long int signedLongLongInt = 1;
-	//  unsigned long long var = 1;
-	//  void test() {
-	//      // with 64bit long and long long types expression type should be an unsigned long long int
-	//      var = signedLongLongInt + unsignedLongInt;
-	//  }
+	private static final String testTypeConversion_signedHigherRankSameSizeInts_data = """
+			  unsigned long int unsignedLongInt = 1;
+			  signed long long int signedLongLongInt = 1;
+			  unsigned long long var = 1;
+			  void test() {
+			      // with 64bit long and long long types expression type should be an unsigned long long int
+			      var = signedLongLongInt + unsignedLongInt;
+			  }
+			""";
+
 	@Test
 	public void testTypeConversion_signedHigherRankSameSizeInts() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -7209,13 +7797,16 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// char c;
-	// void func() {
-	//    c;
-	//	  -c;
-	//    +c;
-	//    ~c;
-	// }
+	private static final String testPromotionInUnaryExpressions_data = """
+			 char c;
+			 void func() {
+			    c;
+				  -c;
+			    +c;
+			    ~c;
+			 }
+			""";
+
 	@Test
 	public void testPromotionInUnaryExpressions() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -7235,9 +7826,12 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//
-	//  int MyGlobal[10];
-	//
+	private static final String testBug273797_data = """
+
+			  int MyGlobal[10];
+
+			""";
+
 	@Test
 	public void testBug273797() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment(), C);
@@ -7256,11 +7850,14 @@ public class AST2Tests extends AST2TestBase {
 		assertTrue(e instanceof IASTLiteralExpression);
 	}
 
-	//	enum myenum { value1, value2, value3 };
-	//
-	//	void test() {
-	//	        (int) value1;
-	//	}
+	private static final String testBug278797_data = """
+				enum myenum { value1, value2, value3 };
+
+				void test() {
+				        (int) value1;
+				}
+			""";
+
 	@Test
 	public void testBug278797() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment(), C);
@@ -7272,10 +7869,13 @@ public class AST2Tests extends AST2TestBase {
 		assertTrue(t instanceof IEnumeration);
 	}
 
-	// /*Check that sizes are stored correctly in chains of IArrayType*/
-	//int a[2][3] = {{1,2,3},{4,5,6}};
-	//int b[3][2] = {{1,2},{3,4},{5,6}};
-	//
+	private static final String testBug277458_data = """
+			 /*Check that sizes are stored correctly in chains of IArrayType*/
+			int a[2][3] = {{1,2,3},{4,5,6}};
+			int b[3][2] = {{1,2},{3,4},{5,6}};
+
+			""";
+
 	@Test
 	public void testBug277458() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -7316,12 +7916,15 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// /* Check that a parameter declared as a typedef'd array
-	//  * is treated as a pointer
-	//  */
-	//typedef int my_buf[16];
-	//void goo(my_buf in);
-	//
+	private static final String testBug284248_data = """
+			 /* Check that a parameter declared as a typedef'd array
+			  * is treated as a pointer
+			  */
+			typedef int my_buf[16];
+			void goo(my_buf in);
+
+			""";
+
 	@Test
 	public void testBug284248() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -7332,16 +7935,19 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//
-	// /* check that enumerator values are evaluated correctly for
-	//  * conditional expressions */
-	//
-	//enum
-	//{
-	//    _ISalnum = 11 < 8 ? 1 : 2,
-	//    _ISalnum2 = 11 > 8 ? 1 : 2
-	//};
-	//
+	private static final String testBug295851_data = """
+
+			 /* check that enumerator values are evaluated correctly for
+			  * conditional expressions */
+
+			enum
+			{
+			    _ISalnum = 11 < 8 ? 1 : 2,
+			    _ISalnum2 = 11 > 8 ? 1 : 2
+			};
+
+			""";
+
 	@Test
 	public void testBug295851() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -7357,16 +7963,19 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// extern void goo();
-	// struct MyStruct {
-	//      int a;
-	//      void (*ptr)();
-	// };
-	// void foo() {
-	//     struct MyStruct structure;
-	//     structure.a = 1;
-	//     structure.ptr = goo;
-	// }
+	private static final String testBindingsOnFields_data = """
+			 extern void goo();
+			 struct MyStruct {
+			      int a;
+			      void (*ptr)();
+			 };
+			 void foo() {
+			     struct MyStruct structure;
+			     structure.a = 1;
+			     structure.ptr = goo;
+			 }
+			""";
+
 	@Test
 	public void testBindingsOnFields() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), C, ScannerKind.STD);
@@ -7398,32 +8007,35 @@ public class AST2Tests extends AST2TestBase {
 		assertEquals(1, ((ICInternalBinding) field2).getDeclarations().length);
 	}
 
-	//	/*
-	//	 * Check that the type returned by CASTArraySubscriptExpression
-	//	 * handles typedefs correctly.
-	//	 */
-	//	struct s {
-	//	    int a;
-	//	};
-	//	typedef struct s* ptr;
-	//	typedef struct s array[10];
-	//  typedef array newArray;
-	//	ptr var1;
-	//	struct s* var2;
-	//	array var3;
-	//	struct s var4[10];
-	//  newArray var5;
-	//
-	//	void foo() {
-	//      /* The type of the array subscript expression should be struct s
-	//       * each of the following statements
-	//       */
-	//	    var1[1].a  = 1;
-	//	    var2[1].a  = 1;
-	//	    var3[1].a  = 1;
-	//	    var4[1].a  = 1;
-	//	    var5[1].a  = 1;
-	//	}
+	private static final String testArraySubscriptExpressionGetExpressionType_data = """
+				/*
+				 * Check that the type returned by CASTArraySubscriptExpression
+				 * handles typedefs correctly.
+				 */
+				struct s {
+				    int a;
+				};
+				typedef struct s* ptr;
+				typedef struct s array[10];
+			  typedef array newArray;
+				ptr var1;
+				struct s* var2;
+				array var3;
+				struct s var4[10];
+			  newArray var5;
+
+				void foo() {
+			      /* The type of the array subscript expression should be struct s
+			       * each of the following statements
+			       */
+				    var1[1].a  = 1;
+				    var2[1].a  = 1;
+				    var3[1].a  = 1;
+				    var4[1].a  = 1;
+				    var5[1].a  = 1;
+				}
+			""";
+
 	@Test
 	public void testArraySubscriptExpressionGetExpressionType() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -7445,15 +8057,18 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//	char array[10];
-	//	char* ptr;
-	//
-	//	void test() {
-	//	    array + 1;
-	//	    1 + array;
-	//	    ptr + 1;
-	//	    1 + ptr;
-	//	}
+	private static final String testPointerExpression_131037_data = """
+				char array[10];
+				char* ptr;
+
+				void test() {
+				    array + 1;
+				    1 + array;
+				    ptr + 1;
+				    1 + ptr;
+				}
+			""";
+
 	@Test
 	public void testPointerExpression_131037() throws Exception {
 		for (ParserLanguage lang : ParserLanguage.values()) {
@@ -7472,8 +8087,11 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//	extern int a[];
-	//	int a[1];
+	private static final String testIncompleteArrays_269926_data = """
+				extern int a[];
+				int a[1];
+			""";
+
 	@Test
 	public void testIncompleteArrays_269926() throws Exception {
 		final String code = getAboveComment();
@@ -7481,8 +8099,11 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(code, CPP);
 	}
 
-	// void f1(const int* p);
-	// void f2(const int* p) {}
+	private static final String testDroppingOfStorageDecl_293322_data = """
+			 void f1(const int* p);
+			 void f2(const int* p) {}
+			""";
+
 	@Test
 	public void testDroppingOfStorageDecl_293322() throws Exception {
 		final String code = getAboveComment();
@@ -7493,8 +8114,11 @@ public class AST2Tests extends AST2TestBase {
 		assertEquals("const int *", ASTTypeUtil.getType(f.getParameters()[0].getType()));
 	}
 
-	// typedef int f(int);
-	// f ff;
+	private static final String testFunctionDeclViaTypedef_86495_data = """
+			 typedef int f(int);
+			 f ff;
+			""";
+
 	@Test
 	public void testFunctionDeclViaTypedef_86495() throws Exception {
 		final String code = getAboveComment();
@@ -7507,8 +8131,11 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// void f() {
-	// int a=
+	private static final String testLargeExpression_294029_data = """
+			 void f() {
+			 int a=
+			""";
+
 	@Test
 	public void testLargeExpression_294029() throws Exception {
 		// when running the test in a suite, it cannot handle more than 160 parenthesis.
@@ -7531,7 +8158,10 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//	static a[2]= {0,0};
+	private static final String testSkipAggregateInitializer_297550_data = """
+				static a[2]= {0,0};
+			""";
+
 	@Test
 	public void testSkipAggregateInitializer_297550() throws Exception {
 		final String code = getAboveComment();
@@ -7539,7 +8169,10 @@ public class AST2Tests extends AST2TestBase {
 		assertTrue(tu.hasNodesOmitted());
 	}
 
-	//	static a[2]= {0,0};
+	private static final String testNoSkipTrivialAggregateInitializer_412380_data = """
+				static a[2]= {0,0};
+			""";
+
 	@Test
 	public void testNoSkipTrivialAggregateInitializer_412380() throws Exception {
 		final String code = getAboveComment();
@@ -7547,8 +8180,11 @@ public class AST2Tests extends AST2TestBase {
 		assertFalse(tu.hasNodesOmitted());
 	}
 
-	//	static int i = 0;
-	//	static a[1]= {i};
+	private static final String testNoSkipNonTrivialAggregateInitializer_412380_data = """
+				static int i = 0;
+				static a[1]= {i};
+			""";
+
 	@Test
 	public void testNoSkipNonTrivialAggregateInitializer_412380() throws Exception {
 		final String code = getAboveComment();
@@ -7556,7 +8192,10 @@ public class AST2Tests extends AST2TestBase {
 		assertFalse(tu.hasNodesOmitted());
 	}
 
-	// typeof(b(1)) b(int);
+	private static final String testRecursiveFunctionType_321856_data = """
+			 typeof(b(1)) b(int);
+			""";
+
 	@Test
 	public void testRecursiveFunctionType_321856() throws Exception {
 		final String code = getAboveComment();
@@ -7594,7 +8233,10 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// void f () __attribute__ ((int));
+	private static final String testAttributeSyntax_298841_data = """
+			 void f () __attribute__ ((int));
+			""";
+
 	@Test
 	public void testAttributeSyntax_298841() throws Exception {
 		final String code = getAboveComment();
@@ -7602,9 +8244,12 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(code, CPP, ScannerKind.GNU);
 	}
 
-	//	void func(int* obj) {
-	//	    int* obj = 0;
-	//	}
+	private static final String testParameterRedeclaration_301779_data = """
+				void func(int* obj) {
+				    int* obj = 0;
+				}
+			""";
+
 	@Test
 	public void testParameterRedeclaration_301779() throws Exception {
 		final String code = getAboveComment();
@@ -7616,11 +8261,14 @@ public class AST2Tests extends AST2TestBase {
 		bh.assertProblem("obj =", 3);
 	}
 
-	//	#define ONCE() PRAGMA(once)
-	//  #define PRAGMA(x) _Pragma(#x)
-	//	#pragma once
-	//	_Pragma ("once")
-	//  ONCE()
+	private static final String testPragmaOperator_294730_data = """
+				#define ONCE() PRAGMA(once)
+			  #define PRAGMA(x) _Pragma(#x)
+				#pragma once
+				_Pragma ("once")
+			  ONCE()
+			""";
+
 	@Test
 	public void testPragmaOperator_294730() throws Exception {
 		final String code = getAboveComment();
@@ -7641,10 +8289,13 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//	int min(int,int);
-	//	void test() {
-	//		int a= (min)(1, 2);
-	//	}
+	private static final String testFunctionNameExpression_data = """
+				int min(int,int);
+				void test() {
+					int a= (min)(1, 2);
+				}
+			""";
+
 	@Test
 	public void testFunctionNameExpression() throws Exception {
 		final String code = getAboveComment();
@@ -7652,10 +8303,13 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(code, CPP, ScannerKind.GNU);
 	}
 
-	//	#define MACRO
-	//	void funca(){
-	//	}
-	//  MACRO
+	private static final String testEmptyTrailingMacro_303152_data = """
+				#define MACRO
+				void funca(){
+				}
+			  MACRO
+			""";
+
 	@Test
 	public void testEmptyTrailingMacro_303152() throws Exception {
 		final String code = getAboveComment();
@@ -7670,13 +8324,16 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//	typedef __builtin_va_list va_list;
-	//	#define va_arg(v,l)	__builtin_va_arg(v,l)
-	//	void test(int c, ...) {
-	//	    int (*x)[3];
-	//	    va_list list;
-	//	    x = va_arg(list, int(*)[3]);
-	//	}
+	private static final String testVaArgWithFunctionPtr_311030_data = """
+				typedef __builtin_va_list va_list;
+				#define va_arg(v,l)	__builtin_va_arg(v,l)
+				void test(int c, ...) {
+				    int (*x)[3];
+				    va_list list;
+				    x = va_arg(list, int(*)[3]);
+				}
+			""";
+
 	@Test
 	public void testVaArgWithFunctionPtr_311030() throws Exception {
 		final String code = getAboveComment();
@@ -7684,9 +8341,12 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(code, CPP, ScannerKind.GNU);
 	}
 
-	//	void test() {
-	//	    __builtin_va_list result;
-	//	}
+	private static final String testLocalVariableOfTypeVaList_313270_data = """
+				void test() {
+				    __builtin_va_list result;
+				}
+			""";
+
 	@Test
 	public void testLocalVariableOfTypeVaList_313270() throws Exception {
 		final String code = getAboveComment();
@@ -7701,8 +8361,11 @@ public class AST2Tests extends AST2TestBase {
 		assertTrue(var.getScope().getKind() == EScopeKind.eLocal);
 	}
 
-	//	void foo(int i);
-	//	void foo(int j) { }
+	private static final String testParameterBindings_316931_data = """
+				void foo(int i);
+				void foo(int j) { }
+			""";
+
 	@Test
 	public void testParameterBindings_316931() throws Exception {
 		String code = getAboveComment();
@@ -7721,8 +8384,11 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	// typedef __typeof__((int*)0-(int*)0) ptrdiff_t;
-	// typedef __typeof__(sizeof(int)) size_t;
+	private static final String testPtrDiffRecursion_317004_data = """
+			 typedef __typeof__((int*)0-(int*)0) ptrdiff_t;
+			 typedef __typeof__(sizeof(int)) size_t;
+			""";
+
 	@Test
 	public void testPtrDiffRecursion_317004() throws Exception {
 		final String comment = getAboveComment();
@@ -7743,10 +8409,13 @@ public class AST2Tests extends AST2TestBase {
 		assertEquals("unsigned long int", ASTTypeUtil.getType(td.getType()));
 	}
 
-	//	void f(int a) {
-	//		int tmp = a;
-	//	}
-	//	void f(int);
+	private static final String testParameterResolution_data = """
+				void f(int a) {
+					int tmp = a;
+				}
+				void f(int);
+			""";
+
 	@Test
 	public void testParameterResolution() throws Exception {
 		final String code = getAboveComment();
@@ -7762,10 +8431,13 @@ public class AST2Tests extends AST2TestBase {
 		bh.assertNonProblem("a;", 1);
 	}
 
-	//	#ifdef A // active, not taken.
-	//	#ifdef B // inactive, not taken.
-	//	#endif   // inactive
-	//	#endif   // active
+	private static final String testInactivePreprocessingStatements_data = """
+				#ifdef A // active, not taken.
+				#ifdef B // inactive, not taken.
+				#endif   // inactive
+				#endif   // active
+			""";
+
 	@Test
 	public void testInactivePreprocessingStatements() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment());
@@ -7779,11 +8451,14 @@ public class AST2Tests extends AST2TestBase {
 		assertFalse(((IASTPreprocessorIfdefStatement) stmts[1]).taken());
 	}
 
-	//	void a() {
-	//	    typedef float size_t;
-	//	    sizeof(10); // wrong - getExpressionType returns float
-	//	    sizeof(int); // wrong - getExpressionType returns float
-	//	}
+	private static final String testTypeOfSizeof_355052_data = """
+				void a() {
+				    typedef float size_t;
+				    sizeof(10); // wrong - getExpressionType returns float
+				    sizeof(int); // wrong - getExpressionType returns float
+				}
+			""";
+
 	@Test
 	public void testTypeOfSizeof_355052() throws Exception {
 		final String code = getAboveComment();
@@ -7802,16 +8477,22 @@ public class AST2Tests extends AST2TestBase {
 		assertEquals("unsigned long int", ASTTypeUtil.getType(es.getExpression().getExpressionType()));
 	}
 
-	//	void foo(){
-	//	    typedef int foobar_t;
-	//	    foobar_t *a = 0, *b = a;
-	//	}
+	private static final String testAmbiguousStatement_360541_data = """
+				void foo(){
+				    typedef int foobar_t;
+				    foobar_t *a = 0, *b = a;
+				}
+			""";
+
 	@Test
 	public void testAmbiguousStatement_360541() throws Exception {
 		parseAndCheckBindings();
 	}
 
-	// typedef int T[sizeof(int)];
+	private static final String testSizeofExpression_362464_data = """
+			 typedef int T[sizeof(int)];
+			""";
+
 	@Test
 	public void testSizeofExpression_362464() throws Exception {
 		String code = getAboveComment();
@@ -7826,10 +8507,13 @@ public class AST2Tests extends AST2TestBase {
 		}
 	}
 
-	//	#define NULL_STATEMENT_MACRO ;;
-	//	void macro_test() {
-	//	    NULL_STATEMENT_MACRO //comment
-	//	}
+	private static final String testCommentAfterMacroExpansion_367827_data = """
+				#define NULL_STATEMENT_MACRO ;;
+				void macro_test() {
+				    NULL_STATEMENT_MACRO //comment
+				}
+			""";
+
 	@Test
 	public void testCommentAfterMacroExpansion_367827() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), CPP);
@@ -7838,24 +8522,33 @@ public class AST2Tests extends AST2TestBase {
 		assertEquals("//comment", comment.getRawSignature());
 	}
 
-	//	template<typename T>
-	//	void test(T n) {
-	//	  for (__decltype(n + 0) i = 0; i < n; i++) {
-	//	  }
-	//	}
+	private static final String testGCCDecltype_397227_data = """
+				template<typename T>
+				void test(T n) {
+				  for (__decltype(n + 0) i = 0; i < n; i++) {
+				  }
+				}
+			""";
+
 	@Test
 	public void testGCCDecltype_397227() throws Exception {
 		parseAndCheckBindings(getAboveComment(), CPP, ScannerKind.GNU);
 	}
 
-	// #define macro(R) #R""
+	private static final String testNoRawStringInPlainC_397127_data = """
+			 #define macro(R) #R""
+			""";
+
 	@Test
 	public void testNoRawStringInPlainC_397127() throws Exception {
 		parseAndCheckBindings(getAboveComment(), C, ScannerKind.GNU);
 	}
 
-	// #define X
-	// int a=X-1;X
+	private static final String testMacroReferences_399394_data = """
+			 #define X
+			 int a=X-1;X
+			""";
+
 	@Test
 	public void testMacroReferences_399394() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment());
@@ -7880,17 +8573,23 @@ public class AST2Tests extends AST2TestBase {
 		return count;
 	}
 
-	//	typedef struct { int x; } A;
-	//
-	//	void (*function(A *a))(void) {
-	//	    a->x;
-	//	}
+	private static final String testFunctionReturningFunctionPointer_413204_data = """
+				typedef struct { int x; } A;
+
+				void (*function(A *a))(void) {
+				    a->x;
+				}
+			""";
+
 	@Test
 	public void testFunctionReturningFunctionPointer_413204() throws Exception {
 		parseAndCheckBindings();
 	}
 
-	//	double d = 00.9;
+	private static final String testOctalFloatingPointLiteral_394048_data = """
+				double d = 00.9;
+			""";
+
 	@Test
 	public void testOctalFloatingPointLiteral_394048() throws Exception {
 		parseAndCheckBindings();
@@ -7917,51 +8616,63 @@ public class AST2Tests extends AST2TestBase {
 		assertEquals(7, f.getTemplateArguments()[0].getNonTypeValue().numberValue().longValue());
 	}
 
-	//	typedef unsigned char u8;
-	//
-	//	#ifndef X
-	//	u8 var;
-	//	#endif
+	private static final String testU8TokenAfterIfdef_429361_data = """
+				typedef unsigned char u8;
+
+				#ifndef X
+				u8 var;
+				#endif
+			""";
+
 	@Test
 	public void testU8TokenAfterIfdef_429361() throws Exception {
 		parseAndCheckBindings();
 	}
 
-	//	void f()
-	//	{
-	//	// ...
-	//		void* labelPtr;
-	//		labelPtr = &&foo;
-	//		goto *labelPtr;
-	//	foo:
-	//		return;
-	//	}
+	private static final String testExpressionLabelReference_84144_data = """
+				void f()
+				{
+				// ...
+					void* labelPtr;
+					labelPtr = &&foo;
+					goto *labelPtr;
+				foo:
+					return;
+				}
+			""";
+
 	@Test
 	public void testExpressionLabelReference_84144() throws Exception {
 		parseAndCheckBindings(ScannerKind.GNU);
 	}
 
-	//	void f() {
-	//	    unsigned long long labelPtr;
-	//	    labelPtr = (unsigned long long) &&L;
-	//	    goto *labelPtr;
-	//	L:
-	//	    return;
-	//	}
+	private static final String testExpressionLabelReferenceCast_486140a_data = """
+				void f() {
+				    unsigned long long labelPtr;
+				    labelPtr = (unsigned long long) &&L;
+				    goto *labelPtr;
+				L:
+				    return;
+				}
+			""";
+
 	@Test
 	public void testExpressionLabelReferenceCast_486140a() throws Exception {
 		// Here, the cast-expression is the only valid parse.
 		parseAndCheckBindings(ScannerKind.GNU);
 	}
 
-	//	typedef unsigned long long ULL;
-	//	void f() {
-	//	    unsigned long long labelPtr;
-	//	    labelPtr = (ULL) &&L;
-	//	    goto *labelPtr;
-	//	L:
-	//	    return;
-	//	}
+	private static final String testExpressionLabelReferenceCast_486140b_data = """
+				typedef unsigned long long ULL;
+				void f() {
+				    unsigned long long labelPtr;
+				    labelPtr = (ULL) &&L;
+				    goto *labelPtr;
+				L:
+				    return;
+				}
+			""";
+
 	@Test
 	public void testExpressionLabelReferenceCast_486140b() throws Exception {
 		// Here, the cast-expression and the binary-expression are both
@@ -7969,9 +8680,12 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(ScannerKind.GNU);
 	}
 
-	//	int test(int waldo, int other) {
-	//	    return (waldo) && other;
-	//	}
+	private static final String testBinaryExprNotMisparsedAsCast_486140_data = """
+				int test(int waldo, int other) {
+				    return (waldo) && other;
+				}
+			""";
+
 	@Test
 	public void testBinaryExprNotMisparsedAsCast_486140() throws Exception {
 		// Again cast-expression and binary-expression are both syntactically
@@ -7979,25 +8693,34 @@ public class AST2Tests extends AST2TestBase {
 		parseAndCheckBindings(ScannerKind.GNU);
 	}
 
-	//	int version = 0;
-	//	int NextVersion() {
-	//		return __atomic_add_fetch(&version, 1, 5);
-	//	}
+	private static final String testAtomicBuiltin_bug456131_data = """
+				int version = 0;
+				int NextVersion() {
+					return __atomic_add_fetch(&version, 1, 5);
+				}
+			""";
+
 	@Test
 	public void testAtomicBuiltin_bug456131() throws Exception {
 		parseAndCheckBindings(ScannerKind.GNU);
 	}
 
-	//	const volatile int cv_var = 0;
-	//	int get() {
-	//		return __atomic_load_n(&cv_var, 0);
-	//	}
+	private static final String testAtomicLoadNOfConstVolatile_data = """
+				const volatile int cv_var = 0;
+				int get() {
+					return __atomic_load_n(&cv_var, 0);
+				}
+			""";
+
 	@Test
 	public void testAtomicLoadNOfConstVolatile() throws Exception {
 		parseAndCheckBindings(ScannerKind.GNU);
 	}
 
-	//	void waldo(...);
+	private static final String testVariadicCFunction_452416_data = """
+				void waldo(...);
+			""";
+
 	@Test
 	public void testVariadicCFunction_452416() throws Exception {
 		BindingAssertionHelper bh = getAssertionHelper(C);
@@ -8005,50 +8728,62 @@ public class AST2Tests extends AST2TestBase {
 		assertTrue(waldo.getType().takesVarArgs());
 	}
 
-	//	struct Foo {
-	//	  struct Foo* a;
-	//	};
-	//
-	//	int main() {
-	//	  struct Foo * f = 0;
-	//	  (f ? f->a : ((void*) 0))->a; // second 'a' cannot be resolved
-	//	  return 0;
-	//	}
+	private static final String testVoidPointerInTernaryOperator_460741_data = """
+				struct Foo {
+				  struct Foo* a;
+				};
+
+				int main() {
+				  struct Foo * f = 0;
+				  (f ? f->a : ((void*) 0))->a; // second 'a' cannot be resolved
+				  return 0;
+				}
+			""";
+
 	@Test
 	public void testVoidPointerInTernaryOperator_460741() throws Exception {
 		parseAndCheckBindings(getAboveComment(), C);
 	}
 
-	//	struct MyStruct {
-	//		char* str;
-	//	};
-	//	void foo() {
-	//		const struct MyStruct a, b;
-	//		(0 ? a : b).str;
-	//	}
+	private static final String testCVQualifiedTypesInConversionOperator_495423_data = """
+				struct MyStruct {
+					char* str;
+				};
+				void foo() {
+					const struct MyStruct a, b;
+					(0 ? a : b).str;
+				}
+			""";
+
 	@Test
 	public void testCVQualifiedTypesInConversionOperator_495423() throws Exception {
 		parseAndCheckBindings(getAboveComment(), C);
 	}
 
-	//	_Alignas(8) int x;
-	//	_Alignas(int) char y;
-	//	_Alignas(16) struct { int x; int y; };
-	//	_Alignas(8) enum { A, B, C };
-	//	struct S {
-	//		int x;
-	//		_Alignas(8) int y;
-	//	};
-	//	_Alignas(32) struct S s;
-	//	_Alignas(struct S) int t;
+	private static final String testAlignas_451082_data = """
+				_Alignas(8) int x;
+				_Alignas(int) char y;
+				_Alignas(16) struct { int x; int y; };
+				_Alignas(8) enum { A, B, C };
+				struct S {
+					int x;
+					_Alignas(8) int y;
+				};
+				_Alignas(32) struct S s;
+				_Alignas(struct S) int t;
+			""";
+
 	@Test
 	public void testAlignas_451082() throws Exception {
 		parseAndCheckBindings(getAboveComment(), C);
 	}
 
-	//	void foo(int waldo) {
-	//		(waldo = 5) && waldo;
-	//	}
+	private static final String testTypeIdWithEqualsInitializer_484824_data = """
+				void foo(int waldo) {
+					(waldo = 5) && waldo;
+				}
+			""";
+
 	@Test
 	public void testTypeIdWithEqualsInitializer_484824() throws Exception {
 		// Test that 'waldo = 5' is not parsed as a type-id, causing
@@ -8071,25 +8806,31 @@ public class AST2Tests extends AST2TestBase {
 		helper.assertProblem("&& nonexistent", "nonexistent");
 	}
 
-	//	int main() {
-	//	existent:
-	//		int x;
-	//		goto existent;
-	//		goto nonexistent;
-	//		void* ref1 = && existent;
-	//		void* ref2 = && nonexistent;
-	//	}
+	private static final String testLabelResolution_484979_data = """
+				int main() {
+				existent:
+					int x;
+					goto existent;
+					goto nonexistent;
+					void* ref1 = && existent;
+					void* ref2 = && nonexistent;
+				}
+			""";
+
 	@Test
 	public void testLabelResolution_484979() throws Exception {
 		labelResolutionHelper(getAssertionHelper(C));
 		labelResolutionHelper(getAssertionHelper(CPP));
 	}
 
-	//	int arr1[5];
-	//	int arr2[5];
-	//	void foo(bool cond) {
-	//		cond ? arr1 : arr2;
-	//	}
+	private static final String testArrayTypesInConditionalExpression_520049_data = """
+				int arr1[5];
+				int arr2[5];
+				void foo(bool cond) {
+					cond ? arr1 : arr2;
+				}
+			""";
+
 	@Test
 	public void testArrayTypesInConditionalExpression_520049() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper(C);
@@ -8097,40 +8838,46 @@ public class AST2Tests extends AST2TestBase {
 		assertSameType(expr.getExpressionType(), CommonCTypes.pointerToInt);
 	}
 
-	//    struct S {
-	//        int waldo;
-	//    };
-	//    int main() {
-	//        struct S* s;
-	//        s.waldo;
-	//    }
+	private static final String testMemberAccessOnPointerType_526857_data = """
+			    struct S {
+			        int waldo;
+			    };
+			    int main() {
+			        struct S* s;
+			        s.waldo;
+			    }
+			""";
+
 	@Test
 	public void testMemberAccessOnPointerType_526857() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper(C);
 		helper.assertProblem("s.waldo", "waldo");
 	}
 
-	//  struct gendisk {
-	//   struct request_queue *queue;
-	//  };
-	//
-	//  typedef struct request_queue request_queue_t;
-	//
-	//  typedef void (request_fn_proc) (request_queue_t *q);
-	//
-	//  struct request_queue {
-	//      request_fn_proc *request_fn;
-	//  };
-	//
-	//  int main() {
-	//      struct gendisk *gd = 0;
-	//
-	//      // The expression type of *gd->queue-request_fn is a CProblemType
-	//      // with message "Failure to determine type of expression"
-	//      (*gd->queue->request_fn)(0);
-	//
-	//      return 0;
-	//  }
+	private static final String testProblemExpressionType_403153_data = """
+			  struct gendisk {
+			   struct request_queue *queue;
+			  };
+
+			  typedef struct request_queue request_queue_t;
+
+			  typedef void (request_fn_proc) (request_queue_t *q);
+
+			  struct request_queue {
+			      request_fn_proc *request_fn;
+			  };
+
+			  int main() {
+			      struct gendisk *gd = 0;
+
+			      // The expression type of *gd->queue-request_fn is a CProblemType
+			      // with message "Failure to determine type of expression"
+			      (*gd->queue->request_fn)(0);
+
+			      return 0;
+			  }
+			""";
+
 	@Test
 	public void testProblemExpressionType_403153() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper(C);
@@ -8139,10 +8886,13 @@ public class AST2Tests extends AST2TestBase {
 		assertFalse(expr.getExpressionType() instanceof IProblemType);
 	}
 
-	//	typedef struct __attribute__ ((__packed__)) {
-	//		unsigned char a;
-	//		unsigned char b;
-	//	} example2_s;
+	private static final String testStructAttribute_467346_data = """
+				typedef struct __attribute__ ((__packed__)) {
+					unsigned char a;
+					unsigned char b;
+				} example2_s;
+			""";
+
 	@Test
 	public void testStructAttribute_467346() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper(C);

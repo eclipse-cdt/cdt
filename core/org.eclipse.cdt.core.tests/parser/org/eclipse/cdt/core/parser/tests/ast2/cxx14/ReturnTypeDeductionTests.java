@@ -62,70 +62,91 @@ public class ReturnTypeDeductionTests extends AST2CPPTestBase {
 		assertFalse(getLambdaReturnType(lambdaName) instanceof IProblemType);
 	}
 
-	//	auto f() { return 42; }
+	private static final String testSingleReturn_data = """
+				auto f() { return 42; }
+			""";
+
 	@Test
 	public void testSingleReturn() throws Exception {
 		assertReturnType("f", CommonCPPTypes.int_);
 	}
 
-	//	auto f(int x) {
-	//		if (x < 10)
-	//			return 42;
-	//		else
-	//			return 0;
-	//	}
+	private static final String testMultipleReturnsSameType_data = """
+				auto f(int x) {
+					if (x < 10)
+						return 42;
+					else
+						return 0;
+				}
+			""";
+
 	@Test
 	public void testMultipleReturnsSameType() throws Exception {
 		assertReturnType("f", CommonCPPTypes.int_);
 	}
 
-	//	struct S {};
-	//	auto f(const S& s, bool c) {
-	//		if (c)
-	//			return S();
-	//		else
-	//			return s;
-	//	}
+	private static final String testMultipleReturnsDifferingByConst_data = """
+				struct S {};
+				auto f(const S& s, bool c) {
+					if (c)
+						return S();
+					else
+						return s;
+				}
+			""";
+
 	@Test
 	public void testMultipleReturnsDifferingByConst() throws Exception {
 		assertReturnTypeValid("f");
 	}
 
-	//	auto f(int x) {
-	//		if (x < 10)
-	//			return 42;
-	//		else
-	//			return 0.0;
-	//	}
+	private static final String testMultipleReturnsDifferentTypes_data = """
+				auto f(int x) {
+					if (x < 10)
+						return 42;
+					else
+						return 0.0;
+				}
+			""";
+
 	@Test
 	public void testMultipleReturnsDifferentTypes() throws Exception {
 		assertReturnTypeProblem("f");
 	}
 
-	//	auto f() {
-	//		return f();
-	//	}
+	private static final String testFullyRecursiveFunction_data = """
+				auto f() {
+					return f();
+				}
+			""";
+
 	@Test
 	public void testFullyRecursiveFunction() throws Exception {
 		assertReturnTypeProblem("f");
 	}
 
-	//	auto sum(int i) {
-	//		if (i == 1)
-	//			return i;
-	//		else
-	//			return sum(i - 1) + i;
-	//	}
+	private static final String testPartiallyRecursiveFunction_data = """
+				auto sum(int i) {
+					if (i == 1)
+						return i;
+					else
+						return sum(i - 1) + i;
+				}
+			""";
+
 	@Test
 	public void testPartiallyRecursiveFunction() throws Exception {
 		assertReturnType("sum", CommonCPPTypes.int_);
 	}
 
-	//	template <typename T>
-	//	auto f(T t) {
-	//		return t;
-	//	}
-	//	typedef decltype(f(1)) fint_t;
+	private static final String testFunctionTemplate_data = """
+				template <typename T>
+				auto f(T t) {
+					return t;
+				}
+				typedef decltype(f(1)) fint_t;
+			""";
+
 	@Test
 	public void testFunctionTemplate() throws Exception {
 		BindingAssertionHelper bh = getAssertionHelper();
@@ -133,9 +154,12 @@ public class ReturnTypeDeductionTests extends AST2CPPTestBase {
 		assertSameType(t, CommonCPPTypes.int_);
 	}
 
-	//	template <typename T> auto f(T t) { return t; }
-	//	template <typename T> auto f(T* t) { return *t; }
-	//	void g() { int (*p)(int*) = &f; }
+	private static final String testAddressOfFunction_data = """
+				template <typename T> auto f(T t) { return t; }
+				template <typename T> auto f(T* t) { return *t; }
+				void g() { int (*p)(int*) = &f; }
+			""";
+
 	@Test
 	public void testAddressOfFunction() throws Exception {
 		BindingAssertionHelper bh = getAssertionHelper();
@@ -144,12 +168,15 @@ public class ReturnTypeDeductionTests extends AST2CPPTestBase {
 		assertSame(f2, fi.getSpecializedBinding());
 	}
 
-	//	struct A { static int i; };
-	//	auto& f1() { return A::i; }
-	//	auto&& f2() { return A::i; }
-	//	auto&& f3() { return 42; }
-	//	const auto& f4() { return A::i; }
-	//	const auto&& f5() { return 42; }
+	private static final String testAutoRef_data = """
+				struct A { static int i; };
+				auto& f1() { return A::i; }
+				auto&& f2() { return A::i; }
+				auto&& f3() { return 42; }
+				const auto& f4() { return A::i; }
+				const auto&& f5() { return 42; }
+			""";
+
 	@Test
 	public void testAutoRef() throws Exception {
 		assertReturnType("f1", CommonCPPTypes.referenceToInt);
@@ -159,18 +186,24 @@ public class ReturnTypeDeductionTests extends AST2CPPTestBase {
 		assertReturnType("f5", CommonCPPTypes.rvalueReferenceToConstInt);
 	}
 
-	//	struct A { static int i; };
-	//	auto* f1() { return &A::i; }
-	//	const auto* f2() { return &A::i; }
+	private static final String testAutoPointer_data = """
+				struct A { static int i; };
+				auto* f1() { return &A::i; }
+				const auto* f2() { return &A::i; }
+			""";
+
 	@Test
 	public void testAutoPointer() throws Exception {
 		assertReturnType("f1", CommonCPPTypes.pointerToInt);
 		assertReturnType("f2", CommonCPPTypes.pointerToConstInt);
 	}
 
-	//	auto f1() {}
-	//	auto& f2() {}
-	//	auto* f3() {}
+	private static final String testVoidFunction_data = """
+				auto f1() {}
+				auto& f2() {}
+				auto* f3() {}
+			""";
+
 	@Test
 	public void testVoidFunction() throws Exception {
 		assertReturnType("f1", CommonCPPTypes.void_);
@@ -178,15 +211,18 @@ public class ReturnTypeDeductionTests extends AST2CPPTestBase {
 		assertReturnTypeProblem("f3");
 	}
 
-	//	struct A { static int i; };
-	//	auto f1() -> auto { return 42; }
-	//	auto f2() -> auto& { return A::i; }
-	//	auto f3() -> auto&& { return A::i; }
-	//	auto f4() -> auto&& { return 42; }
-	//	auto f5() -> const auto& { return A::i; }
-	//	auto f6() -> const auto&& { return 42; }
-	//	auto f7() -> auto* { return &A::i; }
-	//	auto f8() -> const auto* { return &A::i; }
+	private static final String testAutoInTrailingReturnType_data = """
+				struct A { static int i; };
+				auto f1() -> auto { return 42; }
+				auto f2() -> auto& { return A::i; }
+				auto f3() -> auto&& { return A::i; }
+				auto f4() -> auto&& { return 42; }
+				auto f5() -> const auto& { return A::i; }
+				auto f6() -> const auto&& { return 42; }
+				auto f7() -> auto* { return &A::i; }
+				auto f8() -> const auto* { return &A::i; }
+			""";
+
 	@Test
 	public void testAutoInTrailingReturnType() throws Exception {
 		assertReturnType("f1", CommonCPPTypes.int_);
@@ -199,11 +235,14 @@ public class ReturnTypeDeductionTests extends AST2CPPTestBase {
 		assertReturnType("f8", CommonCPPTypes.pointerToConstInt);
 	}
 
-	//      int i;
-	//      auto f1 = []() -> auto { return 42; };
-	//      auto f2 = []() -> auto& { return i; };
-	//      auto f3 = []() -> auto&& { return i; };
-	//      auto f4 = []() -> auto&& { return 42; };
+	private static final String testAutoInLambdaReturnType_data = """
+			      int i;
+			      auto f1 = []() -> auto { return 42; };
+			      auto f2 = []() -> auto& { return i; };
+			      auto f3 = []() -> auto&& { return i; };
+			      auto f4 = []() -> auto&& { return 42; };
+			""";
+
 	@Test
 	public void testAutoInLambdaReturnType() throws Exception {
 		assertLambdaReturnType("f1", CommonCPPTypes.int_);
@@ -212,29 +251,38 @@ public class ReturnTypeDeductionTests extends AST2CPPTestBase {
 		assertLambdaReturnType("f4", CommonCPPTypes.rvalueReferenceToInt);
 	}
 
-	//	struct S {};
-	//	auto f = [](const S& s, bool c) {
-	//		if (c)
-	//			return S();
-	//		else
-	//			return s;
-	//	};
+	private static final String testLambdaWithMultipleReturnsDifferingByConst_data = """
+				struct S {};
+				auto f = [](const S& s, bool c) {
+					if (c)
+						return S();
+					else
+						return s;
+				};
+			""";
+
 	@Test
 	public void testLambdaWithMultipleReturnsDifferingByConst() throws Exception {
 		assertLambdaReturnTypeValid("f");
 	}
 
-	//	struct A {
-	//		virtual auto f() { return 42; }
-	//		virtual decltype(auto) g() { return 42; }
-	//	};
+	private static final String testVirtualAutoFunction_data = """
+				struct A {
+					virtual auto f() { return 42; }
+					virtual decltype(auto) g() { return 42; }
+				};
+			""";
+
 	@Test
 	public void testVirtualAutoFunction() throws Exception {
 		assertReturnTypeProblem("f");
 		assertReturnTypeProblem("g");
 	}
 
-	//	auto f() { return {1, 2, 3}; }
+	private static final String testInitializerList_data = """
+				auto f() { return {1, 2, 3}; }
+			""";
+
 	@Test
 	public void testInitializerList() throws Exception {
 		assertReturnTypeProblem("f");
@@ -260,18 +308,24 @@ public class ReturnTypeDeductionTests extends AST2CPPTestBase {
 		bh.assertNonProblem("foo(cond", "foo");
 	}
 
-	//	decltype(auto) f() { return 42; }
-	//	decltype(auto) g(int* arg) { return *arg; }
+	private static final String testDecltypeAuto_data = """
+				decltype(auto) f() { return 42; }
+				decltype(auto) g(int* arg) { return *arg; }
+			""";
+
 	@Test
 	public void testDecltypeAuto() throws Exception {
 		assertReturnType("f", CommonCPPTypes.int_);
 		assertReturnType("g", CommonCPPTypes.referenceToInt);
 	}
 
-	//	auto f() -> decltype(auto) { return 42; }
-	//	auto g(int* arg) -> decltype(auto) { return *arg; }
-	// 	auto L1 = []() -> decltype(auto) { return 42; };
-	//	auto L2 = [](int* arg) -> decltype(auto) { return *arg; };
+	private static final String testDecltypeAutoInTrailingReturnType_data = """
+				auto f() -> decltype(auto) { return 42; }
+				auto g(int* arg) -> decltype(auto) { return *arg; }
+			 	auto L1 = []() -> decltype(auto) { return 42; };
+				auto L2 = [](int* arg) -> decltype(auto) { return *arg; };
+			""";
+
 	@Test
 	public void testDecltypeAutoInTrailingReturnType() throws Exception {
 		assertReturnType("f", CommonCPPTypes.int_);
@@ -280,11 +334,14 @@ public class ReturnTypeDeductionTests extends AST2CPPTestBase {
 		assertLambdaReturnType("L2", CommonCPPTypes.referenceToInt);
 	}
 
-	//	int i;
-	//	decltype(auto)& f() { return i; }
-	//	decltype(auto)* g() { return &i; }
-	//	auto f2() -> decltype(auto)& { return i; }
-	//	auto g2() -> decltype(auto)* { return &i; }
+	private static final String testDecltypeAutoWithDecoration_data = """
+				int i;
+				decltype(auto)& f() { return i; }
+				decltype(auto)* g() { return &i; }
+				auto f2() -> decltype(auto)& { return i; }
+				auto g2() -> decltype(auto)* { return &i; }
+			""";
+
 	@Test
 	public void testDecltypeAutoWithDecoration() throws Exception {
 		assertReturnTypeProblem("f");
@@ -293,17 +350,23 @@ public class ReturnTypeDeductionTests extends AST2CPPTestBase {
 		assertReturnTypeProblem("g2");
 	}
 
-	//	auto f();
-	//	auto waldo = f();
+	private static final String testUseWithoutDefinition_data = """
+				auto f();
+				auto waldo = f();
+			""";
+
 	@Test
 	public void testUseWithoutDefinition() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
 		helper.assertVariableTypeProblem("waldo");
 	}
 
-	//	auto f();
-	//	auto f() { return 42; }
-	//	auto waldo = f();
+	private static final String testUseAfterDefinition_data = """
+				auto f();
+				auto f() { return 42; }
+				auto waldo = f();
+			""";
+
 	@Test
 	public void testUseAfterDefinition() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -320,8 +383,11 @@ public class ReturnTypeDeductionTests extends AST2CPPTestBase {
 		helper.assertVariableTypeProblem("waldo");
 	}
 
-	//	auto f() { return 42; }
-	//	int f();
+	private static final String testRedeclaration_data = """
+				auto f() { return 42; }
+				int f();
+			""";
+
 	@Test
 	public void testRedeclaration() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -332,31 +398,40 @@ public class ReturnTypeDeductionTests extends AST2CPPTestBase {
 		assertNotSame(autoFunction, intFunction);
 	}
 
-	//	struct A {
-	//		auto f();
-	//	};
-	//	auto A::f() { return 42; }
-	//	auto waldo = A().f();
+	private static final String testOutOfLineMethod_data = """
+				struct A {
+					auto f();
+				};
+				auto A::f() { return 42; }
+				auto waldo = A().f();
+			""";
+
 	@Test
 	public void testOutOfLineMethod() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
 		helper.assertVariableType("waldo", CommonCPPTypes.int_);
 	}
 
-	// struct A {
-	//     decltype(auto) f() { return (var); }
-	//     int var{};
-	// };
+	private static final String testParenthesizedIdIsLValueReference_520117_data = """
+			 struct A {
+			     decltype(auto) f() { return (var); }
+			     int var{};
+			 };
+			""";
+
 	@Test
 	public void testParenthesizedIdIsLValueReference_520117() throws Exception {
 		assertReturnType("f", CommonCPPTypes.referenceToInt);
 	}
 
-	//	struct s{ int v{}; };
-	//
-	//	decltype(auto) f() {
-	//	    return (s{}.v);
-	//	}
+	private static final String testParenthesizedXValueIsRValueReference_520117_data = """
+				struct s{ int v{}; };
+
+				decltype(auto) f() {
+				    return (s{}.v);
+				}
+			""";
+
 	@Test
 	public void testParenthesizedXValueIsRValueReference_520117() throws Exception {
 		assertReturnType("f", CommonCPPTypes.rvalueReferenceToInt);

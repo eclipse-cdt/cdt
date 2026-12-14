@@ -102,11 +102,14 @@ public class ASTNodeSelectorTest extends AST2TestBase {
 		verify(sig, exp);
 	}
 
-	// #define shift_offsets
-	// int shift= shift_offsets;
-	//
-	// #include <test>
-	// int a;
+	private static final String testInclusion_data = """
+			 #define shift_offsets
+			 int shift= shift_offsets;
+
+			 #include <test>
+			 int a;
+			""";
+
 	@Test
 	public void testInclusion() {
 		int include_start = fCode.indexOf("#include");
@@ -138,14 +141,17 @@ public class ASTNodeSelectorTest extends AST2TestBase {
 		testExpansion(name_start, name_start + 4, null);
 	}
 
-	// #define shift_offsets
-	// int shift= shift_offsets;
-	//
-	// #define EMPTY
-	// #define TEST_H "test.h"
-	// void func() {
-	// #include EMPTY TEST_H
-	// }
+	private static final String testInclusionWithExpansions_data = """
+			 #define shift_offsets
+			 int shift= shift_offsets;
+
+			 #define EMPTY
+			 #define TEST_H "test.h"
+			 void func() {
+			 #include EMPTY TEST_H
+			 }
+			""";
+
 	@Test
 	public void testInclusionWithExpansions() {
 		int inclusion_start = fCode.indexOf("#include");
@@ -205,13 +211,16 @@ public class ASTNodeSelectorTest extends AST2TestBase {
 		testExpansion(testh_start, testh_start + 6, "TEST_H");
 	}
 
-	// #define shift_offsets
-	// int shift= shift_offsets;
-	//
-	// #define xx 1
-	// #if  xx == 2
-	// #elif xx == 1
-	// #endif
+	private static final String testMacroInConditionalExpression_data = """
+			 #define shift_offsets
+			 int shift= shift_offsets;
+
+			 #define xx 1
+			 #if  xx == 2
+			 #elif xx == 1
+			 #endif
+			""";
+
 	@Test
 	public void testMacroInConditionalExpression() {
 		int x1 = fCode.indexOf("xx");
@@ -247,13 +256,16 @@ public class ASTNodeSelectorTest extends AST2TestBase {
 		testExpansion(x3 - 1, x3 - 1, null);
 	}
 
-	// #define shift_offsets
-	// int shift= shift_offsets;
-	//
-	// #define xx 1
-	// #if !defined(xx)
-	// #elif defined(xx) == 1
-	// #endif
+	private static final String testMacroInDefinedExpression_data = """
+			 #define shift_offsets
+			 int shift= shift_offsets;
+
+			 #define xx 1
+			 #if !defined(xx)
+			 #elif defined(xx) == 1
+			 #endif
+			""";
+
 	@Test
 	public void testMacroInDefinedExpression() {
 		int x1 = fCode.indexOf("xx");
@@ -289,15 +301,18 @@ public class ASTNodeSelectorTest extends AST2TestBase {
 		testExpansion(x3 - 1, x3 - 1, null);
 	}
 
-	// #define shift_offsets
-	// int shift= shift_offsets;
-	//
-	// #define xx 1
-	// #ifndef xx
-	// #endif
-	// #ifdef xx
-	// #endif
-	// #undef xx
+	private static final String testMacroInConditional_data = """
+			 #define shift_offsets
+			 int shift= shift_offsets;
+
+			 #define xx 1
+			 #ifndef xx
+			 #endif
+			 #ifdef xx
+			 #endif
+			 #undef xx
+			""";
+
 	@Test
 	public void testMacroInConditional() {
 		int x1 = fCode.indexOf("xx");
@@ -334,12 +349,15 @@ public class ASTNodeSelectorTest extends AST2TestBase {
 		testExpansion(x3 - 1, x3 - 1, null);
 	}
 
-	// #define shift_offsets
-	// int shift= shift_offsets;
-	//
-	// #define IMPLICIT 1
-	// #define EXPLICIT IMPLICIT
-	// int a= EXPLICIT;
+	private static final String testUnreachableImplicitMacro_data = """
+			 #define shift_offsets
+			 int shift= shift_offsets;
+
+			 #define IMPLICIT 1
+			 #define EXPLICIT IMPLICIT
+			 int a= EXPLICIT;
+			""";
+
 	@Test
 	public void testUnreachableImplicitMacro() {
 		int x1 = fCode.indexOf("EXPLICIT;");
@@ -348,12 +366,15 @@ public class ASTNodeSelectorTest extends AST2TestBase {
 		testEnclosingName(x1, x1, "EXPLICIT");
 	}
 
-	// #define shift_offsets
-	// int shift= shift_offsets;
-	//
-	// #define NESTED 1
-	// #define EXPLICIT(x) x
-	// int a= EXPLICIT(NESTED);
+	private static final String testReachableNestedMacro_data = """
+			 #define shift_offsets
+			 int shift= shift_offsets;
+
+			 #define NESTED 1
+			 #define EXPLICIT(x) x
+			 int a= EXPLICIT(NESTED);
+			""";
+
 	@Test
 	public void testReachableNestedMacro() {
 		int x1 = fCode.indexOf("NESTED)");
@@ -362,9 +383,12 @@ public class ASTNodeSelectorTest extends AST2TestBase {
 		testEnclosingName(x1, x1, "NESTED");
 	}
 
-	// #define id(x,y) x y
-	// id(int a, =1);
-	// id(int b=, a);
+	private static final String testImageLocations_data = """
+			 #define id(x,y) x y
+			 id(int a, =1);
+			 id(int b=, a);
+			""";
+
 	@Test
 	public void testImageLocations() {
 		int a1 = fCode.indexOf("a");
@@ -385,15 +409,18 @@ public class ASTNodeSelectorTest extends AST2TestBase {
 		testContainedNode(a1 - 8, a1 + 1, "id");
 	}
 
-	// namespace ns {int a;}
-	// int x= ns::a;
-	// #define M int b;
-	// M
-	// #define N() int c;
-	// N()
-	// #define O
-	// #define P()
-	// P()O
+	private static final String testOrdering_data = """
+			 namespace ns {int a;}
+			 int x= ns::a;
+			 #define M int b;
+			 M
+			 #define N() int c;
+			 N()
+			 #define O
+			 #define P()
+			 P()O
+			""";
+
 	@Test
 	public void testOrdering() {
 		int x1 = fCode.indexOf("ns::a");
@@ -424,8 +451,11 @@ public class ASTNodeSelectorTest extends AST2TestBase {
 		testContainedNode(x1 - 1, x1 + 2, "O");
 	}
 
-	// #define MACRO void m
-	// MACRO();
+	private static final String testEnclosingAMacro_data = """
+			 #define MACRO void m
+			 MACRO();
+			""";
+
 	@Test
 	public void testEnclosingAMacro() {
 		int x1 = fCode.indexOf("MACRO(");

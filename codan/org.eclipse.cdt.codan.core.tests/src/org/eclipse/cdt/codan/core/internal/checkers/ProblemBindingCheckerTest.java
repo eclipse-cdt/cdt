@@ -40,41 +40,50 @@ public class ProblemBindingCheckerTest extends CheckerTestCase {
 				ProblemBindingChecker.ERR_ID_VariableResolutionProblem);
 	}
 
-	// int main () {
-	//     struct X {} x;
-	//     fun(x.y);
-	// }
+	private static final String testFieldInFunctionCall_338683_data = """
+			 int main () {
+			     struct X {} x;
+			     fun(x.y);
+			 }
+			""";
+
 	public void testFieldInFunctionCall_338683() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(3, ProblemBindingChecker.ERR_ID_FieldResolutionProblem);
 	}
 
-	//	struct A {
-	//	  A(int x, int y);
-	//	};
-	//
-	//	void test() {
-	//	  A a("hi", 1, 2);
-	//	}
+	private static final String testImplicitConstructorCall_404774_data = """
+				struct A {
+				  A(int x, int y);
+				};
+
+				void test() {
+				  A a("hi", 1, 2);
+				}
+			""";
+
 	public void testImplicitConstructorCall_404774() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(6, ProblemBindingChecker.ERR_ID_InvalidArguments);
 	}
 
-	// int main () {
-	//   struct X {} x;
-	//   x.b(
-	//       x.y(),
-	//       x.y(
-	//           x.y),
-	//       x.y(
-	//           x.y(
-	//               a,
-	//               fun(
-	//                   x.b(),
-	//                   x.y,
-	//                   a.b()))));
-	// }
+	private static final String testVariousFieldMethodCombinations_338683_data = """
+			 int main () {
+			   struct X {} x;
+			   x.b(
+			       x.y(),
+			       x.y(
+			           x.y),
+			       x.y(
+			           x.y(
+			               a,
+			               fun(
+			                   x.b(),
+			                   x.y,
+			                   a.b()))));
+			 }
+			""";
+
 	public void testVariousFieldMethodCombinations_338683() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(3, ProblemBindingChecker.ERR_ID_MethodResolutionProblem);
@@ -90,41 +99,56 @@ public class ProblemBindingCheckerTest extends CheckerTestCase {
 		checkErrorLine(13, ProblemBindingChecker.ERR_ID_MethodResolutionProblem);
 	}
 
-	// #define MACRO(code) code
-	// int main() {
-	//   MACRO(foo());
-	//   return 0;
-	// }
+	private static final String testDontUnderlineWholeMacro_341089_data = """
+			 #define MACRO(code) code
+			 int main() {
+			   MACRO(foo());
+			   return 0;
+			 }
+			""";
+
 	public void testDontUnderlineWholeMacro_341089() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		IMarker marker = checkErrorLine(3, ProblemBindingChecker.ERR_ID_FunctionResolutionProblem);
 		assertFalse(marker.getAttribute(IMarker.MESSAGE, "").contains("MACRO"));
 	}
 
-	//	auto d = 42_waldo;
+	private static final String testNonexistentUDLOperator_484619_data = """
+				auto d = 42_waldo;
+			""";
+
 	public void testNonexistentUDLOperator_484619() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(1, ProblemBindingChecker.ERR_ID_FunctionResolutionProblem);
 	}
 
-	//	struct R {};
-	//	R operator "" _waldo(const char*, unsigned long);  // expects a string literal
-	//	auto d = 42_waldo;                                 // passing an integer
+	private static final String testUDLOperatorWithWrongType_484619_data = """
+				struct R {};
+				R operator "" _waldo(const char*, unsigned long);  // expects a string literal
+				auto d = 42_waldo;                                 // passing an integer
+			""";
+
 	public void testUDLOperatorWithWrongType_484619() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(3, ProblemBindingChecker.ERR_ID_InvalidArguments);
 	}
 
-	//	void foo(unsigned i) {
-	//		__builtin_assume_aligned(i, 4);
-	//	}
+	private static final String testMisuseOfKnownBuiltin_512932_data = """
+				void foo(unsigned i) {
+					__builtin_assume_aligned(i, 4);
+				}
+			""";
+
 	public void testMisuseOfKnownBuiltin_512932() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(2, ProblemBindingChecker.ERR_ID_InvalidArguments);
 	}
 
-	//	template <typename> class Waldo {};
-	//	Waldo w;
+	private static final String testInvalidTypeError_486082_data = """
+				template <typename> class Waldo {};
+				Waldo w;
+			""";
+
 	public void testInvalidTypeError_486082() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(2, ProblemBindingChecker.ERR_ID_TypeResolutionProblem);

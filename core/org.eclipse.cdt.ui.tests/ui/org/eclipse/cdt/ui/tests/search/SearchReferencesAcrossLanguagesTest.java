@@ -74,21 +74,27 @@ public class SearchReferencesAcrossLanguagesTest extends BaseUITestCase {
 		return fCProject.getProject();
 	}
 
-	// typedef struct foo_s{
-	//     int m1;
-	// } foo_t;
+	private static final String[] testSearchReferencesAcrossLangs_405678_data = new String[] { //
+			"""
+					 typedef struct foo_s{
+					     int m1;
+					 } foo_t;
+					""", //
+			"""
+					 #include "405678.h"
+					 void bar_c() {
+					     foo_t foo;
+					     foo.m1 = 2;
+					 }
+					""", //
+			"""
+					 #include "405678.h"
+					 void bar_cpp() {
+					     foo_t foo;
+					     foo.m1 = 1;
+					 }
+					""" };
 
-	// #include "405678.h"
-	// void bar_c() {
-	//     foo_t foo;
-	//     foo.m1 = 2;
-	// }
-
-	// #include "405678.h"
-	// void bar_cpp() {
-	//     foo_t foo;
-	//     foo.m1 = 1;
-	// }
 	public void testSearchReferencesAcrossLangs_405678() throws Exception {
 		final StringBuilder[] contents = getContentsForTest(3);
 		final String hcontent = contents[0].toString();

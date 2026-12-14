@@ -103,25 +103,30 @@ public class SortLinesTest extends BaseUITestCase {
 		fSourceViewer.setSelectedRange(0, fDocument.getLength());
 	}
 
-	//	// e.h
-	//	#include "e.h"
-	//	#include "bbb.h"
-	//	#include "dd.h"
-	//	/*
-	//	 * ccccc.h
-	//	 */
-	//	#include "ccccc.h"
-	//	#include "aaaa.h"
+	private static final String[] testSortLinesMixed_data = new String[] { //
+			"""
+						// e.h
+						#include "e.h"
+						#include "bbb.h"
+						#include "dd.h"
+						/*
+						 * ccccc.h
+						 */
+						#include "ccccc.h"
+						#include "aaaa.h"
+					""", //
+			"""
+						#include "aaaa.h"
+						#include "bbb.h"
+						/*
+						 * ccccc.h
+						 */
+						#include "ccccc.h"
+						#include "dd.h"
+						// e.h
+						#include "e.h"
+					""" };
 
-	//	#include "aaaa.h"
-	//	#include "bbb.h"
-	//	/*
-	//	 * ccccc.h
-	//	 */
-	//	#include "ccccc.h"
-	//	#include "dd.h"
-	//	// e.h
-	//	#include "e.h"
 	public void testSortLinesMixed() throws Exception {
 		CharSequence[] contents = getContentsForTest(2);
 		String before = contents[0].toString();
@@ -132,17 +137,22 @@ public class SortLinesTest extends BaseUITestCase {
 		assertEquals(after, fDocument.get());
 	}
 
-	//	/*
-	//	 * Ganymede
-	//	 * Europa
-	//	 * Callisto
-	//	 */
+	private static final String[] testSortLinesCommentsOnly_data = new String[] { //
+			"""
+						/*
+						 * Ganymede
+						 * Europa
+						 * Callisto
+						 */
+					""", //
+			"""
+						/*
+						 * Europa
+						 * Ganymede
+						 * Callisto
+						 */
+					""" };
 
-	//	/*
-	//	 * Europa
-	//	 * Ganymede
-	//	 * Callisto
-	//	 */
 	public void testSortLinesCommentsOnly() throws Exception {
 		CharSequence[] contents = getContentsForTest(2);
 		String before = contents[0].toString();

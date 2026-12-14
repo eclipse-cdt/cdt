@@ -28,66 +28,69 @@ import org.junit.jupiter.api.Test;
  */
 public class SemanticsTests extends AST2TestBase {
 
-	//	class A {};
-	//	class B {};
-	//
-	//	class X {
-	//	public:
-	//		// unary
-	//		A* operator !() { return new A(); } // logical not
-	//		B* operator &() { return new B(); } // address of
-	//		A* operator ~() { return new A(); } // one's complement
-	//		B* operator *() { return new B(); } // ptr deference
-	//		A* operator +() { return new A(); } // unary plus
-	//		A* operator -() { return new A(); } // unary negation
-	//		void operator ->() {} // Member selection
-	//		X& operator++();       // Prefix increment operator.
-	//	    X operator++(int);     // Postfix increment operator.
-	//	    X& operator--();       // Prefix decrement operator.
-	//	    X operator--(int);     // Postfix decrement operator.
-	//
-	//		// binary
-	//		void operator ,(int x)  {} // comma
-	//		void operator ,(long x) {} // comma (overloaded)
-	//		void operator !=(int x) {} // NE
-	//		void operator !=(long x){} // NE (overloaded)
-	//		void operator %(int x)  {} // modulus
-	//		void operator %=(int x) {} // modulus with assignment
-	//		void operator &(int x)  {} // bitwise AND
-	//		void operator &&(A a)   {} // logical AND
-	//		void operator &=(A a)   {} // Bitwise AND/assignment
-	//		void operator *(B b)    {} // multiplication
-	//		void operator *=(X x)   {} // multiplication with assignment
-	//		void operator +(X x)    {} // Addition
-	//		A operator +=(int y)    {} // Addition with assignment
-	//		B operator -(X x)       {} // Subtraction
-	//		void operator -=(int y) {} // Subtraction with assignment
-	//		void operator ->*(int z){} // ptr-to-member selection
-	//		void operator /(int x)  {} // division
-	//		void operator /=(int y) {} // division with assignment
-	//		void operator <(int x)  {} // LT
-	//		void operator <<(int x) {} // L shift
-	//		void operator <<=(int x){} // L shift assignment
-	//		void operator <=(int x) {} // LE
-	//		void operator =(int x)  {} // assignment
-	//		void operator ==(int y) {} // EQ
-	//		void operator >(int x)  {} // GT
-	//		void operator >=(int y) {} // GE
-	//		void operator >>(int x) {} // R shift
-	//		void operator >>=(int x){} // R shift with assignment
-	//		void operator ^(int x)  {} // XOR
-	//		void operator ^=(int x) {} // XOR assignment
-	//		void operator |(int x)  {} // Bitwise OR
-	//		void operator |=(int x) {} // Bitwise OR with assignment
-	//		void operator ||(int x) {} // logical OR
-	//
-	//		void operator()(int a, int b, int c) {} // function call
-	//
-	//		void operator[](int i) {} // subscripting
-	//
-	//      operator A(); // conversion
-	//      operator B(); // conversion
-	//	};
+	private static final String testConversionOperators_data = """
+				class A {};
+				class B {};
+
+				class X {
+				public:
+					// unary
+					A* operator !() { return new A(); } // logical not
+					B* operator &() { return new B(); } // address of
+					A* operator ~() { return new A(); } // one's complement
+					B* operator *() { return new B(); } // ptr deference
+					A* operator +() { return new A(); } // unary plus
+					A* operator -() { return new A(); } // unary negation
+					void operator ->() {} // Member selection
+					X& operator++();       // Prefix increment operator.
+				    X operator++(int);     // Postfix increment operator.
+				    X& operator--();       // Prefix decrement operator.
+				    X operator--(int);     // Postfix decrement operator.
+
+					// binary
+					void operator ,(int x)  {} // comma
+					void operator ,(long x) {} // comma (overloaded)
+					void operator !=(int x) {} // NE
+					void operator !=(long x){} // NE (overloaded)
+					void operator %(int x)  {} // modulus
+					void operator %=(int x) {} // modulus with assignment
+					void operator &(int x)  {} // bitwise AND
+					void operator &&(A a)   {} // logical AND
+					void operator &=(A a)   {} // Bitwise AND/assignment
+					void operator *(B b)    {} // multiplication
+					void operator *=(X x)   {} // multiplication with assignment
+					void operator +(X x)    {} // Addition
+					A operator +=(int y)    {} // Addition with assignment
+					B operator -(X x)       {} // Subtraction
+					void operator -=(int y) {} // Subtraction with assignment
+					void operator ->*(int z){} // ptr-to-member selection
+					void operator /(int x)  {} // division
+					void operator /=(int y) {} // division with assignment
+					void operator <(int x)  {} // LT
+					void operator <<(int x) {} // L shift
+					void operator <<=(int x){} // L shift assignment
+					void operator <=(int x) {} // LE
+					void operator =(int x)  {} // assignment
+					void operator ==(int y) {} // EQ
+					void operator >(int x)  {} // GT
+					void operator >=(int y) {} // GE
+					void operator >>(int x) {} // R shift
+					void operator >>=(int x){} // R shift with assignment
+					void operator ^(int x)  {} // XOR
+					void operator ^=(int x) {} // XOR assignment
+					void operator |(int x)  {} // Bitwise OR
+					void operator |=(int x) {} // Bitwise OR with assignment
+					void operator ||(int x) {} // logical OR
+
+					void operator()(int a, int b, int c) {} // function call
+
+					void operator[](int i) {} // subscripting
+
+			      operator A(); // conversion
+			      operator B(); // conversion
+				};
+			""";
+
 	@Test
 	public void testConversionOperators() throws Exception {
 		// Test getDeclaredConversionOperators()

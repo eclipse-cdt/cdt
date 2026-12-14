@@ -33,17 +33,20 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		return suite(PreprocessorTests.class);
 	}
 
-	// #define f(x) x+x
-	// #define obj_f f
-	// #define obj_fx f x
-	// #define obj_fopen f (
-	// obj_f
-	// (y)
-	// obj_f
-	// y
-	// obj_fx
-	// (y)
-	// obj_fopen y)
+	private static final String testParenthesisOnNextLine_data = """
+			 #define f(x) x+x
+			 #define obj_f f
+			 #define obj_fx f x
+			 #define obj_fopen f (
+			 obj_f
+			 (y)
+			 obj_f
+			 y
+			 obj_fx
+			 (y)
+			 obj_fopen y)
+			""";
+
 	public void testParenthesisOnNextLine() throws Exception {
 		initializeScanner();
 		validateIdentifier("y");
@@ -65,10 +68,13 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateEOF();
 	}
 
-	// #define f(x) x
-	// f(f(x));
-	// f(f);
-	// f(f)(x);
+	private static final String testRecursiveInArgument_data = """
+			 #define f(x) x
+			 f(f(x));
+			 f(f);
+			 f(f)(x);
+			""";
+
 	public void testRecursiveInArgument() throws Exception {
 		initializeScanner();
 		validateIdentifier("x");
@@ -85,8 +91,11 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateEOF();
 	}
 
-	// #define f(x) x
-	// f(f(
+	private static final String testMissingParenthesis_data = """
+			 #define f(x) x
+			 f(f(
+			""";
+
 	public void testMissingParenthesis() throws Exception {
 		initializeScanner();
 		validateEOF();
@@ -94,20 +103,26 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblem(0, IProblem.PREPROCESSOR_MISSING_RPAREN_PARMLIST, "f");
 	}
 
-	// #define b(x) ok
-	// #define step1 b
-	// #define step2 step1 (x)
-	// step2
+	private static final String testSpaceBeforeParenthesis_data = """
+			 #define b(x) ok
+			 #define step1 b
+			 #define step2 step1 (x)
+			 step2
+			""";
+
 	public void testSpaceBeforeParenthesis() throws Exception {
 		initializeScanner();
 		validateIdentifier("ok");
 		validateEOF();
 	}
 
-	// #define m1(x) a1
-	// #define m2(x...) a2
-	// m1(1,2);
-	// m2(1,2);
+	private static final String testSuperfluousComma_data = """
+			 #define m1(x) a1
+			 #define m2(x...) a2
+			 m1(1,2);
+			 m2(1,2);
+			""";
+
 	public void testSuperfluousComma() throws Exception {
 		initializeScanner();
 		validateIdentifier("a1");
@@ -122,11 +137,14 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblem(0, IProblem.PREPROCESSOR_MACRO_USAGE_ERROR, "m1");
 	}
 
-	// #define str(x,y) #x#y
-	//	str(a,b );
-	//	str( a,b);
-	//	str(a a,b);
-	//	str(a, b);
+	private static final String testSpaceInArgs_data = """
+			 #define str(x,y) #x#y
+				str(a,b );
+				str( a,b);
+				str(a a,b);
+				str(a, b);
+			""";
+
 	public void testSpaceInArgs() throws Exception {
 		initializeScanner();
 		validateString("ab");
@@ -144,16 +162,19 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define str(x) #x
-	// #define m0( )    a0
-	// #define m1(x)    str( .x. )
-	// #define m2(x,y)  str( .x.y. )
-	// #define open0 m0(
-	// #define open1 m1(
-	// #define open2 m2(
-	// open0 );
-	// open1 a );
-	// open2 a , b c );
+	private static final String testSpaceInArgsViaOpenMacro_data = """
+			 #define str(x) #x
+			 #define m0( )    a0
+			 #define m1(x)    str( .x. )
+			 #define m2(x,y)  str( .x.y. )
+			 #define open0 m0(
+			 #define open1 m1(
+			 #define open2 m2(
+			 open0 );
+			 open1 a );
+			 open2 a , b c );
+			""";
+
 	public void testSpaceInArgsViaOpenMacro() throws Exception {
 		initializeScanner();
 		validateIdentifier("a0");
@@ -169,19 +190,22 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define str(x) #x
-	// #define m0( )    a0
-	// #define m1(x)    str(.x.)
-	// #define m2(x,y)  str(.x.y.)
-	// #define _a a
-	// #define _b b
-	// #define _c c
-	// #define use0 m0( )
-	// #define use1 m1( _a )
-	// #define use2 m2( _a , _b _c )
-	// use0;
-	// use1;
-	// use2;
+	private static final String testSpaceInArgsViaExpansion_data = """
+			 #define str(x) #x
+			 #define m0( )    a0
+			 #define m1(x)    str(.x.)
+			 #define m2(x,y)  str(.x.y.)
+			 #define _a a
+			 #define _b b
+			 #define _c c
+			 #define use0 m0( )
+			 #define use1 m1( _a )
+			 #define use2 m2( _a , _b _c )
+			 use0;
+			 use1;
+			 use2;
+			""";
+
 	public void testSpaceInArgsViaExpansion() throws Exception {
 		initializeScanner();
 		validateIdentifier("a0");
@@ -197,11 +221,14 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define m0() a
-	// m0;
-	// m0();
-	// m0( );
-	// m0(x);
+	private static final String testFunctionStyleWithoutArgs_data = """
+			 #define m0() a
+			 m0;
+			 m0();
+			 m0( );
+			 m0(x);
+			""";
+
 	public void testFunctionStyleWithoutArgs() throws Exception {
 		initializeScanner();
 		validateIdentifier("m0");
@@ -222,9 +249,12 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblem(0, IProblem.PREPROCESSOR_MACRO_USAGE_ERROR, "m0");
 	}
 
-	// #define tp(x,y) #x##y
-	// tp(a, );
-	// tp(a,_b);
+	private static final String testStringifyAndPasteCPP_data = """
+			 #define tp(x,y) #x##y
+			 tp(a, );
+			 tp(a,_b);
+			""";
+
 	public void testStringifyAndPasteCPP() throws Exception {
 		initializeScanner(getAboveComment(), ParserLanguage.CPP);
 		validateString("a");
@@ -236,9 +266,12 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define tp(x,y) #x##y
-	// tp(a, );
-	// tp(a,b);
+	private static final String testStringifyAndPasteC_data = """
+			 #define tp(x,y) #x##y
+			 tp(a, );
+			 tp(a,b);
+			""";
+
 	public void testStringifyAndPasteC() throws Exception {
 		initializeScanner(getAboveComment(), ParserLanguage.C);
 		validateString("a");
@@ -252,9 +285,12 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblem(0, IProblem.PREPROCESSOR_MACRO_PASTING_ERROR, "tp");
 	}
 
-	// #define tp(x,y) x##y
-	// tp(a, b c);
-	// tp(a b,c);
+	private static final String testPasteMultipleTokens_data = """
+			 #define tp(x,y) x##y
+			 tp(a, b c);
+			 tp(a b,c);
+			""";
+
 	public void testPasteMultipleTokens() throws Exception {
 		initializeScanner();
 		validateIdentifier("ab");
@@ -268,8 +304,11 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define obj a b ## c ## d e
-	// obj;
+	private static final String testObjectStyleTokenPaste_data = """
+			 #define obj a b ## c ## d e
+			 obj;
+			""";
+
 	public void testObjectStyleTokenPaste() throws Exception {
 		initializeScanner();
 		validateIdentifier("a");
@@ -280,10 +319,13 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define variadic(x...) (a, ##x)
-	// variadic();
-	// variadic(b);
-	// variadic(c,d);
+	private static final String testGccVariadicMacroExtensions_data = """
+			 #define variadic(x...) (a, ##x)
+			 variadic();
+			 variadic(b);
+			 variadic(c,d);
+			""";
+
 	public void testGccVariadicMacroExtensions() throws Exception {
 		initializeScanner();
 		validateToken(IToken.tLPAREN);
@@ -310,11 +352,14 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define variadic(x...) (a, ##x)
-	// #define _c c
-	// variadic();
-	// variadic(_c);
-	// variadic(_c,_c);
+	private static final String testGccVariadicMacroExtensions2_data = """
+			 #define variadic(x...) (a, ##x)
+			 #define _c c
+			 variadic();
+			 variadic(_c);
+			 variadic(_c,_c);
+			""";
+
 	public void testGccVariadicMacroExtensions2() throws Exception {
 		initializeScanner();
 		validateToken(IToken.tLPAREN);
@@ -341,11 +386,14 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define variadic(y, x...) (a, ##x)
-	// #define _c c
-	// variadic(1);
-	// variadic(,_c);
-	// variadic(,_c,_c);
+	private static final String testGccVariadicMacroExtensions3_data = """
+			 #define variadic(y, x...) (a, ##x)
+			 #define _c c
+			 variadic(1);
+			 variadic(,_c);
+			 variadic(,_c,_c);
+			""";
+
 	public void testGccVariadicMacroExtensions3() throws Exception {
 		initializeScanner();
 		validateToken(IToken.tLPAREN);
@@ -373,8 +421,11 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define str(x) #x
-	// str();
+	private static final String testEmptyStringify_data = """
+			 #define str(x) #x
+			 str();
+			""";
+
 	public void testEmptyStringify() throws Exception {
 		initializeScanner();
 		validateString("");
@@ -383,10 +434,13 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define tp(x,y) x##y
-	// #define _p p
-	// tp(_p,);
-	// tp(_p, a);
+	private static final String testRescanAfterTokenPaste_data = """
+			 #define tp(x,y) x##y
+			 #define _p p
+			 tp(_p,);
+			 tp(_p, a);
+			""";
+
 	public void testRescanAfterTokenPaste() throws Exception {
 		initializeScanner();
 		validateIdentifier("p");
@@ -398,12 +452,15 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define vararg(a, ...) (__VA_ARGS__)
-	// vararg();
-	// vararg( );
-	// vararg(a);
-	// vararg(a,b);
-	// vararg(a, ,c);
+	private static final String testVaargs_data = """
+			 #define vararg(a, ...) (__VA_ARGS__)
+			 vararg();
+			 vararg( );
+			 vararg(a);
+			 vararg(a,b);
+			 vararg(a, ,c);
+			""";
+
 	public void testVaargs() throws Exception {
 		initializeScanner();
 		validateToken(IToken.tLPAREN);
@@ -433,10 +490,13 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define OBJ __VA_ARGS__
-	// #define func(x) __VA_ARGS__
-	// OBJ;
-	// func(a);
+	private static final String testVaargsWarning_data = """
+			 #define OBJ __VA_ARGS__
+			 #define func(x) __VA_ARGS__
+			 OBJ;
+			 func(a);
+			""";
+
 	public void testVaargsWarning() throws Exception {
 		initializeScanner();
 		validateIdentifier("__VA_ARGS__");
@@ -450,10 +510,13 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblem(0, IProblem.PREPROCESSOR_INVALID_VA_ARGS, null);
 	}
 
-	// #define str(x) #x
-	// #define _p p
-	// #define obj str(_p)  // str is expanded before _p is rescanned.
-	// obj;
+	private static final String testRescanOrder_data = """
+			 #define str(x) #x
+			 #define _p p
+			 #define obj str(_p)  // str is expanded before _p is rescanned.
+			 obj;
+			""";
+
 	public void testRescanOrder() throws Exception {
 		initializeScanner();
 		validateString("_p");
@@ -463,8 +526,11 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define obj #str
-	// obj;
+	private static final String testStringifyOperatorInObject_data = """
+			 #define obj #str
+			 obj;
+			""";
+
 	public void testStringifyOperatorInObject() throws Exception {
 		initializeScanner();
 		validateToken(IToken.tPOUND);
@@ -475,9 +541,12 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define str(x) #x
-	// #define open_str() str(a
-	// open_str()b);
+	private static final String testOpenStringify_data = """
+			 #define str(x) #x
+			 #define open_str() str(a
+			 open_str()b);
+			""";
+
 	public void testOpenStringify() throws Exception {
 		initializeScanner();
 		validateString("ab");
@@ -487,10 +556,13 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define ONE(a, ...) int x
-	// #define TWO(b, args...) int y
-	// ONE("string");
-	// TWO("string");
+	private static final String testSkippingVarags_data = """
+			 #define ONE(a, ...) int x
+			 #define TWO(b, args...) int y
+			 ONE("string");
+			 TWO("string");
+			""";
+
 	public void testSkippingVarags() throws Exception {
 		initializeScanner();
 		validateToken(IToken.t_int);
@@ -505,9 +577,12 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define eval(f,x) f(x)
-	// #define m(x) m[x]
-	// eval(m,y);
+	private static final String testReconsiderArgsForExpansion_data = """
+			 #define eval(f,x) f(x)
+			 #define m(x) m[x]
+			 eval(m,y);
+			""";
+
 	public void testReconsiderArgsForExpansion() throws Exception {
 		initializeScanner();
 		validateIdentifier("m");
@@ -520,9 +595,12 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	//#define f\
-	//(x) ok
-	// f(x)
+	private static final String testLineSpliceInMacroDefinition_data = """
+			#define f\\
+			(x) ok
+			 f(x)
+			""";
+
 	public void testLineSpliceInMacroDefinition() throws Exception {
 		initializeScanner();
 		validateIdentifier("ok");
@@ -530,25 +608,28 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define f() fval
-	// #define nospace f()f()
-	// #define space f() f()
-	// #define str(x) #x
-	// #define xstr(x) str(x)
-	// #define tp1(x,y,z) [x ## y ## z]
-	// #define tp2(x,y,z) [ x ## y ## z ]
-	// #define tstr1(x,y) [#x#y]
-	// #define tstr2(x,y) [ #x #y ]
-	// #define spaceBeforeStr(x) a #x b
-	// xstr(nospace);
-	// xstr(space);
-	// xstr(tp1(a b, c d , e f));
-	// xstr(tp2(a b, c d , e f));
-	// xstr(tp1(a-b, c-d , e-f));
-	// xstr(tp2(a-b, c-d , e-f));
-	// xstr(tstr1(a b, c d));
-	// xstr(tstr2(a b, c d));
-	// xstr(spaceBeforeStr(c));
+	private static final String testSpaceInStringify_data = """
+			 #define f() fval
+			 #define nospace f()f()
+			 #define space f() f()
+			 #define str(x) #x
+			 #define xstr(x) str(x)
+			 #define tp1(x,y,z) [x ## y ## z]
+			 #define tp2(x,y,z) [ x ## y ## z ]
+			 #define tstr1(x,y) [#x#y]
+			 #define tstr2(x,y) [ #x #y ]
+			 #define spaceBeforeStr(x) a #x b
+			 xstr(nospace);
+			 xstr(space);
+			 xstr(tp1(a b, c d , e f));
+			 xstr(tp2(a b, c d , e f));
+			 xstr(tp1(a-b, c-d , e-f));
+			 xstr(tp2(a-b, c-d , e-f));
+			 xstr(tstr1(a b, c d));
+			 xstr(tstr2(a b, c d));
+			 xstr(spaceBeforeStr(c));
+			""";
+
 	public void testSpaceInStringify() throws Exception {
 		initializeScanner();
 		validateString("fvalfval");
@@ -582,14 +663,17 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define empty
-	// #define paste1(y) x##y z
-	// #define paste2(x) x##empty z
-	// paste1();
-	// paste1(empty);
-	// paste2();
-	// paste2(empty);
-	// paste2(a);
+	private static final String testTokenPasteWithEmptyParam_data = """
+			 #define empty
+			 #define paste1(y) x##y z
+			 #define paste2(x) x##empty z
+			 paste1();
+			 paste1(empty);
+			 paste2();
+			 paste2(empty);
+			 paste2(a);
+			""";
+
 	public void testTokenPasteWithEmptyParam() throws Exception {
 		initializeScanner();
 		validateIdentifier("x");
@@ -615,14 +699,17 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define empty
-	// #define paste1(y) x##y z
-	// #define paste2(x) x##empty z
-	// paste1();
-	// paste1(empty);
-	// paste2();
-	// paste2(empty);
-	// paste2(a);
+	private static final String testSpacesBeforeStringify_data = """
+			 #define empty
+			 #define paste1(y) x##y z
+			 #define paste2(x) x##empty z
+			 paste1();
+			 paste1(empty);
+			 paste2();
+			 paste2(empty);
+			 paste2(a);
+			""";
+
 	public void testSpacesBeforeStringify() throws Exception {
 		initializeScanner();
 		validateIdentifier("x");
@@ -648,9 +735,12 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define paste(x,y,z) x##y##z
-	// paste(a,b,c);
-	// paste(1,2,3);
+	private static final String testTokenPasteChain_data = """
+			 #define paste(x,y,z) x##y##z
+			 paste(a,b,c);
+			 paste(1,2,3);
+			""";
+
 	public void testTokenPasteChain() throws Exception {
 		initializeScanner();
 		validateIdentifier("abc");
@@ -663,9 +753,12 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define A(x,y,z) x + y + z
-	// #define _t t
-	// A ( _t , , _t )
+	private static final String testEmptyToken_data = """
+			 #define A(x,y,z) x + y + z
+			 #define _t t
+			 A ( _t , , _t )
+			""";
+
 	public void testEmptyToken() throws Exception {
 		initializeScanner();
 		validateIdentifier("t");
@@ -674,9 +767,12 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateIdentifier("t");
 	}
 
-	// #define FOO 5
-	// # define BAR 10
-	// int x = FOO + BAR;
+	private static final String testSimpleObjectLike1_data = """
+			 #define FOO 5
+			 # define BAR 10
+			 int x = FOO + BAR;
+			""";
+
 	public void testSimpleObjectLike1() throws Exception {
 		initializeScanner();
 		validateToken(IToken.t_int);
@@ -690,9 +786,12 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define FOO BAR
-	// # define BAR 10
-	// int x = BAR;
+	private static final String testSimpleObjectLike2_data = """
+			 #define FOO BAR
+			 # define BAR 10
+			 int x = BAR;
+			""";
+
 	public void testSimpleObjectLike2() throws Exception {
 		initializeScanner();
 		validateToken(IToken.t_int);
@@ -704,8 +803,11 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define MAX(a, b) (a) > (b) ? (a) : (b)
-	// int max = MAX(x, y);
+	private static final String testSimpleFunctionLike1_data = """
+			 #define MAX(a, b) (a) > (b) ? (a) : (b)
+			 int max = MAX(x, y);
+			""";
+
 	public void testSimpleFunctionLike1() throws Exception {
 		// int max = (x) > (y) ? (x) : (y);
 		initializeScanner();
@@ -733,9 +835,12 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define ADD(a, b) (a) + (b)
-	// #define ADDPART(a) ADD(a
-	// int sum = ADDPART (x) , y);
+	private static final String testSimpleFunctionLike2_data = """
+			 #define ADD(a, b) (a) + (b)
+			 #define ADDPART(a) ADD(a
+			 int sum = ADDPART (x) , y);
+			""";
+
 	public void testSimpleFunctionLike2() throws Exception {
 		// int sum = (x) + (y) ;
 		initializeScanner();
@@ -755,8 +860,11 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define ADD(a, b) (a) + (b)
-	// int sum = ADD(x+1,y+1);
+	private static final String testSimpleFunctionLike3_data = """
+			 #define ADD(a, b) (a) + (b)
+			 int sum = ADD(x+1,y+1);
+			""";
+
 	public void testSimpleFunctionLike3() throws Exception {
 		// int sum = (x+1) + (y+1) ;
 		initializeScanner();
@@ -780,8 +888,11 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define ADD(a, b) (a) + (b)
-	// int sum = ADD(f(x,y),z+1);
+	private static final String testSimpleFunctionLike4_data = """
+			 #define ADD(a, b) (a) + (b)
+			 int sum = ADD(f(x,y),z+1);
+			""";
+
 	public void testSimpleFunctionLike4() throws Exception {
 		// int sum = (f(x,y)) + (z+1) ;
 		initializeScanner();
@@ -808,11 +919,14 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define hash_hash # ## #
-	// #define mkstr(a) # a
-	// #define in_between(a) mkstr(a)
-	// #define join(c, d) in_between(c hash_hash d)
-	// char p[] = join(x, y);
+	private static final String testSpecHashHashExample_data = """
+			 #define hash_hash # ## #
+			 #define mkstr(a) # a
+			 #define in_between(a) mkstr(a)
+			 #define join(c, d) in_between(c hash_hash d)
+			 char p[] = join(x, y);
+			""";
+
 	public void testSpecHashHashExample() throws Exception {
 		// char p[] = "x ## y" ;
 		initializeScanner();
@@ -1074,8 +1188,11 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define t(x,y,z) x ## y ## z
-	// int j[] = { t(1,2,3), t(,4,5), t(6,,7), t(8,9,), t(10,,), t(,11,), t(,,12), t(,,) };
+	private static final String testSpecExample5_data = """
+			 #define t(x,y,z) x ## y ## z
+			 int j[] = { t(1,2,3), t(,4,5), t(6,,7), t(8,9,), t(10,,), t(,11,), t(,,12), t(,,) };
+			""";
+
 	public void testSpecExample5() throws Exception {
 		// int j[] = {123, 45, 67, 89, 10, 11, 12, };
 		initializeScanner();
@@ -1199,9 +1316,12 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define foo g g g
-	// #define g f##oo
-	// foo
+	private static final String testRecursiveExpansion_data = """
+			 #define foo g g g
+			 #define g f##oo
+			 foo
+			""";
+
 	public void testRecursiveExpansion() throws Exception {
 		initializeScanner();
 
@@ -1212,9 +1332,12 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define m !(m)+n
-	// #define n(n) n(m)
-	// m(m)
+	private static final String testRecursiveExpansion2_data = """
+			 #define m !(m)+n
+			 #define n(n) n(m)
+			 m(m)
+			""";
+
 	public void testRecursiveExpansion2() throws Exception {
 		// !(m)+ !(m)+n(!(m)+n)
 		initializeScanner();
@@ -1242,10 +1365,13 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define f g
-	// #define cat(a,b) a ## b
-	// #define g bad
-	// cat(f, f)
+	private static final String testRecursiveExpansion3_data = """
+			 #define f g
+			 #define cat(a,b) a ## b
+			 #define g bad
+			 cat(f, f)
+			""";
+
 	public void testRecursiveExpansion3() throws Exception {
 		// ff
 		initializeScanner();
@@ -1255,31 +1381,34 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	//	f(2 * (y+1)) + f(2 * (f(2 * (z[0])))) % f(2 * (0)) + t(1);
-	//	f(2 * (2+(3,4)-0,1)) | f(2 * (~ 5)) & f(2 * (0,1))^m(0,1);
-	//	int i[] = { 1, 23, 4, 5, };
-	//	char c[2][6] = { "hello", "" };
-	//  --
-	//	#define x 3
-	//	#define f(a) f(x * (a))
-	//	#undef x
-	//	#define x 2
-	//	#define g f
-	//	#define z z[0]
-	//	#define h g(~
-	//	#define m(a) a(w)
-	//	#define w 0,1
-	//	#define t(a) a
-	//	#define p() int
-	//	#define q(x) x
-	//	#define r(x,y) x ## y
-	//	#define str(x) # x
-	//
-	//	f(y+1) + f(f(z)) % t(t(g)(0) + t)(1);
-	//	g(x+(3,4)-w) | h 5) & m
-	//	(f)^m(m);
-	//	p() i[q()] = { q(1), r(2,3), r(4,), r(,5), r(,) };
-	//	char c[2][6] = { str(hello), str() };
+	private static final String testC99_6_7_5_3_5_Bug104869_data = """
+				f(2 * (y+1)) + f(2 * (f(2 * (z[0])))) % f(2 * (0)) + t(1);
+				f(2 * (2+(3,4)-0,1)) | f(2 * (~ 5)) & f(2 * (0,1))^m(0,1);
+				int i[] = { 1, 23, 4, 5, };
+				char c[2][6] = { "hello", "" };
+			  --
+				#define x 3
+				#define f(a) f(x * (a))
+				#undef x
+				#define x 2
+				#define g f
+				#define z z[0]
+				#define h g(~
+				#define m(a) a(w)
+				#define w 0,1
+				#define t(a) a
+				#define p() int
+				#define q(x) x
+				#define r(x,y) x ## y
+				#define str(x) # x
+
+				f(y+1) + f(f(z)) % t(t(g)(0) + t)(1);
+				g(x+(3,4)-w) | h 5) & m
+				(f)^m(m);
+				p() i[q()] = { q(1), r(2,3), r(4,), r(,5), r(,) };
+				char c[2][6] = { str(hello), str() };
+			""";
+
 	public void testC99_6_7_5_3_5_Bug104869() throws Exception {
 		initializeScanner();
 		// read in expected tokens
@@ -1299,11 +1428,14 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	//	#define hash_hash # ## #
-	//	#define mkstr(a) # a
-	//	#define in_between(a) mkstr(a)
-	//	#define join(c, d) in_between(c hash_hash d)
-	//  join(x, y)
+	private static final String testC99_6_10_3_3_4_Bug84268_data = """
+				#define hash_hash # ## #
+				#define mkstr(a) # a
+				#define in_between(a) mkstr(a)
+				#define join(c, d) in_between(c hash_hash d)
+			  join(x, y)
+			""";
+
 	public void testC99_6_10_3_3_4_Bug84268() throws Exception {
 		initializeScanner();
 		validateString("x ## y");
@@ -1311,13 +1443,16 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	// #define BIN 0b10101010
-	// #define HEX 0xAA
-	// #define OCT 0252
-	// #define DEC 170
-	// #if (BIN == HEX && HEX == OCT && OCT == DEC)
-	// int foo = BIN;
-	// #endif
+	private static final String testGCC43BinaryNumbers_data = """
+			 #define BIN 0b10101010
+			 #define HEX 0xAA
+			 #define OCT 0252
+			 #define DEC 170
+			 #if (BIN == HEX && HEX == OCT && OCT == DEC)
+			 int foo = BIN;
+			 #endif
+			""";
+
 	public void testGCC43BinaryNumbers() throws Exception {
 		initializeScanner();
 		validateToken(IToken.t_int);
@@ -1352,10 +1487,13 @@ public class PreprocessorTests extends PreprocessorTestsBase {
 		validateProblem(2, IProblem.SCANNER_FLOAT_WITH_BAD_PREFIX, "0b");
 	}
 
-	// #if 123ASDF
-	// #endif
-	// #if 0xU
-	// #endif
+	private static final String testUDLInPP_data = """
+			 #if 123ASDF
+			 #endif
+			 #if 0xU
+			 #endif
+			""";
+
 	public void testUDLInPP() throws Exception {
 		initializeScanner();
 		validateEOF();

@@ -42,72 +42,84 @@ public class CaseBreakQuickFixFallthroughAttributeTest extends QuickFixTestCase 
 		return new CaseBreakQuickFixFallthroughAttribute();
 	}
 
-	//void hello() {}
-	//void func() {
-	//	int a;
-	//	switch(a) {
-	//	case 1:
-	//		hello();
-	//	case 2:
-	//		break;
-	//	}
-	//}
+	private static final String testSimpleCase_514685_data = """
+			void hello() {}
+			void func() {
+				int a;
+				switch(a) {
+				case 1:
+					hello();
+				case 2:
+					break;
+				}
+			}
+			""";
+
 	public void testSimpleCase_514685() throws Exception {
 		loadcode(getAboveComment(), true);
 		String result = runQuickFixOneFile();
 		assertContainedIn("[[fallthrough]];\tcase 2:", result);
 	}
 
-	//void hello() {}
-	//void func() {
-	//	int a;
-	//	switch(a) {
-	//	case 1:
-	//		hello();
-	//		hello();
-	//	case 2:
-	//		break;
-	//	}
-	//}
+	private static final String testMultipleStatementsCase_514685_data = """
+			void hello() {}
+			void func() {
+				int a;
+				switch(a) {
+				case 1:
+					hello();
+					hello();
+				case 2:
+					break;
+				}
+			}
+			""";
+
 	public void testMultipleStatementsCase_514685() throws Exception {
 		loadcode(getAboveComment(), true);
 		String result = runQuickFixOneFile();
 		assertContainedIn("[[fallthrough]];\tcase 2:", result);
 	}
 
-	//void hello() {}
-	//void func() {
-	//	int a;
-	//	switch(a) {
-	//	case 1: {
-	//		hello();
-	//	}
-	//	case 2:
-	//		break;
-	//	}
-	//}
+	private static final String testCompositeCase_514685_data = """
+			void hello() {}
+			void func() {
+				int a;
+				switch(a) {
+				case 1: {
+					hello();
+				}
+				case 2:
+					break;
+				}
+			}
+			""";
+
 	public void testCompositeCase_514685() throws Exception {
 		loadcode(getAboveComment(), true);
 		String result = runQuickFixOneFile();
 		assertContainedIn("[[fallthrough]];\t}\tcase 2:", result);
 	}
 
-	//void hello() {}
-	//void func() {
-	//	int a;
-	//	switch(a) {
-	//	case 1: {
-	//		{
-	//			hello();
-	//			{
-	//				hello();
-	//			}
-	//		}
-	//	}
-	//	case 2:
-	//		break;
-	//	}
-	//}
+	private static final String testNestedCompositeCase_514685_data = """
+			void hello() {}
+			void func() {
+				int a;
+				switch(a) {
+				case 1: {
+					{
+						hello();
+						{
+							hello();
+						}
+					}
+				}
+				case 2:
+					break;
+				}
+			}
+			""";
+
 	public void testNestedCompositeCase_514685() throws Exception {
 		loadcode(getAboveComment(), true);
 		String result = runQuickFixOneFile();

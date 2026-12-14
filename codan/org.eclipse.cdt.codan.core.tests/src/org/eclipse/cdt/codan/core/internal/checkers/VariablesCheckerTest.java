@@ -40,63 +40,84 @@ public class VariablesCheckerTest extends CheckerTestCase {
 		return header;
 	}
 
-	//static int a = 0;
+	private static final String testStaticVarInHeader_data = """
+			static int a = 0;
+			""";
+
 	public void testStaticVarInHeader() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(1, STATIC_ID);
 	}
 
-	//static int a = 0;
+	private static final String testStaticVarInCpp_data = """
+			static int a = 0;
+			""";
+
 	public void testStaticVarInCpp() throws Exception {
 		header = false;
 		loadCodeAndRun(getAboveComment());
 		checkNoErrorsOfKind(STATIC_ID);
 	}
 
-	//void foo() {
-	//    int p = 0, u = 0;
-	//}
+	private static final String testMultiInitVar_data = """
+			void foo() {
+			    int p = 0, u = 0;
+			}
+			""";
+
 	public void testMultiInitVar() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(2, MULTI_ID);
 	}
 
-	//void foo() {
-	//    int p = 0;
-	//    int u = 0;
-	//}
+	private static final String testCleanVar_data = """
+			void foo() {
+			    int p = 0;
+			    int u = 0;
+			}
+			""";
+
 	public void testCleanVar() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrorsOfKind(MULTI_ID);
 		checkNoErrorsOfKind(STATIC_ID);
 	}
 
-	//void foo() {
-	//		for (int i = 0, j = 1; i < 10; ++i, ++j) {
-	//		}
-	//}
+	private static final String testFor_data = """
+			void foo() {
+					for (int i = 0, j = 1; i < 10; ++i, ++j) {
+					}
+			}
+			""";
+
 	public void testFor() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrorsOfKind(MULTI_ID);
 		checkNoErrorsOfKind(STATIC_ID);
 	}
 
-	//void foo() {
-	//		if (int i = 0, j = 0; i + j  < 0) {
-	//		}
-	//}
+	private static final String testIf_data = """
+			void foo() {
+					if (int i = 0, j = 0; i + j  < 0) {
+					}
+			}
+			""";
+
 	public void testIf() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrorsOfKind(MULTI_ID);
 		checkNoErrorsOfKind(STATIC_ID);
 	}
 
-	//void foo() {
-	//		switch (int i = 0, j = 0; i + j) {
-	//		default:
-	//			break;
-	//		}
-	//}
+	private static final String testSwitch_data = """
+			void foo() {
+					switch (int i = 0, j = 0; i + j) {
+					default:
+						break;
+					}
+			}
+			""";
+
 	public void testSwitch() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrorsOfKind(MULTI_ID);

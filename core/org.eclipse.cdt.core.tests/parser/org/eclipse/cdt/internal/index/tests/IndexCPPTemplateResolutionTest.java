@@ -108,21 +108,26 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		setStrategy(new SinglePDOMTestStrategy(true));
 	}
 
-	// template<typename _TpAllocator>
-	// struct Allocator {
-	//   typedef _TpAllocator& alloc_reference;
-	//   template<typename _TpRebind>
-	//   struct rebind {
-	//     typedef Allocator<_TpRebind> other;
-	//   };
-	// };
-	//
-	// template<typename _Tp, typename _Alloc = Allocator<_Tp> >
-	// struct Vec {
-	//   typedef typename _Alloc::template rebind<_Tp>::other::alloc_reference reference;
-	// };
+	private static final String[] testRebindPattern_214017_1_data = new String[] { //
+			"""
+					 template<typename _TpAllocator>
+					 struct Allocator {
+					   typedef _TpAllocator& alloc_reference;
+					   template<typename _TpRebind>
+					   struct rebind {
+					     typedef Allocator<_TpRebind> other;
+					   };
+					 };
 
-	// void f(Vec<int>::reference r) {}
+					 template<typename _Tp, typename _Alloc = Allocator<_Tp> >
+					 struct Vec {
+					   typedef typename _Alloc::template rebind<_Tp>::other::alloc_reference reference;
+					 };
+					""", //
+			"""
+					 void f(Vec<int>::reference r) {}
+					""" };
+
 	@Test
 	public void testRebindPattern_214017_1() throws Exception {
 		IBinding b0 = getBindingFromASTName("r)", 1);
@@ -133,26 +138,31 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertEquals("int", ASTTypeUtil.getType(type));
 	}
 
-	// template<typename _TpAllocator>
-	// struct Allocator {
-	//   typedef _TpAllocator& alloc_reference;
-	//   template<typename _TpRebind>
-	//   struct rebind {
-	//     typedef Allocator<_TpRebind> other;
-	//   };
-	// };
-	//
-	// template<typename _TpBase, typename _AllocBase>
-	// struct VecBase {
-	//   typedef typename _AllocBase::template rebind<_TpBase>::other _Tp_alloc_type;
-	// };
-	//
-	// template<typename _Tp, typename _Alloc = Allocator<_Tp> >
-	// struct Vec : public VecBase<_Tp, _Alloc> {
-	//   typedef typename VecBase<_Tp, _Alloc>::_Tp_alloc_type::alloc_reference reference;
-	// };
+	private static final String[] testRebindPattern_214017_2_data = new String[] { //
+			"""
+					 template<typename _TpAllocator>
+					 struct Allocator {
+					   typedef _TpAllocator& alloc_reference;
+					   template<typename _TpRebind>
+					   struct rebind {
+					     typedef Allocator<_TpRebind> other;
+					   };
+					 };
 
-	// void f(Vec<int>::reference r) {}
+					 template<typename _TpBase, typename _AllocBase>
+					 struct VecBase {
+					   typedef typename _AllocBase::template rebind<_TpBase>::other _Tp_alloc_type;
+					 };
+
+					 template<typename _Tp, typename _Alloc = Allocator<_Tp> >
+					 struct Vec : public VecBase<_Tp, _Alloc> {
+					   typedef typename VecBase<_Tp, _Alloc>::_Tp_alloc_type::alloc_reference reference;
+					 };
+					""", //
+			"""
+					 void f(Vec<int>::reference r) {}
+					""" };
+
 	@Test
 	public void testRebindPattern_214017_2() throws Exception {
 		IBinding b0 = getBindingFromASTName("r)", 1);
@@ -163,37 +173,42 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertEquals("int", ASTTypeUtil.getType(type));
 	}
 
-	// template<typename _TpAllocatorForward>
-	// class Allocator;
-	//
-	// template<>
-	// struct Allocator<void> {
-	//   template<typename _TpRebind>
-	//   struct rebind {
-	//	   typedef Allocator<_TpRebind> other;
-	//   };
-	// };
-	//
-	// template<typename _TpAllocator>
-	// struct Allocator {
-	//   typedef _TpAllocator& alloc_reference;
-	//   template<typename _TpRebind>
-	//   struct rebind {
-	//     typedef Allocator<_TpRebind> other;
-	//   };
-	// };
-	//
-	// template<typename _TpBase, typename _AllocBase>
-	// struct VecBase {
-	//   typedef typename _AllocBase::template rebind<_TpBase>::other _Tp_alloc_type;
-	// };
-	//
-	// template<typename _Tp, typename _Alloc = Allocator<_Tp> >
-	// struct Vec : public VecBase<_Tp, _Alloc> {
-	//   typedef typename VecBase<_Tp, _Alloc>::_Tp_alloc_type::alloc_reference reference;
-	// };
+	private static final String[] testRebindPattern_214017_3_data = new String[] { //
+			"""
+					 template<typename _TpAllocatorForward>
+					 class Allocator;
 
-	// void f(Vec<int>::reference r) {}
+					 template<>
+					 struct Allocator<void> {
+					   template<typename _TpRebind>
+					   struct rebind {
+						   typedef Allocator<_TpRebind> other;
+					   };
+					 };
+
+					 template<typename _TpAllocator>
+					 struct Allocator {
+					   typedef _TpAllocator& alloc_reference;
+					   template<typename _TpRebind>
+					   struct rebind {
+					     typedef Allocator<_TpRebind> other;
+					   };
+					 };
+
+					 template<typename _TpBase, typename _AllocBase>
+					 struct VecBase {
+					   typedef typename _AllocBase::template rebind<_TpBase>::other _Tp_alloc_type;
+					 };
+
+					 template<typename _Tp, typename _Alloc = Allocator<_Tp> >
+					 struct Vec : public VecBase<_Tp, _Alloc> {
+					   typedef typename VecBase<_Tp, _Alloc>::_Tp_alloc_type::alloc_reference reference;
+					 };
+					""", //
+			"""
+					 void f(Vec<int>::reference r) {}
+					""" };
+
 	@Test
 	public void testRebindPattern_214017_3() throws Exception {
 		IBinding b0 = getBindingFromASTName("r)", 1);
@@ -204,67 +219,77 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertEquals("int", ASTTypeUtil.getType(type));
 	}
 
-	// template<typename _TpAllocator>
-	// struct Allocator {
-	//   typedef _TpAllocator& alloc_reference;
-	//   template<typename _TpRebind>
-	//   struct rebind {
-	//     typedef Allocator<_TpRebind> other;
-	//   };
-	// };
-	//
-	// template<typename _TpBase, typename _AllocBase>
-	// struct VecBase {
-	//   typedef typename _AllocBase::template rebind<_TpBase*>::other unreferenced;
-	//   typedef typename _AllocBase::template rebind<_TpBase>::other _Tp_alloc_type;
-	// };
-	//
-	// template<typename _Tp, typename _Alloc = Allocator<_Tp> >
-	// struct Vec : public VecBase<_Tp, _Alloc> {
-	//   typedef typename VecBase<_Tp, _Alloc>::_Tp_alloc_type::alloc_reference reference;
-	// };
+	private static final String[] testRebindPattern_276610_data = new String[] { //
+			"""
+					 template<typename _TpAllocator>
+					 struct Allocator {
+					   typedef _TpAllocator& alloc_reference;
+					   template<typename _TpRebind>
+					   struct rebind {
+					     typedef Allocator<_TpRebind> other;
+					   };
+					 };
 
-	// void f(int s);
-	//
-	// void test(Vec<int>::reference p) {
-	//   f(p);
-	// }
+					 template<typename _TpBase, typename _AllocBase>
+					 struct VecBase {
+					   typedef typename _AllocBase::template rebind<_TpBase*>::other unreferenced;
+					   typedef typename _AllocBase::template rebind<_TpBase>::other _Tp_alloc_type;
+					 };
+
+					 template<typename _Tp, typename _Alloc = Allocator<_Tp> >
+					 struct Vec : public VecBase<_Tp, _Alloc> {
+					   typedef typename VecBase<_Tp, _Alloc>::_Tp_alloc_type::alloc_reference reference;
+					 };
+					""", //
+			"""
+					 void f(int s);
+
+					 void test(Vec<int>::reference p) {
+					   f(p);
+					 }
+					""" };
+
 	@Test
 	public void testRebindPattern_276610() throws Exception {
 		getBindingFromASTName("f(p)", 1, ICPPFunction.class);
 	}
 
-	//	class Str1 {
-	//	public:
-	//	   Str1(const char* s) {
-	//	      s_ = s;
-	//     }
-	//
-	//	   const char* s_;
-	//	};
-	//
-	//	template<typename T>
-	//	class StrT {
-	//	public:
-	//	   StrT(const T* s) {
-	//	      s_ = s;
-	//     }
-	//
-	//     const T* s_;
-	//	};
-	//
-	//  template<typename T>
-	//	class C1 {
-	//	public:
-	//	  void m1(const Str1& s) {}
-	//	  void m2(const StrT<T> s) {}
-	//	};
+	private static final String[] testUnindexedConstructorInstanceImplicitReferenceToDeferred_data = new String[] { //
+			"""
+						class Str1 {
+						public:
+						   Str1(const char* s) {
+						      s_ = s;
+					     }
 
-	//  void main() {
-	//     C1<char> c1;
-	//	   c1.m1("aaa");  // OK
-	//	   c1.m2("aaa");  // problem
-	//  }
+						   const char* s_;
+						};
+
+						template<typename T>
+						class StrT {
+						public:
+						   StrT(const T* s) {
+						      s_ = s;
+					     }
+
+					     const T* s_;
+						};
+
+					  template<typename T>
+						class C1 {
+						public:
+						  void m1(const Str1& s) {}
+						  void m2(const StrT<T> s) {}
+						};
+					""", //
+			"""
+					  void main() {
+					     C1<char> c1;
+						   c1.m1("aaa");  // OK
+						   c1.m2("aaa");  // problem
+					  }
+					""" };
+
 	@Test
 	public void testUnindexedConstructorInstanceImplicitReferenceToDeferred() throws Exception {
 		IBinding b0 = getBindingFromASTName("C1<char> c1", 8);
@@ -275,30 +300,40 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertEquals(1, getIndex().findNames(b2, IIndex.FIND_REFERENCES).length);
 	}
 
-	// template<typename T>
-	// class X {
-	//    public: static void foo() {}
-	// };
+	private static final String[] testUnindexedMethodInstance_data = new String[] { //
+			"""
+					 template<typename T>
+					 class X {
+					    public: static void foo() {}
+					 };
+					""", //
+			"""
+					 class A{};
+					 void bar() {
+					   X<A>::foo();
+					 }
+					""" };
 
-	// class A{};
-	// void bar() {
-	//   X<A>::foo();
-	// }
 	@Test
 	public void testUnindexedMethodInstance() {
 		IBinding b0 = getBindingFromASTName("foo()", 3);
 		assertInstance(b0, ICPPMethod.class);
 	}
 
-	// template<typename T>
-	// class StrT {
-	//   public: void assign(const T* s) {}
-	// };
+	private static final String[] testUnindexedMethodInstance2_data = new String[] { //
+			"""
+					 template<typename T>
+					 class StrT {
+					   public: void assign(const T* s) {}
+					 };
+					""", //
+			"""
+					 void main() {
+					   StrT<char> x;
+					   x.assign("aaa");
+					 }
+					""" };
 
-	// void main() {
-	//   StrT<char> x;
-	//   x.assign("aaa");
-	// }
 	@Test
 	public void testUnindexedMethodInstance2() throws Exception {
 		IBinding b0 = getBindingFromASTName("assign(\"aaa\")", 6);
@@ -308,40 +343,50 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		IFunctionType type = ((ICPPMethod) b0).getType();
 	}
 
-	// template<typename T>
-	// class X {};
+	private static final String[] testUnindexedConstructorInstance_data = new String[] { //
+			"""
+					 template<typename T>
+					 class X {};
+					""", //
+			"""
+					 class A{};
+					 void bar() {
+					   X<A> xa= new X<A>();
+					 }
+					""" };
 
-	// class A{};
-	// void bar() {
-	//   X<A> xa= new X<A>();
-	// }
 	@Test
 	public void testUnindexedConstructorInstance() {
 		IBinding b0 = getBindingFromImplicitASTName("X<A>()", 4);
 		assertInstance(b0, ICPPConstructor.class);
 	}
 
-	//	template<typename T>
-	//	class StrT {
-	//	public:
-	//	   StrT(const T* s) {
-	//	      s_ = s;
-	//     }
-	//
-	//     const T* s_;
-	//	};
-	//
-	//  template<typename T>
-	//	class C1 {
-	//	public:
-	//	  void m2(T t) {}
-	//	};
+	private static final String[] testUnindexedConstructorInstanceImplicitReference3_data = new String[] { //
+			"""
+						template<typename T>
+						class StrT {
+						public:
+						   StrT(const T* s) {
+						      s_ = s;
+					     }
 
-	//  class A {};
-	//  void foo() {
-	//     C1< StrT<A> > c1a;
-	//     c1a.m2(*new StrT<A>(new A()));
-	//  }
+					     const T* s_;
+						};
+
+					  template<typename T>
+						class C1 {
+						public:
+						  void m2(T t) {}
+						};
+					""", //
+			"""
+					  class A {};
+					  void foo() {
+					     C1< StrT<A> > c1a;
+					     c1a.m2(*new StrT<A>(new A()));
+					  }
+					""" };
+
 	@Test
 	public void testUnindexedConstructorInstanceImplicitReference3() throws Exception {
 		IBinding b0 = getBindingFromASTName("C1< StrT<A> >", 2);
@@ -351,38 +396,43 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		IBinding b4 = getBindingFromASTName("m2(*", 2);
 	}
 
-	//	class Str1 {
-	//	public:
-	//	   Str1(const char* s) {
-	//	      s_ = s;
-	//     }
-	//
-	//	   const char* s_;
-	//	};
-	//
-	//	template<typename T>
-	//	class StrT {
-	//	public:
-	//	   StrT(const T* s) {
-	//	      s_ = s;
-	//     }
-	//
-	//     const T* s_;
-	//	};
-	//
-	//	typedef StrT<char> Str2;
-	//
-	//	class C1 {
-	//	public:
-	//	  void m1(const Str1& s) {}
-	//	  void m2(const Str2& s) {}
-	//	  void m3();
-	//	};
+	private static final String[] testUnindexedConstructorInstanceImplicitReference_data = new String[] { //
+			"""
+						class Str1 {
+						public:
+						   Str1(const char* s) {
+						      s_ = s;
+					     }
 
-	//  void C1::m3() {
-	//	   m1("aaa");  // OK
-	//	   m2("aaa");  // problem
-	//  }
+						   const char* s_;
+						};
+
+						template<typename T>
+						class StrT {
+						public:
+						   StrT(const T* s) {
+						      s_ = s;
+					     }
+
+					     const T* s_;
+						};
+
+						typedef StrT<char> Str2;
+
+						class C1 {
+						public:
+						  void m1(const Str1& s) {}
+						  void m2(const Str2& s) {}
+						  void m3();
+						};
+					""", //
+			"""
+					  void C1::m3() {
+						   m1("aaa");  // OK
+						   m2("aaa");  // problem
+					  }
+					""" };
+
 	@Test
 	public void testUnindexedConstructorInstanceImplicitReference() throws Exception {
 		IBinding b0 = getBindingFromASTName("m1(\"aaa\")", 2);
@@ -392,27 +442,32 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertEquals(1, getIndex().findNames(b1, IIndex.FIND_REFERENCES).length);
 	}
 
-	// // Bryan W.'s example from bugzilla#167098
-	//    template<class K>
-	//    class D { //CPPClassTemplate
-	//    public:
-	//            template<class T, class X>
-	//            D(T t, X x) {} // CPPConstructorTemplate
-	//
-	//            template<class T, class X>
-	//            void foo(T t, X x) {} // CPPMethodTemplate
-	//    };
+	private static final String[] testCPPConstructorTemplateSpecialization_data = new String[] { //
+			"""
+					 // Bryan W.'s example from bugzilla#167098
+					    template<class K>
+					    class D { //CPPClassTemplate
+					    public:
+					            template<class T, class X>
+					            D(T t, X x) {} // CPPConstructorTemplate
 
-	//    void bar() {
-	//            D<int> *var = new D<int>(5, 6);
-	//            // First D<int>: CPPClassInstance
-	//            // Second D<int>: CPPConstructorInstance
-	//            // Now, getting the instance's specialized binding should
-	//            // result in a CPPConstructorTemplateSpecialization
-	//            var->foo<int,int>(7, 8);
-	//            // foo -> CPPMethodTemplateSpecialization
-	//            // foo<int,int> -> CPPMethodInstance
-	//    }
+					            template<class T, class X>
+					            void foo(T t, X x) {} // CPPMethodTemplate
+					    };
+					""", //
+			"""
+					    void bar() {
+					            D<int> *var = new D<int>(5, 6);
+					            // First D<int>: CPPClassInstance
+					            // Second D<int>: CPPConstructorInstance
+					            // Now, getting the instance's specialized binding should
+					            // result in a CPPConstructorTemplateSpecialization
+					            var->foo<int,int>(7, 8);
+					            // foo -> CPPMethodTemplateSpecialization
+					            // foo<int,int> -> CPPMethodInstance
+					    }
+					""" };
+
 	@Test
 	public void testCPPConstructorTemplateSpecialization() throws Exception {
 		IBinding b0 = getBindingFromASTName("D<int> *var", 1);
@@ -446,21 +501,26 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertInstance(tidSpc, ICPPFunctionTemplate.class);
 	}
 
-	// class B {};
-	//
-	//	template<typename T>
-	//	class A {
-	//	public:
-	//		T (*f)(int x);
-	//	};
-	//
-	//	template<typename T> T foo(int x) {return *new T();}
-	//	template<typename T> T foo(int x, int y) {return *new T();}
+	private static final String[] testOverloadedFunctionTemplate_data = new String[] { //
+			"""
+					 class B {};
 
-	//	void qux() {
-	//		A<B> a;
-	//		a.f= foo<B>;
-	//	}
+						template<typename T>
+						class A {
+						public:
+							T (*f)(int x);
+						};
+
+						template<typename T> T foo(int x) {return *new T();}
+						template<typename T> T foo(int x, int y) {return *new T();}
+					""", //
+			"""
+						void qux() {
+							A<B> a;
+							a.f= foo<B>;
+						}
+					""" };
+
 	@Test
 	public void testOverloadedFunctionTemplate() {
 		IBinding b0 = getBindingFromASTName("foo<B>;", 6);
@@ -468,69 +528,84 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertInstance(b0, ICPPSpecialization.class);
 	}
 
-	//	template <typename T, int N>
-	//	char (&f(T (&a)[N]))[N];
-	//
-	//	template <typename T, int N>
-	//	char (&f(const T (&a)[N]))[N];
-	//
-	//	struct C { static const char c[]; };
+	private static final String[] testOverloadedFunctionTemplate_407579_data = new String[] { //
+			"""
+						template <typename T, int N>
+						char (&f(T (&a)[N]))[N];
 
-	//	const char C::c[] = "";
-	//	int x = sizeof(f(C::c));
+						template <typename T, int N>
+						char (&f(const T (&a)[N]))[N];
+
+						struct C { static const char c[]; };
+					""", //
+			"""
+						const char C::c[] = "";
+						int x = sizeof(f(C::c));
+					""" };
+
 	@Test
 	public void testOverloadedFunctionTemplate_407579() throws Exception {
 		checkBindings();
 	}
 
-	//	template<class T>
-	//	struct A {
-	//	  typedef T t;
-	//	};
+	private static final String[] testOverloadedFunctionTemplate_429624_data = new String[] { //
+			"""
+						template<class T>
+						struct A {
+						  typedef T t;
+						};
+					""", //
+			"""
+						template<typename T>
+						struct B {};
 
-	//	template<typename T>
-	//	struct B {};
-	//
-	//	typedef B<int> C;
-	//
-	//	template <typename T>
-	//	struct D {
-	//	  typedef A<const T> t2;
-	//	};
-	//
-	//	template <typename U>
-	//	void waldo(const U& a, typename U::t2::t& b);
-	//	template <typename U>
-	//	void waldo(U& a, typename U::t2::t& b);
-	//
-	//	void test() {
-	//	  typedef A<C> E;
-	//	  D<E> x;
-	//	  E y;
-	//	  waldo(x, y);
-	//	}
+						typedef B<int> C;
+
+						template <typename T>
+						struct D {
+						  typedef A<const T> t2;
+						};
+
+						template <typename U>
+						void waldo(const U& a, typename U::t2::t& b);
+						template <typename U>
+						void waldo(U& a, typename U::t2::t& b);
+
+						void test() {
+						  typedef A<C> E;
+						  D<E> x;
+						  E y;
+						  waldo(x, y);
+						}
+					""" };
+
 	@Test
 	public void testOverloadedFunctionTemplate_429624() throws Exception {
 		checkBindings();
 	}
 
-	//	template<typename T, template<typename U> class S>
-	//	class Foo {
-	//	public:
-	//		S<T> s;
-	//	};
-	//
-	//	template<typename Z> class X {
-	//	public:
-	//		void foo(Z z) {}
-	//	};
-	//
-	//	class A {};
+	private static final String[] testTemplateTemplateParameter_data = new String[] { //
+			"""
+						template<typename T, template<typename U> class S>
+						class Foo {
+						public:
+							S<T> s;
+						};
 
-	//	void qux() {
-	//		Foo<A,X> f;
-	//		f.s.foo(*new A());
-	//	}
+						template<typename Z> class X {
+						public:
+							void foo(Z z) {}
+						};
+
+						class A {};
+					""", //
+			"""
+						void qux() {
+							Foo<A,X> f;
+							f.s.foo(*new A());
+						}
+					""" };
+
 	@Test
 	public void testTemplateTemplateParameter() throws Exception {
 		IBinding b0 = getBindingFromASTName("Foo<A,X>", 3);
@@ -566,29 +641,34 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertTrue(((IType) b1_spcd).isSameType((IType) b0));
 	}
 
-	// template<typename T1, typename T2>
-	// class Foo {
-	// public:
-	//  T1* foo (T2 t) {
-	//   return 0;
-	//  }
-	// };
-	//
-	// class A {};
-	// class B {};
-	//
-	// class X : public Foo<A,B> {};
+	private static final String[] testInstanceInheritance_data = new String[] { //
+			"""
+					 template<typename T1, typename T2>
+					 class Foo {
+					 public:
+					  T1* foo (T2 t) {
+					   return 0;
+					  }
+					 };
 
-	// class Y : public Foo<B,A> {};
-	//
-	// class AA {};
-	// class BB {};
-	//
-	// class Z : public Foo<AA,BB> {};
-	//
-	// X x;
-	// Y y;
-	// Z z;
+					 class A {};
+					 class B {};
+
+					 class X : public Foo<A,B> {};
+					""", //
+			"""
+					 class Y : public Foo<B,A> {};
+
+					 class AA {};
+					 class BB {};
+
+					 class Z : public Foo<AA,BB> {};
+
+					 X x;
+					 Y y;
+					 Z z;
+					""" };
+
 	@Test
 	public void testInstanceInheritance() throws Exception {
 		IBinding[] bs = { getBindingFromASTName("X x;", 1), getBindingFromASTName("Y y;", 1),
@@ -610,34 +690,44 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		}
 	}
 
-	//  namespace ns {
-	//	template<typename T1>
-	//	struct A {
-	//	  static int a;
-	//	};
-	//	}
-	//
-	//	template<typename T2>
-	//	struct B : public ns::A<T2> {};
+	private static final String[] testInstanceInheritance_258745_data = new String[] { //
+			"""
+					  namespace ns {
+						template<typename T1>
+						struct A {
+						  static int a;
+						};
+						}
 
-	//	void test() {
-	//	  B<int>::a;
-	//	}
+						template<typename T2>
+						struct B : public ns::A<T2> {};
+					""", //
+			"""
+						void test() {
+						  B<int>::a;
+						}
+					""" };
+
 	@Test
 	public void testInstanceInheritance_258745() throws Exception {
 		getBindingFromFirstIdentifier("a", ICPPField.class);
 	}
 
-	//	template <typename>
-	//	struct Base {
-	//	    virtual void foo() = 0;
-	//	};
-	//
-	//	struct Derived : Base<int> {
-	//	    virtual void foo();
-	//	};
+	private static final String[] testMethodOveriddenFromTemplateInstanceBase_480892_data = new String[] { //
+			"""
+						template <typename>
+						struct Base {
+						    virtual void foo() = 0;
+						};
 
-	//	Derived waldo;
+						struct Derived : Base<int> {
+						    virtual void foo();
+						};
+					""", //
+			"""
+						Derived waldo;
+					""" };
+
 	@Test
 	public void testMethodOveriddenFromTemplateInstanceBase_480892() throws Exception {
 		IVariable waldo = getBindingFromFirstIdentifier("waldo");
@@ -648,16 +738,21 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertEquals(0, pureVirtualMethods.length);
 	}
 
-	// class A {}; class B {}; class C {};
-	// template<typename T1, typename T2>
-	// class D {};
-	//
-	// template<typename T3>
-	// class D<A, T3> {};
+	private static final String[] testClassPartialSpecializations_data = new String[] { //
+			"""
+					 class A {}; class B {}; class C {};
+					 template<typename T1, typename T2>
+					 class D {};
 
-	// template<typename T3> class D<A, T3>; // harmless declaration for test purposes
-	// template<typename T3> class D<B, T3> {};
-	// template<typename T3> class D<C, T3> {};
+					 template<typename T3>
+					 class D<A, T3> {};
+					""", //
+			"""
+					 template<typename T3> class D<A, T3>; // harmless declaration for test purposes
+					 template<typename T3> class D<B, T3> {};
+					 template<typename T3> class D<C, T3> {};
+					""" };
+
 	@Test
 	public void testClassPartialSpecializations() throws Exception {
 		IBinding b0 = getBindingFromASTName("D<A, T3>", 8);
@@ -688,25 +783,30 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertEquals(3, ct.getPartialSpecializations().length);
 	}
 
-	// template<typename T1>
-	// class A {};
-	//
-	// template<typename T2>
-	// class B : public A<T2> {
-	//    public:
-	//       static void foo() {}
-	// };
-	//
-	// B<int> bb; // make sure the instance is in the pdom
+	private static final String[] testClassImplicitInstantiations_188274_data = new String[] { //
+			"""
+					 template<typename T1>
+					 class A {};
 
-	// template<typename T3>
-	// class X : public B<T3> {};
-	//
-	// void qux() {
-	//    B<int>::foo();
-	//    B<long>::foo(); // instance not in the referenced pdom
-	//    X<int> x;
-	// }
+					 template<typename T2>
+					 class B : public A<T2> {
+					    public:
+					       static void foo() {}
+					 };
+
+					 B<int> bb; // make sure the instance is in the pdom
+					""", //
+			"""
+					 template<typename T3>
+					 class X : public B<T3> {};
+
+					 void qux() {
+					    B<int>::foo();
+					    B<long>::foo(); // instance not in the referenced pdom
+					    X<int> x;
+					 }
+					""" };
+
 	@Test
 	public void testClassImplicitInstantiations_188274() throws Exception {
 		IBinding b2 = getBindingFromASTName("X<int>", 6);
@@ -734,24 +834,29 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertInstance(bss1[0].getBaseClass(), ICPPClassType.class);
 	}
 
-	//	class B {};
-	//
-	//	template<typename T>
-	//	class A {
-	//      T t;
-	//		T foo(T t) { return t; }
-	//      void bar(T t, int& x) {}
-	//	};
-	//
-	//	template<>
-	//	class A<B> {
-	//      B t;
-	//      int x;
-	//		B foo(B t) { B x= *new B(); return x; }
-	//      void bar(B t, int& x) { x++; }
-	//	};
+	private static final String[] testClassSpecializationMethods_data = new String[] { //
+			"""
+						class B {};
 
-	// A<B> ab;
+						template<typename T>
+						class A {
+					      T t;
+							T foo(T t) { return t; }
+					      void bar(T t, int& x) {}
+						};
+
+						template<>
+						class A<B> {
+					      B t;
+					      int x;
+							B foo(B t) { B x= *new B(); return x; }
+					      void bar(B t, int& x) { x++; }
+						};
+					""", //
+			"""
+					 A<B> ab;
+					""" };
+
 	@Test
 	public void testClassSpecializationMethods() throws Exception {
 		IBinding b0 = getBindingFromASTName("A<B> ab", 4);
@@ -782,56 +887,66 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertEquals(((ICPPBasicType) bar.getType().getReturnType()).getType(), IBasicType.t_void);
 	}
 
-	// 	template<class T>
-	// 	auto trailing_return_type(T& p) -> decltype(p.m());
+	private static final String[] testTrailingReturnType_460183_data = new String[] { //
+			"""
+					 	template<class T>
+					 	auto trailing_return_type(T& p) -> decltype(p.m());
+					""", //
+			"""
+					 	template<typename T>
+					 	struct A {
+					 	  typedef T type;
+					 	};
 
-	// 	template<typename T>
-	// 	struct A {
-	// 	  typedef T type;
-	// 	};
-	//
-	// 	template<typename T>
-	// 	typename A<T>::type declval();
-	//
-	// 	template<class T>
-	// 	class B {};
-	//
-	// 	template <typename T>
-	// 	using C = decltype(trailing_return_type(declval<T&>()));
-	//
-	// 	template <typename T>
-	// 	B<C<T>> waldo(T& q);
-	//
-	// 	template<typename T>
-	// 	struct D {
-	// 	  T* m();
-	// 	};
-	//
-	// 	D<int> b;
-	//
-	// 	void test() {
-	// 	  waldo(b);
-	// 	}
+					 	template<typename T>
+					 	typename A<T>::type declval();
+
+					 	template<class T>
+					 	class B {};
+
+					 	template <typename T>
+					 	using C = decltype(trailing_return_type(declval<T&>()));
+
+					 	template <typename T>
+					 	B<C<T>> waldo(T& q);
+
+					 	template<typename T>
+					 	struct D {
+					 	  T* m();
+					 	};
+
+					 	D<int> b;
+
+					 	void test() {
+					 	  waldo(b);
+					 	}
+					""" };
+
 	@Test
 	public void testTrailingReturnType_460183() throws Exception {
 		checkBindings();
 	}
 
-	// template<typename T> class A {
-	//    public:
-	//       typedef T TD;
-	// };
-	//
-	// class B {};
-	// A<B>::TD foo;
+	private static final String[] testTypedefSpecialization_data = new String[] { //
+			"""
+					 template<typename T> class A {
+					    public:
+					       typedef T TD;
+					 };
 
-	// class C {};
-	// A<C>::TD bar;
-	//
-	// void qux() {
-	//   A<B>::TD foo2= foo;
-	//   A<C>::TD bar2= bar;
-	// }
+					 class B {};
+					 A<B>::TD foo;
+					""", //
+			"""
+					 class C {};
+					 A<C>::TD bar;
+
+					 void qux() {
+					   A<B>::TD foo2= foo;
+					   A<C>::TD bar2= bar;
+					 }
+					""" };
+
 	@Test
 	public void testTypedefSpecialization() {
 		IBinding b0 = getBindingFromASTName("TD foo2", 2);
@@ -850,42 +965,52 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertEquals("C", ((ICPPClassType) om1.getArgument(0).getTypeValue()).getName());
 	}
 
-	// template<typename T>
-	// class C {
-	// public:
-	//   typedef T value_type;
-	//   void m(value_type v) {}
-	// };
+	private static final String[] testTypedefSpecialization_213861_data = new String[] { //
+			"""
+					 template<typename T>
+					 class C {
+					 public:
+					   typedef T value_type;
+					   void m(value_type v) {}
+					 };
+					""", //
+			"""
+					 void main() {
+					   C<int> x;
+					   x.m(1);
+					 }
+					""" };
 
-	// void main() {
-	//   C<int> x;
-	//   x.m(1);
-	// }
 	@Test
 	public void testTypedefSpecialization_213861() throws Exception {
 		IBinding b0 = getBindingFromASTName("m(1)", 1);
 		assertInstance(b0, ICPPMethod.class);
 	}
 
-	//	template<typename X>
-	//	void foo(X x) {}
-	//
-	//	template<typename A, typename B>
-	//	void foo(A a, B b) {}
-	//
-	//	class C1 {}; class C2 {}; class C3 {};
+	private static final String[] testFunctionTemplateSpecializations_data = new String[] { //
+			"""
+						template<typename X>
+						void foo(X x) {}
 
-	//	void bar() {
-	//		foo<C1>(*new C1());
-	//		foo<C2>(*new C2());
-	//		foo<C3>(*new C3());
-	//      foo<C1,C2>(*new C1(), *new C2());
-	//      foo<C2,C3>(*new C2(), *new C3());
-	//      foo<C3,C1>(*new C3(), *new C1());
-	//      foo<C2,C1>(*new C2(), *new C1());
-	//      foo<C3,C2>(*new C3(), *new C2());
-	//      foo<C1,C3>(*new C1(), *new C3());
-	//	}
+						template<typename A, typename B>
+						void foo(A a, B b) {}
+
+						class C1 {}; class C2 {}; class C3 {};
+					""", //
+			"""
+						void bar() {
+							foo<C1>(*new C1());
+							foo<C2>(*new C2());
+							foo<C3>(*new C3());
+					      foo<C1,C2>(*new C1(), *new C2());
+					      foo<C2,C3>(*new C2(), *new C3());
+					      foo<C3,C1>(*new C3(), *new C1());
+					      foo<C2,C1>(*new C2(), *new C1());
+					      foo<C3,C2>(*new C3(), *new C2());
+					      foo<C1,C3>(*new C1(), *new C3());
+						}
+					""" };
+
 	@Test
 	public void testFunctionTemplateSpecializations() throws Exception {
 		IBinding b0 = getBindingFromASTName("foo<C1>(", 3);
@@ -899,21 +1024,26 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		IBinding b8 = getBindingFromASTName("foo<C1,C3>(", 3);
 	}
 
-	//	class A {}; class B{}; class C {};
-	//
-	//	template<typename T1, typename T2>
-	//	void foo(T1 t1, T2 t2) {} // (0)
-	//
-	//	template<>
-	//	void foo(C c, A a) {} // (1)
+	private static final String[] testFunctionInstanceSpecializationsParameters_data = new String[] { //
+			"""
+						class A {}; class B{}; class C {};
 
-	//	void bar() {
-	//		A a;
-	//		B b;
-	//		C c;
-	//		foo(a,b); // function instance of function template (0)
-	//		foo(c,a); // function specialization (1)
-	//	}
+						template<typename T1, typename T2>
+						void foo(T1 t1, T2 t2) {} // (0)
+
+						template<>
+						void foo(C c, A a) {} // (1)
+					""", //
+			"""
+						void bar() {
+							A a;
+							B b;
+							C c;
+							foo(a,b); // function instance of function template (0)
+							foo(c,a); // function specialization (1)
+						}
+					""" };
+
 	@Test
 	public void testFunctionInstanceSpecializationsParameters() throws Exception {
 		IBinding b0 = getBindingFromASTName("foo(a,b)", 3);
@@ -1010,15 +1140,20 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertEquals("A", ((ICPPClassType) b1_am.getArgument(1).getTypeValue()).getName());
 	}
 
-	//	class A {};
-	//
-	//	template<typename T>
-	//	void foo(T t) {}
+	private static final String[] testFunctionInstanceParameters_data = new String[] { //
+			"""
+						class A {};
 
-	//  void bar() {
-	//		A a;
-	//		foo(a);
-	//  }
+						template<typename T>
+						void foo(T t) {}
+					""", //
+			"""
+					  void bar() {
+							A a;
+							foo(a);
+					  }
+					""" };
+
 	@Test
 	public void testFunctionInstanceParameters() throws Exception {
 		IBinding b0 = getBindingFromFirstIdentifier("foo(a)");
@@ -1049,76 +1184,96 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertInstance(sp, ICPPTemplateDefinition.class);
 	}
 
-	//	template <class T1, class T2, class R>
-	//	void func(T1* obj, R (T2::*member)()) {
-	//	}
-	//
-	//	struct A {
-	//	  void m();
-	//	};
+	private static final String[] testFunctionTemplate_245030_data = new String[] { //
+			"""
+						template <class T1, class T2, class R>
+						void func(T1* obj, R (T2::*member)()) {
+						}
 
-	//	void test() {
-	//	  A a;
-	//	  func(&a, &A::m);
-	//	}
+						struct A {
+						  void m();
+						};
+					""", //
+			"""
+						void test() {
+						  A a;
+						  func(&a, &A::m);
+						}
+					""" };
+
 	@Test
 	public void testFunctionTemplate_245030() throws Exception {
 		ICPPFunction f = getBindingFromFirstIdentifier("func(&a, &A::m)");
 		assertInstance(f, ICPPTemplateInstance.class);
 	}
 
-	//	template <class U>
-	//	void func(const U& u, const typename U::t& v) {
-	//	}
-	//
-	//	template <class U>
-	//	void func(U& u, const typename U::t& v) {
-	//	}
+	private static final String[] testFunctionTemplate_319498_data = new String[] { //
+			"""
+						template <class U>
+						void func(const U& u, const typename U::t& v) {
+						}
 
-	//	template <typename T>
-	//	struct A {
-	//	  typedef T t;
-	//	};
-	//
-	//	void test(const A<int>& a, int b) {
-	//	  func(a, b);
-	//	}
+						template <class U>
+						void func(U& u, const typename U::t& v) {
+						}
+					""", //
+			"""
+						template <typename T>
+						struct A {
+						  typedef T t;
+						};
+
+						void test(const A<int>& a, int b) {
+						  func(a, b);
+						}
+					""" };
+
 	@Test
 	public void testFunctionTemplate_319498() throws Exception {
 		ICPPFunction f = getBindingFromFirstIdentifier("func(a, b)");
 		assertInstance(f, ICPPTemplateInstance.class);
 	}
 
-	//	template <typename T>
-	//	bool waldo(T* dummy = nullptr);
+	private static final String[] testFunctionTemplateWithTypedef_431945_data = new String[] { //
+			"""
+						template <typename T>
+						bool waldo(T* dummy = nullptr);
+					""", //
+			"""
+						struct A {};
 
-	//	struct A {};
-	//
-	//	void test() {
-	//	  typedef A a;
-	//	  waldo<a>();
-	//	}
+						void test() {
+						  typedef A a;
+						  waldo<a>();
+						}
+					""" };
+
 	@Test
 	public void testFunctionTemplateWithTypedef_431945() throws Exception {
 		checkBindings();
 	}
 
-	// template<typename T>
-	// class Foo {};
-	//
-	// class B {};
-	//
-	// template<>
-	// class Foo<B> {};
+	private static final String[] testClassSpecializations_180738_data = new String[] { //
+			"""
+					 template<typename T>
+					 class Foo {};
 
-	// Foo<B> b1;
-	//
-	// class A {};
-	//
-	// template<>
-	// class Foo<A> {};
-	//
-	// Foo<B> b2;
+					 class B {};
+
+					 template<>
+					 class Foo<B> {};
+					""", //
+			"""
+					 Foo<B> b1;
+
+					 class A {};
+
+					 template<>
+					 class Foo<A> {};
+
+					 Foo<B> b2;
+					""" };
+
 	@Test
 	public void testClassSpecializations_180738() {
 		IBinding b1a = getBindingFromASTName("Foo<B> b1;", 3);
@@ -1152,19 +1307,24 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertEquals("B", b2pct.getName());
 	}
 
-	// // header file
-	//	template <class T>
-	//	T left(T a, T b) {
-	//	   	return a;
-	//	}
-	//  void sanity() {}
-	//  int d;
+	private static final String[] testSimpleFunctionTemplate_data = new String[] { //
+			"""
+					 // header file
+						template <class T>
+						T left(T a, T b) {
+						   	return a;
+						}
+					  void sanity() {}
+					  int d;
+					""", //
+			"""
+					  void foo() { sanity(); }
+						class Int {};
+						Int a,b;
+						Int c= left(a,b);
+					  Int c= left(a,d);
+					""" };
 
-	//  void foo() { sanity(); }
-	//	class Int {};
-	//	Int a,b;
-	//	Int c= left(a,b);
-	//  Int c= left(a,d);
 	@Test
 	public void testSimpleFunctionTemplate() {
 		IBinding b0 = getBindingFromASTName("sanity();", 6);
@@ -1176,11 +1336,16 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		IBinding b6 = getBindingFromASTName("left(a,b)", 4);
 	}
 
-	// class A {};
-	// template<typename T1, typename T2> class D {};
-	// template<typename X1> class D<X1,X1> {};
+	private static final String[] testClassPartialSpecializations_199572_data = new String[] { //
+			"""
+					 class A {};
+					 template<typename T1, typename T2> class D {};
+					 template<typename X1> class D<X1,X1> {};
+					""", //
+			"""
+					 D<A,A> daa;
+					""" };
 
-	// D<A,A> daa;
 	@Test
 	public void testClassPartialSpecializations_199572() throws Exception {
 		IBinding b0 = getBindingFromASTName("D<A,A>", 6);
@@ -1191,24 +1356,29 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertInstance(b1, ICPPClassType.class);
 	}
 
-	// template<typename _TpAllocator>
-	// class Allocator {
-	// public:
-	//   typedef _TpAllocator& alloc_reference;
-	// };
-	//
-	// template<typename _TpRebind>
-	// struct rebind {
-	//   typedef Allocator<_TpRebind> other;
-	// };
-	//
-	// template<typename _Tp, typename _Alloc = Allocator<_Tp> >
-	// class Vec {
-	// public:
-	//   typedef typename rebind<_Tp>::other::alloc_reference reference;
-	// };
+	private static final String[] testTemplateTypedef_214447_data = new String[] { //
+			"""
+					 template<typename _TpAllocator>
+					 class Allocator {
+					 public:
+					   typedef _TpAllocator& alloc_reference;
+					 };
 
-	// void f(Vec<int>::reference r) {}
+					 template<typename _TpRebind>
+					 struct rebind {
+					   typedef Allocator<_TpRebind> other;
+					 };
+
+					 template<typename _Tp, typename _Alloc = Allocator<_Tp> >
+					 class Vec {
+					 public:
+					   typedef typename rebind<_Tp>::other::alloc_reference reference;
+					 };
+					""", //
+			"""
+					 void f(Vec<int>::reference r) {}
+					""" };
+
 	@Test
 	public void testTemplateTypedef_214447() throws Exception {
 		IBinding b0 = getBindingFromASTName("r)", 1);
@@ -1219,77 +1389,87 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertEquals("int", ASTTypeUtil.getType(type));
 	}
 
-	//	template <typename T>
-	//	struct D;
-	//
-	//	template <typename C, typename U>
-	//	struct D<void (C::*)(U)> {
-	//	  typedef U type;
-	//	};
-	//
-	//	template <typename T>
-	//	using E = typename D<decltype(&T::operator())>::type;
-	//
-	//	template <typename T>
-	//	struct G {
-	//	  typedef E<T> type;
-	//	};
-	//
-	//	template <typename T>
-	//	using F = typename G<T>::type;
-	//
-	//	template <typename T, typename U>
-	//	struct B {};
-	//
-	//	template <typename T>
-	//	B<F<T>, int>* f(T t);
-	//
-	//	template <typename U>
-	//	void waldo(B<double, U>* e);
+	private static final String[] testTemplateArgumentDeduction_507511_data = new String[] { //
+			"""
+						template <typename T>
+						struct D;
 
-	//	struct A {
-	//	  void operator()(double x);
-	//	};
-	//
-	//	void test() {
-	//	  waldo(f(A()));
-	//	}
+						template <typename C, typename U>
+						struct D<void (C::*)(U)> {
+						  typedef U type;
+						};
+
+						template <typename T>
+						using E = typename D<decltype(&T::operator())>::type;
+
+						template <typename T>
+						struct G {
+						  typedef E<T> type;
+						};
+
+						template <typename T>
+						using F = typename G<T>::type;
+
+						template <typename T, typename U>
+						struct B {};
+
+						template <typename T>
+						B<F<T>, int>* f(T t);
+
+						template <typename U>
+						void waldo(B<double, U>* e);
+					""", //
+			"""
+						struct A {
+						  void operator()(double x);
+						};
+
+						void test() {
+						  waldo(f(A()));
+						}
+					""" };
+
 	@Test
 	public void testTemplateArgumentDeduction_507511() throws Exception {
 		checkBindings();
 	}
 
-	//	class A {}; class B {}; class X {};
-	//	template<typename T>
-	//	class C {
-	//	public:
-	//		T t;
-	//		operator B() {B b; return b;}
-	//	};
-	//	template<typename T>
-	//	class D : public C<T> {};
-	//	class E : public C<A> {};
-	//	void foo(B b) {}
-	//  template<>
-	//  class C<X> {
-	//		public:
-	//		X t;
-	//		operator B() {B b; return b;}
-	//  };
+	private static final String[] testUserDefinedConversionOperator_224364_data = new String[] { //
+			"""
+						class A {}; class B {}; class X {};
+						template<typename T>
+						class C {
+						public:
+							T t;
+							operator B() {B b; return b;}
+						};
+						template<typename T>
+						class D : public C<T> {};
+						class E : public C<A> {};
+						void foo(B b) {}
+					  template<>
+					  class C<X> {
+							public:
+							X t;
+							operator B() {B b; return b;}
+					  };
+					""", //
+			"""
+					  class F : public C<A> {};
+						void refs() {
+							C<A> c;
+							foo(c);
+							D<A> d;
+							foo(d);
+							E e;
+							foo(e);
+					      F f;
+							foo(f);
+					      C<X> cx;
+					      foo(cx);
+						}
+					""" };
 
-	//  class F : public C<A> {};
-	//	void refs() {
-	//		C<A> c;
-	//		foo(c);
-	//		D<A> d;
-	//		foo(d);
-	//		E e;
-	//		foo(e);
-	//      F f;
-	//		foo(f);
-	//      C<X> cx;
-	//      foo(cx);
-	//	}
 	@Test
 	public void testUserDefinedConversionOperator_224364() throws Exception {
 		IBinding ca = getBindingFromASTName("C<A>", 4);
@@ -1311,18 +1491,23 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertEquals(foo3, foo4);
 	}
 
-	// template<typename T>
-	// class A {};
-	//
-	// class B {};
-	//
-	// template<>
-	// class A<B> {};
+	private static final String[] testEnclosingScopes_a_data = new String[] { //
+			"""
+					 template<typename T>
+					 class A {};
 
-	// class C {};
-	//
-	// A<B> ab;
-	// A<C> ac;
+					 class B {};
+
+					 template<>
+					 class A<B> {};
+					""", //
+			"""
+					 class C {};
+
+					 A<B> ab;
+					 A<C> ac;
+					""" };
+
 	@Test
 	public void testEnclosingScopes_a() throws Exception {
 		ICPPSpecialization b0 = getBindingFromASTName("A<B>", 4, ICPPSpecialization.class, ICPPClassType.class);
@@ -1336,24 +1521,29 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertEquals(EScopeKind.eGlobal, b0.getScope().getKind());
 	}
 
-	// template<typename T>
-	// class A {
-	//    public:
-	//    class B {};
-	// };
-	//
-	// class C {}; class D {};
-	//
-	// template<>
-	// class A<C> {
-	//   public:
-	//   class B {};
-	// };
+	private static final String[] testEnclosingScopes_b_data = new String[] { //
+			"""
+					 template<typename T>
+					 class A {
+					    public:
+					    class B {};
+					 };
 
-	// void refs() {
-	//    A<C>::B acb;
-	//    A<D>::B adb;
-	// }
+					 class C {}; class D {};
+
+					 template<>
+					 class A<C> {
+					   public:
+					   class B {};
+					 };
+					""", //
+			"""
+					 void refs() {
+					    A<C>::B acb;
+					    A<D>::B adb;
+					 }
+					""" };
+
 	@Test
 	public void testEnclosingScopes_b() throws Exception {
 		ICPPClassType b0 = getBindingFromASTName("B acb", 1, ICPPClassType.class);
@@ -1393,18 +1583,23 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 				.isSameType((IType) ((IIndexScope) b3.getCompositeScope()).getScopeBinding()));
 	}
 
-	// class A {};
-	//
-	// template<typename T>
-	// class X {
-	// public:
-	//    class Y {
-	//    public:
-	//       class Z {};
-	//    };
-	// };
+	private static final String[] testEnclosingScopes_c_data = new String[] { //
+			"""
+					 class A {};
 
-	// X<A>::Y::Z xayz;
+					 template<typename T>
+					 class X {
+					 public:
+					    class Y {
+					    public:
+					       class Z {};
+					    };
+					 };
+					""", //
+			"""
+					 X<A>::Y::Z xayz;
+					""" };
+
 	@Test
 	public void testEnclosingScopes_c() throws Exception {
 		ICPPClassType b0 = getBindingFromASTName("Y::Z x", 1, ICPPClassType.class);
@@ -1421,18 +1616,23 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertInstance(cs1.getClassType(), ICPPSpecialization.class);
 	}
 
-	// class A {}; class B {};
-	//
-	// template<typename T1, typename T2>
-	// class X {};
-	//
-	// template<typename T3>
-	// class X<T3, A> {
-	// public:
-	//     class N {};
-	// };
+	private static final String[] testEnclosingScopes_d_data = new String[] { //
+			"""
+					 class A {}; class B {};
 
-	// X<B,A>::N n;
+					 template<typename T1, typename T2>
+					 class X {};
+
+					 template<typename T3>
+					 class X<T3, A> {
+					 public:
+					     class N {};
+					 };
+					""", //
+			"""
+					 X<B,A>::N n;
+					""" };
+
 	@Test
 	public void testEnclosingScopes_d() throws Exception {
 		ICPPClassType b0 = getBindingFromASTName("N n", 1, ICPPClassType.class, ICPPSpecialization.class);
@@ -1447,13 +1647,18 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertEquals(EScopeKind.eGlobal, s1.getClassType().getScope().getKind());
 	}
 
-	//    typedef signed int SI;
-	//
-	//    template <SI x>
-	//    class A {};
+	private static final String[] testNonTypeTemplateParameter_207840_data = new String[] { //
+			"""
+					    typedef signed int SI;
 
-	//    const SI y= 99;
-	//    A<y> ay;
+					    template <SI x>
+					    class A {};
+					""", //
+			"""
+					    const SI y= 99;
+					    A<y> ay;
+					""" };
+
 	@Test
 	public void testNonTypeTemplateParameter_207840() {
 		ICPPVariable b0 = getBindingFromASTName("y>", 1, ICPPVariable.class);
@@ -1463,15 +1668,20 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertEquals(1, args.getAllParameterPositions().length);
 	}
 
-	// template <class T> class A {
-	//    class B { T t; };
-	//    B b;
-	// };
+	private static final String[] testNestedClassTypeSpecializations_data = new String[] { //
+			"""
+					 template <class T> class A {
+					    class B { T t; };
+					    B b;
+					 };
+					""", //
+			"""
+					 void f() {
+					    A<int> a;
+					    a.b.t;
+					 }
+					""" };
 
-	// void f() {
-	//    A<int> a;
-	//    a.b.t;
-	// }
 	@Test
 	public void testNestedClassTypeSpecializations() throws Exception {
 		ICPPField t2 = getBindingFromASTName("t;", 1, ICPPField.class);
@@ -1482,50 +1692,55 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertEquals("int", ASTTypeUtil.getType(type));
 	}
 
-	//	template<typename _Iterator> struct iterator_traits {
-	//		typedef typename _Iterator::pointer           pointer;
-	//	};
-	//
-	//	template<typename _Tp> struct iterator_traits<_Tp*> {
-	//	    typedef _Tp*                        pointer;
-	//	};
-	//
-	//	template<typename _Iterator, typename _Container> class normal_iterator {
-	//	    protected:
-	//		_Iterator _M_current;
-	//
-	//      public:
-	//		typedef typename iterator_traits<_Iterator>::pointer   pointer;
-	//		normal_iterator() : _M_current(_Iterator()) { }
-	//
-	//		pointer operator->() const {
-	//			return _M_current;
-	//		}
-	//	};
-	//
-	//	template<typename _Tp> class allocator {
-	//		public:
-	//			typedef _Tp*       pointer;
-	//	};
-	//
-	//	template<typename _Tp, typename _Alloc = allocator<_Tp> >
-	//	class vector {
-	//		typedef vector<_Tp, _Alloc> vector_type;
-	//
-	//		public:
-	//	    typedef typename _Alloc::pointer pointer;
-	//		typedef normal_iterator<pointer, vector_type> iterator;
-	//	};
-	//
+	private static final String[] testVectorIterator_data = new String[] { //
+			"""
+						template<typename _Iterator> struct iterator_traits {
+							typedef typename _Iterator::pointer           pointer;
+						};
 
-	//	struct MyStruct {
-	//		int member;
-	//	};
-	//	typedef vector<MyStruct> VS1;
-	//	void test() {
-	//		VS1::iterator it;
-	//		it->member; // it->member
-	//	}
+						template<typename _Tp> struct iterator_traits<_Tp*> {
+						    typedef _Tp*                        pointer;
+						};
+
+						template<typename _Iterator, typename _Container> class normal_iterator {
+						    protected:
+							_Iterator _M_current;
+
+					      public:
+							typedef typename iterator_traits<_Iterator>::pointer   pointer;
+							normal_iterator() : _M_current(_Iterator()) { }
+
+							pointer operator->() const {
+								return _M_current;
+							}
+						};
+
+						template<typename _Tp> class allocator {
+							public:
+								typedef _Tp*       pointer;
+						};
+
+						template<typename _Tp, typename _Alloc = allocator<_Tp> >
+						class vector {
+							typedef vector<_Tp, _Alloc> vector_type;
+
+							public:
+						    typedef typename _Alloc::pointer pointer;
+							typedef normal_iterator<pointer, vector_type> iterator;
+						};
+
+					""", //
+			"""
+						struct MyStruct {
+							int member;
+						};
+						typedef vector<MyStruct> VS1;
+						void test() {
+							VS1::iterator it;
+							it->member; // it->member
+						}
+					""" };
+
 	@Test
 	public void testVectorIterator() throws Exception {
 		ICPPField t2 = getBindingFromASTName("member; // it->member", 6, ICPPField.class);
@@ -1537,39 +1752,49 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertEquals("int", ASTTypeUtil.getType(type));
 	}
 
-	//	struct A {
-	//	  template<typename T>
-	//	  struct S;
-	//	};
-	//	template<typename T>
-	//	struct A::S {};
+	private static final String[] testMemberTemplateClass_data = new String[] { //
+			"""
+						struct A {
+						  template<typename T>
+						  struct S;
+						};
+						template<typename T>
+						struct A::S {};
+					""", //
+			"""
+					  A::S<int> a;
+					""" };
 
-	//  A::S<int> a;
 	@Test
 	public void testMemberTemplateClass() throws Exception {
 		checkBindings();
 	}
 
-	//	template <int x>
-	//	class C {
-	//	public:
-	//		inline C() {};
-	//	};
-	//
-	//	const int _256=0x100;
-	//
-	//	typedef C<_256> aRef;
-	//
-	//	void foo(aRef& aRefence) {}
-	//	void bar(C<_256>& aRefence) {}
-	//	void baz(void) {}
+	private static final String[] testClassInstanceWithNonTypeArgument_207871_data = new String[] { //
+			"""
+						template <int x>
+						class C {
+						public:
+							inline C() {};
+						};
 
-	//	int main (void) {
-	//		C<256> t;
-	//		foo(t);
-	//		bar(t);
-	//		baz();
-	//	}
+						const int _256=0x100;
+
+						typedef C<_256> aRef;
+
+						void foo(aRef& aRefence) {}
+						void bar(C<_256>& aRefence) {}
+						void baz(void) {}
+					""", //
+			"""
+						int main (void) {
+							C<256> t;
+							foo(t);
+							bar(t);
+							baz();
+						}
+					""" };
+
 	@Test
 	public void testClassInstanceWithNonTypeArgument_207871() throws Exception {
 		ICPPTemplateInstance c256 = getBindingFromASTName("C<256>", 6, ICPPTemplateInstance.class, ICPPClassType.class);
@@ -1583,15 +1808,20 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		ICPPFunction bar = getBindingFromASTName("bar(t)", 3, ICPPFunction.class);
 	}
 
-	//	template<class T, int x> class A {public: class X {};};
-	//	template<class T1> class A<T1,'y'> {public: class Y {};};
-	//	template<class T2> class A<T2,'z'> {public: class Z {};};
-	//
-	//	class B {};
+	private static final String[] testNonTypeCharArgumentDisambiguation_data = new String[] { //
+			"""
+						template<class T, int x> class A {public: class X {};};
+						template<class T1> class A<T1,'y'> {public: class Y {};};
+						template<class T2> class A<T2,'z'> {public: class Z {};};
 
-	//	A<B, 'x'>::X x;
-	//	A<B, 'y'>::Y y;
-	//	A<B, 'z'>::Z z;
+						class B {};
+					""", //
+			"""
+						A<B, 'x'>::X x;
+						A<B, 'y'>::Y y;
+						A<B, 'z'>::Z z;
+					""" };
+
 	@Test
 	public void testNonTypeCharArgumentDisambiguation() throws Exception {
 		ICPPClassType b2 = getBindingFromASTName("A<B, 'x'>", 9, ICPPClassType.class, ICPPTemplateInstance.class);
@@ -1611,16 +1841,21 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertTrue(!Z.isSameType(X));
 	}
 
-	//	template<class T, bool b> class A {public: class X {};};
-	//	template<class T1> class A<T1,true> {public: class Y {};};
-	//
-	//	class B {};
+	private static final String[] testNonTypeBooleanArgumentDisambiguation_data = new String[] { //
+			"""
+						template<class T, bool b> class A {public: class X {};};
+						template<class T1> class A<T1,true> {public: class Y {};};
 
-	//	A<B, false>::X x; //1
-	//	A<B, true>::Y y; //2
-	//
-	//	A<B, true>::X x; //3 should be an error
-	//	A<B, false>::Y y; //4 should be an error
+						class B {};
+					""", //
+			"""
+						A<B, false>::X x; //1
+						A<B, true>::Y y; //2
+
+						A<B, true>::X x; //3 should be an error
+						A<B, false>::Y y; //4 should be an error
+					""" };
+
 	@Test
 	public void testNonTypeBooleanArgumentDisambiguation() throws Exception {
 		ICPPClassType X = getBindingFromASTName("X x; //1", 1, ICPPClassType.class);
@@ -1631,20 +1866,25 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertTrue(!X.isSameType(Y));
 	}
 
-	// template<int x> class A {};
-	// template<> class A<5> {public: class B{};};
-	//
-	// const int FIVE= 5;
-	// const int CINQ= FIVE;
+	private static final String[] testConstantPropagationFromHeader_data = new String[] { //
+			"""
+					 template<int x> class A {};
+					 template<> class A<5> {public: class B{};};
 
-	// const int FUNF= CINQ;
-	// void refs() {
-	//    A<FIVE> a5a;
-	//    A<CINQ> a5b;
-	//    A<FUNF> a5c;
-	//    A<5> a5d;
-	//    A<1> a1;
-	// }
+					 const int FIVE= 5;
+					 const int CINQ= FIVE;
+					""", //
+			"""
+					 const int FUNF= CINQ;
+					 void refs() {
+					    A<FIVE> a5a;
+					    A<CINQ> a5b;
+					    A<FUNF> a5c;
+					    A<5> a5d;
+					    A<1> a1;
+					 }
+					""" };
+
 	@Test
 	public void testConstantPropagationFromHeader() throws Exception {
 		ICPPClassType a5a = getBindingFromASTName("A<FIVE>", 7, ICPPClassType.class, ICPPSpecialization.class);
@@ -1664,21 +1904,26 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertTrue(!a1.isSameType(a5d));
 	}
 
-	//	template<int I>
-	//	class That {
-	//	public:
-	//		That(int x) {}
-	//	};
-	//
-	//	template<int T>
-	//	class This : public That<T> {
-	//	public:
-	//		inline This();
-	//	};
+	private static final String[] testParameterReferenceInChainInitializer_a_data = new String[] { //
+			"""
+						template<int I>
+						class That {
+						public:
+							That(int x) {}
+						};
 
-	//	template <int I>
-	//	inline This<I>::This() : That<I>(I) {
-	//  }
+						template<int T>
+						class This : public That<T> {
+						public:
+							inline This();
+						};
+					""", //
+			"""
+						template <int I>
+						inline This<I>::This() : That<I>(I) {
+					  }
+					""" };
+
 	@Test
 	public void testParameterReferenceInChainInitializer_a() throws Exception {
 		// These intermediate assertions will not hold until deferred non-type arguments are
@@ -1695,21 +1940,26 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		ICPPConstructor ctor = getBindingFromASTName("That<I>(I)", 7, ICPPConstructor.class);
 	}
 
-	//	template<typename I>
-	//	class That {
-	//		public:
-	//			That() {}
-	//	};
-	//
-	//	template<typename T>
-	//	class This : public That<T> {
-	//		public:
-	//			inline This();
-	//	};
+	private static final String[] testParameterReferenceInChainInitializer_b_data = new String[] { //
+			"""
+						template<typename I>
+						class That {
+							public:
+								That() {}
+						};
 
-	//	template <typename I>
-	//	inline This<I>::This() : That<I>() {
-	//	}
+						template<typename T>
+						class This : public That<T> {
+							public:
+								inline This();
+						};
+					""", //
+			"""
+						template <typename I>
+						inline This<I>::This() : That<I>() {
+						}
+					""" };
+
 	@Test
 	public void testParameterReferenceInChainInitializer_b() throws Exception {
 		ICPPClassType tid = getBindingFromASTName("This<I>::T", 7, ICPPClassType.class);
@@ -1722,11 +1972,16 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		ICPPConstructor ctor = getBindingFromASTName("That<I>()", 7, ICPPConstructor.class);
 	}
 
-	// template<typename T> class CT {
-	//    public: int field;
-	// };
+	private static final String[] testUniqueSpecializations_241641_data = new String[] { //
+			"""
+					 template<typename T> class CT {
+					    public: int field;
+					 };
+					""", //
+			"""
+					 CT<int> v1;
+					""" };
 
-	// CT<int> v1;
 	@Test
 	public void testUniqueSpecializations_241641() throws Exception {
 		ICPPVariable v1 = getBindingFromASTName("v1", 2, ICPPVariable.class);
@@ -1742,11 +1997,16 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertSame(f1, f2);
 	}
 
-	// template<typename T> class CT {
-	//    public: int field;
-	// };
+	private static final String[] testUniqueInstance_241641_data = new String[] { //
+			"""
+					 template<typename T> class CT {
+					    public: int field;
+					 };
+					""", //
+			"""
+					 CT<int> v1;
+					""" };
 
-	// CT<int> v1;
 	@Test
 	public void testUniqueInstance_241641() throws Exception {
 		IASTName name = findName("v1", 2);
@@ -1767,14 +2027,19 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertSame(charInst1, charInst2);
 	}
 
-	//	template<typename T> class XT {
-	//     public: void method() {};
-	//  };
-	//  XT<int> x;
+	private static final String[] testMethodSpecialization_248927_data = new String[] { //
+			"""
+						template<typename T> class XT {
+					     public: void method() {};
+					  };
+					  XT<int> x;
+					""", //
+			"""
+						void test() {
+					     x.method();
+					  }
+					""" };
 
-	//	void test() {
-	//     x.method();
-	//  }
 	@Test
 	public void testMethodSpecialization_248927() throws Exception {
 		ICPPMethod m = getBindingFromASTName("method", 6, ICPPMethod.class);
@@ -1786,12 +2051,17 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertEquals(m, ms[0]);
 	}
 
-	//	template<class T, class U> class A {};
-	//	template<class T> class A<T, int> {
-	//	   void foo(T t);
-	//	};
+	private static final String[] testBug177418_data = new String[] { //
+			"""
+						template<class T, class U> class A {};
+						template<class T> class A<T, int> {
+						   void foo(T t);
+						};
+					""", //
+			"""
+						template<class T> void A<T, int>::foo(T t) {}
+					""" };
 
-	//	template<class T> void A<T, int>::foo(T t) {}
 	@Test
 	public void testBug177418() throws Exception {
 		ICPPMethod m = getBindingFromASTName("foo", 3, ICPPMethod.class);
@@ -1799,17 +2069,22 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertInstance(owner, ICPPClassTemplatePartialSpecialization.class);
 	}
 
-	// template<typename T> class XT {
-	//    int f;
-	//    void m();
-	// };
+	private static final String[] testUnknownBindings_264988_data = new String[] { //
+			"""
+					 template<typename T> class XT {
+					    int f;
+					    void m();
+					 };
+					""", //
+			"""
+					 template<typename T> void XT<T>::m() {
+					    m(); // 1
+					    f; // 1
+					    this->m(); // 2
+					    this->f; // 2
+					 };
+					""" };
 
-	// template<typename T> void XT<T>::m() {
-	//    m(); // 1
-	//    f; // 1
-	//    this->m(); // 2
-	//    this->f; // 2
-	// };
 	@Test
 	public void testUnknownBindings_264988() throws Exception {
 		ICPPMethod m = getBindingFromASTName("m(); // 1", 1, ICPPMethod.class);
@@ -1823,134 +2098,159 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertFalse(f instanceof ICPPUnknownBinding);
 	}
 
-	// template <typename T= int> class XT;
+	private static final String[] testDefaultTemplateArgInHeader_264988_data = new String[] { //
+			"""
+					 template <typename T= int> class XT;
+					""", //
+			"""
+					 template <typename T> class XT {};
+					 void test() {
+					    XT<> x;
+					 };
+					""" };
 
-	// template <typename T> class XT {};
-	// void test() {
-	//    XT<> x;
-	// };
 	@Test
 	public void testDefaultTemplateArgInHeader_264988() throws Exception {
 		ICPPTemplateInstance ti = getBindingFromASTName("XT<>", 4, ICPPTemplateInstance.class);
 	}
 
-	// typedef int TInt;
-	// template <typename T> class XT {
-	//    void m();
-	// };
+	private static final String[] testParentScopeOfSpecialization_267013_data = new String[] { //
+			"""
+					 typedef int TInt;
+					 template <typename T> class XT {
+					    void m();
+					 };
+					""", //
+			"""
+					 template<> void XT<int>::m() {
+					    TInt t;
+					 }
+					""" };
 
-	// template<> void XT<int>::m() {
-	//    TInt t;
-	// }
 	@Test
 	public void testParentScopeOfSpecialization_267013() throws Exception {
 		ITypedef ti = getBindingFromASTName("TInt", 4, ITypedef.class);
 	}
 
-	//	struct __true_type {};
-	//	struct __false_type {};
-	//
-	//	template<typename, typename>
-	//	struct __are_same {
-	//	  enum { __value = 0 };
-	//	  typedef __false_type __type;
-	//	};
-	//
-	//	template<typename _Tp>
-	//	struct __are_same<_Tp, _Tp> {
-	//	  enum { __value = 1 };
-	//	  typedef __true_type __type;
-	//	};
-	//
-	//	template<bool, typename>
-	//	struct __enable_if {};
-	//
-	//	template<typename _Tp>
-	//	struct __enable_if<true, _Tp> {
-	//	  typedef _Tp __type;
-	//	};
-	//
-	//	template<typename _Iterator, typename _Container>
-	//	struct __normal_iterator {
-	//	  template<typename _Iter>
-	//	    __normal_iterator(
-	//	        const __normal_iterator<
-	//	            _Iter,
-	//	            typename __enable_if<
-	//	                __are_same<_Iter, typename _Container::pointer>::__value,
-	//	                _Container
-	//	            >::__type
-	//	        >& __i);
-	//	};
-	//
-	//	template<typename _Tp>
-	//	struct allocator {
-	//	  typedef _Tp* pointer;
-	//	  typedef const _Tp* const_pointer;
-	//
-	//	  template<typename _Tp1>
-	//	  struct rebind
-	//	  { typedef allocator<_Tp1> other; };
-	//	};
-	//
-	//	template<typename _Tp, typename _Alloc = allocator<_Tp> >
-	//	struct vector {
-	//	  typedef vector<_Tp, _Alloc> vector_type;
-	//	  typedef typename _Alloc::template rebind<_Tp>::other _Tp_alloc_type;
-	//
-	//	  typedef typename _Tp_alloc_type::pointer pointer;
-	//	  typedef typename _Tp_alloc_type::const_pointer const_pointer;
-	//	  typedef __normal_iterator<pointer, vector_type> iterator;
-	//	  typedef __normal_iterator<const_pointer, vector_type> const_iterator;
-	//
-	//	  iterator begin();
-	//	  const_iterator begin() const;
-	//	};
+	private static final String[] testTemplateMetaprogramming_284686_data = new String[] { //
+			"""
+						struct __true_type {};
+						struct __false_type {};
 
-	//	void f(vector<int>::const_iterator p);
-	//
-	//	void test() {
-	//	  vector<int> v;
-	//	  f(v.begin());
-	//	}
+						template<typename, typename>
+						struct __are_same {
+						  enum { __value = 0 };
+						  typedef __false_type __type;
+						};
+
+						template<typename _Tp>
+						struct __are_same<_Tp, _Tp> {
+						  enum { __value = 1 };
+						  typedef __true_type __type;
+						};
+
+						template<bool, typename>
+						struct __enable_if {};
+
+						template<typename _Tp>
+						struct __enable_if<true, _Tp> {
+						  typedef _Tp __type;
+						};
+
+						template<typename _Iterator, typename _Container>
+						struct __normal_iterator {
+						  template<typename _Iter>
+						    __normal_iterator(
+						        const __normal_iterator<
+						            _Iter,
+						            typename __enable_if<
+						                __are_same<_Iter, typename _Container::pointer>::__value,
+						                _Container
+						            >::__type
+						        >& __i);
+						};
+
+						template<typename _Tp>
+						struct allocator {
+						  typedef _Tp* pointer;
+						  typedef const _Tp* const_pointer;
+
+						  template<typename _Tp1>
+						  struct rebind
+						  { typedef allocator<_Tp1> other; };
+						};
+
+						template<typename _Tp, typename _Alloc = allocator<_Tp> >
+						struct vector {
+						  typedef vector<_Tp, _Alloc> vector_type;
+						  typedef typename _Alloc::template rebind<_Tp>::other _Tp_alloc_type;
+
+						  typedef typename _Tp_alloc_type::pointer pointer;
+						  typedef typename _Tp_alloc_type::const_pointer const_pointer;
+						  typedef __normal_iterator<pointer, vector_type> iterator;
+						  typedef __normal_iterator<const_pointer, vector_type> const_iterator;
+
+						  iterator begin();
+						  const_iterator begin() const;
+						};
+					""", //
+			"""
+						void f(vector<int>::const_iterator p);
+
+						void test() {
+						  vector<int> v;
+						  f(v.begin());
+						}
+					""" };
+
 	@Test
 	public void testTemplateMetaprogramming_284686() throws Exception {
 		getBindingFromASTName("f(v.begin())", 1, ICPPFunction.class);
 	}
 
-	//	template<typename T> class op {
-	//  public:
-	//		inline static int DO(T key, T key2) {
-	//			return false;
-	//	    }
-	//	};
-	//
-	//	template<typename T, int KVT_KeyCompareProc(T key, T key2)=op<T>::DO> class Noder1 {};
+	private static final String[] testInstantiationOfValue_284683_data = new String[] { //
+			"""
+						template<typename T> class op {
+					  public:
+							inline static int DO(T key, T key2) {
+								return false;
+						    }
+						};
 
-	//	template<typename T, int KVT_KeyCompareProc(T key, T key2)=op<T>::DO> class Noder2 {};
-	//
-	//	void test() {
-	//		Noder1<int> f;
-	//		Noder2<int> g;
-	//	}
+						template<typename T, int KVT_KeyCompareProc(T key, T key2)=op<T>::DO> class Noder1 {};
+					""", //
+			"""
+						template<typename T, int KVT_KeyCompareProc(T key, T key2)=op<T>::DO> class Noder2 {};
+
+						void test() {
+							Noder1<int> f;
+							Noder2<int> g;
+						}
+					""" };
+
 	@Test
 	public void testInstantiationOfValue_284683() throws Exception {
 		getBindingFromASTName("Noder1<int>", 11, ICPPClassSpecialization.class);
 		getBindingFromASTName("Noder2<int>", 11, ICPPClassSpecialization.class);
 	}
 
-	//	template <typename> struct CT;
-	//	template <typename T> struct CT {
-	//		T f;
-	//	};
-	//	struct X {
-	//		int x;
-	//	};
+	private static final String[] testTemplateParameterWithoutName_300978_data = new String[] { //
+			"""
+						template <typename> struct CT;
+						template <typename T> struct CT {
+							T f;
+						};
+						struct X {
+							int x;
+						};
+					""", //
+			"""
+						void test() {
+							CT<X> p;
+							p.f.x;
+						}
+					""" };
 
-	//	void test() {
-	//		CT<X> p;
-	//		p.f.x;
-	//	}
 	@Test
 	public void testTemplateParameterWithoutName_300978() throws Exception {
 		getBindingFromASTName("x;", 1, ICPPField.class);
@@ -1959,19 +2259,24 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertEquals("T", ct.getTemplateParameters()[0].getName());
 	}
 
-	// template<typename T> class X {};
-	// template<typename T> class Y {};
-	// template<> class Y<int> {};
-	// template<typename T> void f(T t) {}
-	// template<typename T> void g(T t) {}
-	// template<> void g(int t) {}
+	private static final String[] testExplicitSpecializations_296427_data = new String[] { //
+			"""
+					 template<typename T> class X {};
+					 template<typename T> class Y {};
+					 template<> class Y<int> {};
+					 template<typename T> void f(T t) {}
+					 template<typename T> void g(T t) {}
+					 template<> void g(int t) {}
+					""", //
+			"""
+					 void test() {
+					    X<int> x;
+					    Y<int> y;
+					    f(1);
+					    g(1);
+					 }
+					""" };
 
-	// void test() {
-	//    X<int> x;
-	//    Y<int> y;
-	//    f(1);
-	//    g(1);
-	// }
 	@Test
 	public void testExplicitSpecializations_296427() throws Exception {
 		ICPPTemplateInstance inst;
@@ -1986,72 +2291,87 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertTrue(inst.isExplicitSpecialization());
 	}
 
-	//	template<typename _CharT> struct OutStream {
-	//		OutStream& operator<<(OutStream& (*__pf)(OutStream&));
-	//	};
-	//	template<typename _CharT> OutStream<_CharT>& endl(OutStream<_CharT>& __os);
+	private static final String[] testInstantiationOfEndl_297457_data = new String[] { //
+			"""
+						template<typename _CharT> struct OutStream {
+							OutStream& operator<<(OutStream& (*__pf)(OutStream&));
+						};
+						template<typename _CharT> OutStream<_CharT>& endl(OutStream<_CharT>& __os);
+					""", //
+			"""
+						void test() {
+							OutStream<char> out;
+							out << endl;
+						}
+					""" };
 
-	//	void test() {
-	//		OutStream<char> out;
-	//		out << endl;
-	//	}
 	@Test
 	public void testInstantiationOfEndl_297457() throws Exception {
 		final IBinding reference = getBindingFromASTName("<< endl", 2);
 		assertTrue(reference instanceof ICPPSpecialization);
 	}
 
-	//	template <typename T = int> class enclosing {
-	//	    template <typename P1, typename P2, bool P1_matches, bool P2_matches>
-	//	    struct sort_out_types_impl;
-	//	    template <typename P1, typename P2> struct sort_out_types_impl<P1, P2, true, false> {
-	//	        typedef P1 matching_type;
-	//	    };
-	//	    template <typename P1, typename P2> struct sort_out_types_impl<P1, P2, false, true> {
-	//	        typedef P2 matching_type;
-	//	    };
-	//	};
+	private static final String[] testPartialSpecializationsOfClassTemplateSpecializations_332884_data = new String[] { //
+			"""
+						template <typename T = int> class enclosing {
+						    template <typename P1, typename P2, bool P1_matches, bool P2_matches>
+						    struct sort_out_types_impl;
+						    template <typename P1, typename P2> struct sort_out_types_impl<P1, P2, true, false> {
+						        typedef P1 matching_type;
+						    };
+						    template <typename P1, typename P2> struct sort_out_types_impl<P1, P2, false, true> {
+						        typedef P2 matching_type;
+						    };
+						};
+					""", //
+			"""
+						template <typename P1, typename P2, template <typename> class Predicate>
+						struct sort_out_types {
+						    static const bool P1_matches = Predicate<P1>::value;
+						    static const bool P2_matches = Predicate<P2>::value;
+						    typedef typename enclosing<>::sort_out_types_impl<P1, P2, P1_matches, P2_matches>::matching_type matching_type;
+						};
+						template <typename T> struct type_predicate {
+						    static const bool value = false;
+						};
+						template <> struct type_predicate<int> {
+						    static const bool value = true;
+						};
+						template <typename P1, typename P2> struct A {
+						    typedef typename sort_out_types<P1, P2, type_predicate>::matching_type arg_type;
+						    void f(arg_type);
+						};
+						int main() {
+						    A<float, int> a;
+						    a.f(0);
+						    return 0;
+						}
+					""" };
 
-	//	template <typename P1, typename P2, template <typename> class Predicate>
-	//	struct sort_out_types {
-	//	    static const bool P1_matches = Predicate<P1>::value;
-	//	    static const bool P2_matches = Predicate<P2>::value;
-	//	    typedef typename enclosing<>::sort_out_types_impl<P1, P2, P1_matches, P2_matches>::matching_type matching_type;
-	//	};
-	//	template <typename T> struct type_predicate {
-	//	    static const bool value = false;
-	//	};
-	//	template <> struct type_predicate<int> {
-	//	    static const bool value = true;
-	//	};
-	//	template <typename P1, typename P2> struct A {
-	//	    typedef typename sort_out_types<P1, P2, type_predicate>::matching_type arg_type;
-	//	    void f(arg_type);
-	//	};
-	//	int main() {
-	//	    A<float, int> a;
-	//	    a.f(0);
-	//	    return 0;
-	//	}
 	@Test
 	public void testPartialSpecializationsOfClassTemplateSpecializations_332884() throws Exception {
 		final IBinding reference = getBindingFromASTName("f(0)", 1);
 		assertTrue(reference instanceof ICPPSpecialization);
 	}
 
-	//  template<typename T> struct Base {
-	//     int bfield;
-	//     void bmethod();
-	//  };
-	//	template<typename T> struct XT : Base<T> {
-	//     int field;
-	//     void method() {};
-	//     friend void f();
-	//     struct Nested {};
-	//  };
-	//  struct TXT : XT<int> {};
+	private static final String[] testClassSpecialization_354086_data = new String[] { //
+			"""
+					  template<typename T> struct Base {
+					     int bfield;
+					     void bmethod();
+					  };
+						template<typename T> struct XT : Base<T> {
+					     int field;
+					     void method() {};
+					     friend void f();
+					     struct Nested {};
+					  };
+					  struct TXT : XT<int> {};
+					""", //
+			"""
+					 TXT x;
+					""" };
 
-	// TXT x;
 	@Test
 	public void testClassSpecialization_354086() throws Exception {
 		ICPPClassType ct = getBindingFromASTName("TXT", 0, ICPPClassType.class);
@@ -2077,27 +2397,32 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertEquals(0, friends.length); // not yet supported
 	}
 
-	//	struct A {
-	//		void f() { }
-	//	};
-	//	template <typename T> struct B : A {
-	//		using A::f;
-	//		void f(int) { }
-	//	};
-	//	template <typename T> struct C : B<T> {
-	//		using B<T>::f;
-	//		void f(int, int);
-	//	};
-	//	B<float> b;
-	//	C<float> c;
+	private static final String[] testSpecializationOfUsingDeclaration_357293_data = new String[] { //
+			"""
+						struct A {
+							void f() { }
+						};
+						template <typename T> struct B : A {
+							using A::f;
+							void f(int) { }
+						};
+						template <typename T> struct C : B<T> {
+							using B<T>::f;
+							void f(int, int);
+						};
+						B<float> b;
+						C<float> c;
+					""", //
+			"""
+						void test() {
+							b.f();
+							b.f(1);
+							c.f( );
+							c.f(2);
+							c.f(2,1);
+						}
+					""" };
 
-	//	void test() {
-	//		b.f();
-	//		b.f(1);
-	//		c.f( );
-	//		c.f(2);
-	//		c.f(2,1);
-	//	}
 	@Test
 	public void testSpecializationOfUsingDeclaration_357293() throws Exception {
 		getBindingFromASTName("f()", 1, ICPPMethod.class);
@@ -2107,241 +2432,301 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		getBindingFromASTName("f(2,1)", 1, ICPPMethod.class);
 	}
 
-	//	template<class T> struct C1 {
-	//	    typedef int iterator;
-	//	    iterator m1();
-	//	};
+	private static final String[] testUsageOfClassTemplateOutsideOfClassBody_357320_data = new String[] { //
+			"""
+						template<class T> struct C1 {
+						    typedef int iterator;
+						    iterator m1();
+						};
+					""", //
+			"""
+						template<class T> typename C1<T>::iterator C1<T>::m1() {
+							return 0;
+						}
+					""" };
 
-	//	template<class T> typename C1<T>::iterator C1<T>::m1() {
-	//		return 0;
-	//	}
 	@Test
 	public void testUsageOfClassTemplateOutsideOfClassBody_357320() throws Exception {
 		getBindingFromASTName("m1", 0, ICPPMethod.class);
 	}
 
-	//	template <typename> struct foo;
-	//	template <> struct foo<int> {
-	//	    typedef int type;
-	//	};
+	private static final String[] testSpecializationInIndex_367563a_data = new String[] { //
+			"""
+						template <typename> struct foo;
+						template <> struct foo<int> {
+						    typedef int type;
+						};
+					""", //
+			"""
+						template <typename> struct foo {};
+						int main() {
+						    typedef foo<int>::type type;
+						}
+					""" };
 
-	//	template <typename> struct foo {};
-	//	int main() {
-	//	    typedef foo<int>::type type;
-	//	}
 	@Test
 	public void testSpecializationInIndex_367563a() throws Exception {
 		getBindingFromASTName("type type", 4, ITypedef.class);
 	}
 
-	//	template <typename> struct foo;
-	//	template <typename T> struct foo<T*> {
-	//	    typedef int type;
-	//	};
+	private static final String[] testSpecializationInIndex_367563b_data = new String[] { //
+			"""
+						template <typename> struct foo;
+						template <typename T> struct foo<T*> {
+						    typedef int type;
+						};
+					""", //
+			"""
+						template <typename>	struct foo {};
+						int main() {
+						    typedef foo<int*>::type type;
+						}
+					""" };
 
-	//	template <typename>	struct foo {};
-	//	int main() {
-	//	    typedef foo<int*>::type type;
-	//	}
 	@Test
 	public void testSpecializationInIndex_367563b() throws Exception {
 		getBindingFromASTName("type type", 4, ITypedef.class);
 	}
 
-	//	template <typename T>
-	//	struct A {};
-	//
-	//	template <>
-	//	struct A<void> {
-	//	  template <typename U>
-	//	  A<void>(const A<U>& o);
-	//	};
+	private static final String[] testSpecializationInIndex_491636_data = new String[] { //
+			"""
+						template <typename T>
+						struct A {};
 
-	//	void waldo(A<void> p);
-	//
-	//	void test(A<int> a) {
-	//	  waldo(a);
-	//	}
+						template <>
+						struct A<void> {
+						  template <typename U>
+						  A<void>(const A<U>& o);
+						};
+					""", //
+			"""
+						void waldo(A<void> p);
+
+						void test(A<int> a) {
+						  waldo(a);
+						}
+					""" };
+
 	@Test
 	public void testSpecializationInIndex_491636() throws Exception {
 		checkBindings();
 	}
 
-	//	template <typename T> struct remove_const_impl {};
-	//	template <typename T> struct remove_const_impl<T*> {
-	//	    typedef T type;
-	//	};
-	//	template <typename T> struct remove_const_impl<const T*> {
-	//	    typedef T type;
-	//	};
-	//	template <typename T> struct remove_const {
-	//	    typedef typename remove_const_impl<T*>::type type;
-	//	};
+	private static final String[] testCurrentInstanceOfClassTemplatePartialSpec_368404_data = new String[] { //
+			"""
+						template <typename T> struct remove_const_impl {};
+						template <typename T> struct remove_const_impl<T*> {
+						    typedef T type;
+						};
+						template <typename T> struct remove_const_impl<const T*> {
+						    typedef T type;
+						};
+						template <typename T> struct remove_const {
+						    typedef typename remove_const_impl<T*>::type type;
+						};
+					""", //
+			"""
+						template<typename Seq> struct foo;
+						template <> struct foo<int> {
+						    typedef int type;
+						};
+						typedef foo<remove_const<const int>::type>::type t;
+					""" };
 
-	//	template<typename Seq> struct foo;
-	//	template <> struct foo<int> {
-	//	    typedef int type;
-	//	};
-	//	typedef foo<remove_const<const int>::type>::type t;
 	@Test
 	public void testCurrentInstanceOfClassTemplatePartialSpec_368404() throws Exception {
 		ITypedef tdef = getBindingFromASTName("type t;", 4, ITypedef.class);
 		assertEquals("int", ASTTypeUtil.getType(tdef, true));
 	}
 
-	//	template<typename T, T v>
-	//	struct integral_constant {
-	//	  static constexpr T value = v;
-	//	  typedef T value_type;
-	//	  typedef integral_constant<T, v> type;
-	//	};
-	//
-	//	typedef integral_constant<bool, true> true_type;
-	//
-	//	typedef integral_constant<bool, false> false_type;
-	//
-	//	template<typename T>
-	//	class helper {
-	//	  typedef char one;
-	//	  typedef struct { char arr[2]; } two;
-	//	  template<typename U> struct Wrap_type {};
-	//	  template<typename U> static one test(Wrap_type<typename U::category>*);
-	//	  template<typename U> static two test(...);
-	//	  public: static const bool value = sizeof(test<T>(0)) == 1;
-	//	};
-	//
-	//	template<typename T>
-	//	struct has_category : integral_constant<bool, helper<T>::value> {};
-	//
-	//	template<typename Iterator, bool = has_category<Iterator>::value>
-	//	struct traits {};
-	//
-	//	template<typename Iterator>
-	//	struct traits<Iterator, true> {
-	//	  typedef typename Iterator::value_type value_type;
-	//	};
-	//
-	//	struct tag {};
+	private static final String[] testSfinae_a_data = new String[] { //
+			"""
+						template<typename T, T v>
+						struct integral_constant {
+						  static constexpr T value = v;
+						  typedef T value_type;
+						  typedef integral_constant<T, v> type;
+						};
 
-	//	struct C {
-	//	  typedef int value_type;
-	//	  typedef tag category;
-	//	};
-	//
-	//	template<typename It, typename Val = typename traits<It>::value_type>
-	//	class A {
-	//	};
-	//
-	//	typedef A<C> type;
+						typedef integral_constant<bool, true> true_type;
+
+						typedef integral_constant<bool, false> false_type;
+
+						template<typename T>
+						class helper {
+						  typedef char one;
+						  typedef struct { char arr[2]; } two;
+						  template<typename U> struct Wrap_type {};
+						  template<typename U> static one test(Wrap_type<typename U::category>*);
+						  template<typename U> static two test(...);
+						  public: static const bool value = sizeof(test<T>(0)) == 1;
+						};
+
+						template<typename T>
+						struct has_category : integral_constant<bool, helper<T>::value> {};
+
+						template<typename Iterator, bool = has_category<Iterator>::value>
+						struct traits {};
+
+						template<typename Iterator>
+						struct traits<Iterator, true> {
+						  typedef typename Iterator::value_type value_type;
+						};
+
+						struct tag {};
+					""", //
+			"""
+						struct C {
+						  typedef int value_type;
+						  typedef tag category;
+						};
+
+						template<typename It, typename Val = typename traits<It>::value_type>
+						class A {
+						};
+
+						typedef A<C> type;
+					""" };
+
 	@Test
 	public void testSfinae_a() throws Exception {
 		checkBindings();
 	}
 
-	//	template <bool B, typename T = void> struct enable_if { typedef T type; };
-	//	template <typename T> struct enable_if<false, T> {};
-	//
-	//	template <typename T> struct is_int { static const bool value = false; };
-	//	template <> struct is_int<int> { static const bool value = true; };
-	//
-	//	template <typename T> struct is_double { static const bool value = false; };
-	//	template <> struct is_double<double> { static const bool value = true; };
-	//
-	//	template <typename T, typename Enabled = void>
-	//	struct A {
-	//	  static int get() { return 0; }
-	//	};
-	//
-	//	template<typename T>
-	//	struct A<T, typename enable_if<is_double<T>::value>::type> {
-	//	  static int get() { return 1; }
-	//	};
-	//
-	//	template <typename T>
-	//	struct A<T, typename enable_if<is_int<T>::value>::type> {
-	//	  static int get() { return 2; }
-	//	};
+	private static final String[] testSfinae_b_data = new String[] { //
+			"""
+						template <bool B, typename T = void> struct enable_if { typedef T type; };
+						template <typename T> struct enable_if<false, T> {};
 
-	//	void test() {
-	//	  A<double>::get();
-	//	  A<int>::get();
-	//	}
+						template <typename T> struct is_int { static const bool value = false; };
+						template <> struct is_int<int> { static const bool value = true; };
+
+						template <typename T> struct is_double { static const bool value = false; };
+						template <> struct is_double<double> { static const bool value = true; };
+
+						template <typename T, typename Enabled = void>
+						struct A {
+						  static int get() { return 0; }
+						};
+
+						template<typename T>
+						struct A<T, typename enable_if<is_double<T>::value>::type> {
+						  static int get() { return 1; }
+						};
+
+						template <typename T>
+						struct A<T, typename enable_if<is_int<T>::value>::type> {
+						  static int get() { return 2; }
+						};
+					""", //
+			"""
+						void test() {
+						  A<double>::get();
+						  A<int>::get();
+						}
+					""" };
+
 	@Test
 	public void testSfinae_b() throws Exception {
 		checkBindings();
 	}
 
-	//	template<typename T, typename = decltype(new T(0))>
-	//	static void test(int);
-	//
-	//	template<typename>
-	//	static int test(...);
+	private static final String[] testSfinaeInNewExpression_430230_data = new String[] { //
+			"""
+						template<typename T, typename = decltype(new T(0))>
+						static void test(int);
 
-	//	struct A {};
-	//
-	//	int waldo(int p);
-	//
-	//	int x = waldo(test<A>(0));
+						template<typename>
+						static int test(...);
+					""", //
+			"""
+						struct A {};
+
+						int waldo(int p);
+
+						int x = waldo(test<A>(0));
+					""" };
+
 	@Test
 	public void testSfinaeInNewExpression_430230() throws Exception {
 		checkBindings();
 	}
 
-	//	struct CString {
-	//	    template<template<class,class> class ListT, class UType, class Alloc, typename StringT>
-	//	    void split(ListT<UType,Alloc>& out, const StringT& sep, bool keepEmptyElements = false, bool trimElements = true, bool emptyBefore = true) const;
-	//	};
+	private static final String[] testMemberOfTemplateTemplateParameter_381824_data = new String[] { //
+			"""
+						struct CString {
+						    template<template<class,class> class ListT, class UType, class Alloc, typename StringT>
+						    void split(ListT<UType,Alloc>& out, const StringT& sep, bool keepEmptyElements = false, bool trimElements = true, bool emptyBefore = true) const;
+						};
+					""", //
+			"""
+						template<template<class,class> class ListT, class UType, class Alloc, class StringT>
+						void CString::split(ListT<UType,Alloc>& out, const StringT& sep, bool keepEmptyElements, bool trimElements, bool emptyBefore) const {
+						}
+					""" };
 
-	//	template<template<class,class> class ListT, class UType, class Alloc, class StringT>
-	//	void CString::split(ListT<UType,Alloc>& out, const StringT& sep, bool keepEmptyElements, bool trimElements, bool emptyBefore) const {
-	//	}
 	@Test
 	public void testMemberOfTemplateTemplateParameter_381824() throws Exception {
 		checkBindings();
 	}
 
-	//	template <template <int... T1> class TT>
-	//	struct my_template {
-	//	};
+	private static final String[] testTemplateTemplateNonTypeParameterPack_bug538069_data = new String[] { //
+			"""
+						template <template <int... T1> class TT>
+						struct my_template {
+						};
+					""", //
+			"""
+						template<int...>
+						struct my_type{};
 
-	//	template<int...>
-	//	struct my_type{};
-	//
-	//	using foo = my_template<my_type>;
+						using foo = my_template<my_type>;
+					""" };
+
 	@Test
 	public void testTemplateTemplateNonTypeParameterPack_bug538069() throws Exception {
 		checkBindings();
 	}
 
-	// template<typename T>
-	// struct S {
-	//     T t;
-	// };
-	// template<typename T>
-	// using TAlias = S<T>;
+	private static final String[] testAliasTemplate_data = new String[] { //
+			"""
+					 template<typename T>
+					 struct S {
+					     T t;
+					 };
+					 template<typename T>
+					 using TAlias = S<T>;
+					""", //
+			"""
+					 void foo() {
+					     TAlias<int> myA;
+					     myA.t = 42;
+					 }
+					""" };
 
-	// void foo() {
-	//     TAlias<int> myA;
-	//     myA.t = 42;
-	// }
 	@Test
 	public void testAliasTemplate() throws Exception {
 		checkBindings();
 	}
 
-	//	template <typename T>
-	//	struct B {
-	//	  enum { value = 1 };
-	//	};
-	//
-	//	template <typename T>
-	//	struct C {
-	//	  enum { id = B<T>::value };
-	//	};
+	private static final String[] testDependentEnumValue_389009_data = new String[] { //
+			"""
+						template <typename T>
+						struct B {
+						  enum { value = 1 };
+						};
 
-	//	void test() {
-	//	  int x = C<bool>::id;
-	//	}
+						template <typename T>
+						struct C {
+						  enum { id = B<T>::value };
+						};
+					""", //
+			"""
+						void test() {
+						  int x = C<bool>::id;
+						}
+					""" };
+
 	@Test
 	public void testDependentEnumValue_389009() throws Exception {
 		IEnumerator binding = getBindingFromASTName("id;", 2, IEnumerator.class);
@@ -2351,165 +2736,185 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertEquals(1, num.longValue());
 	}
 
-	//	template<typename T>
-	//	struct meta {
-	//	  enum {
-	//	      a = T::value,
-	//	      b = a
-	//	  };
-	//	};
+	private static final String[] testDependentEnumerator_482421a_data = new String[] { //
+			"""
+						template<typename T>
+						struct meta {
+						  enum {
+						      a = T::value,
+						      b = a
+						  };
+						};
+					""", //
+			"""
+						struct S {
+						    static const int value = 42;
+						};
 
-	//	struct S {
-	//	    static const int value = 42;
-	//	};
-	//
-	//	template <int> struct waldo;
-	//
-	//	template <>
-	//	struct waldo<42> {
-	//	    double operator()();
-	//	};
-	//
-	//	template <typename>
-	//	struct C : public waldo<meta<S>::b> {};
-	//
-	//	void bar(double);
-	//
-	//	void foo(C<S> x){
-	//	    bar(x());
-	//	}
+						template <int> struct waldo;
+
+						template <>
+						struct waldo<42> {
+						    double operator()();
+						};
+
+						template <typename>
+						struct C : public waldo<meta<S>::b> {};
+
+						void bar(double);
+
+						void foo(C<S> x){
+						    bar(x());
+						}
+					""" };
+
 	@Test
 	public void testDependentEnumerator_482421a() throws Exception {
 		checkBindings();
 	}
 
-	//	template<typename T>
-	//	struct meta {
-	//	  enum {
-	//	      b = T::value,
-	//	      a = b
-	//	  };
-	//	};
+	private static final String[] testDependentEnumerator_482421b_data = new String[] { //
+			"""
+						template<typename T>
+						struct meta {
+						  enum {
+						      b = T::value,
+						      a = b
+						  };
+						};
+					""", //
+			"""
+						struct S {
+						    static const int value = 42;
+						};
 
-	//	struct S {
-	//	    static const int value = 42;
-	//	};
-	//
-	//	template <int> struct waldo;
-	//
-	//	template <>
-	//	struct waldo<42> {
-	//	    double operator()();
-	//	};
-	//
-	//	template <typename>
-	//	struct C : public waldo<meta<S>::a> {};
-	//
-	//	void bar(double);
-	//
-	//	void foo(C<S> x){
-	//	    bar(x());
-	//	}
+						template <int> struct waldo;
+
+						template <>
+						struct waldo<42> {
+						    double operator()();
+						};
+
+						template <typename>
+						struct C : public waldo<meta<S>::a> {};
+
+						void bar(double);
+
+						void foo(C<S> x){
+						    bar(x());
+						}
+					""" };
+
 	@Test
 	public void testDependentEnumerator_482421b() throws Exception {
 		checkBindings();
 	}
 
-	//	template<typename U>
-	//	struct A {
-	//	  typedef U type1;
-	//
-	//	  template<typename V>
-	//	  struct rebind {
-	//	    typedef A<V> other;
-	//	  };
-	//	};
-	//
-	//	template<typename T, typename U>
-	//	struct B {
-	//	  template<typename T2, typename U2>
-	//	  static constexpr bool test(typename T2::template rebind<U2>::other*) {
-	//	    return true;
-	//	  }
-	//
-	//	  template<typename, typename>
-	//	  static constexpr bool test(...) {
-	//	    return false;
-	//	  }
-	//
-	//	  static const bool value = test<T, U>(nullptr);
-	//	};
-	//
-	//	template<typename T, typename U, bool = B<T, U>::value>
-	//	struct C;
-	//
-	//	template<typename T, typename U>
-	//	struct C<T, U, true> {
-	//	  typedef typename T::template rebind<U>::other type2;
-	//	};
-	//
-	//	template<typename T1>
-	//	struct D {
-	//	  typedef typename T1::type1 type3;
-	//
-	//	  template<typename U1>
-	//	  using rebind2 = typename C<T1, U1>::type2;
-	//	};
-	//
-	//	template<typename T>
-	//	struct E : D<T> {
-	//	  typedef D<T> Base;
-	//	  typedef typename Base::type3& type4;
-	//
-	//	  template<typename U>
-	//	  struct rebind {
-	//	    typedef typename Base::template rebind2<U> other;
-	//	  };
-	//	};
-	//
-	//	template<typename U, typename T = A<U>>
-	//	struct F {
-	//	  typedef typename E<T>::template rebind<U>::other type5;
-	//	  typedef typename E<type5>::type4 type6;
-	//	  type6 operator[](int n);
-	//	};
-	//
-	//	void f(int);
+	private static final String[] testConstexprFunction_395238_1_data = new String[] { //
+			"""
+						template<typename U>
+						struct A {
+						  typedef U type1;
 
-	//	void test() {
-	//	  F<int*> a;
-	//	  f(*a[0]);
-	//	}
+						  template<typename V>
+						  struct rebind {
+						    typedef A<V> other;
+						  };
+						};
+
+						template<typename T, typename U>
+						struct B {
+						  template<typename T2, typename U2>
+						  static constexpr bool test(typename T2::template rebind<U2>::other*) {
+						    return true;
+						  }
+
+						  template<typename, typename>
+						  static constexpr bool test(...) {
+						    return false;
+						  }
+
+						  static const bool value = test<T, U>(nullptr);
+						};
+
+						template<typename T, typename U, bool = B<T, U>::value>
+						struct C;
+
+						template<typename T, typename U>
+						struct C<T, U, true> {
+						  typedef typename T::template rebind<U>::other type2;
+						};
+
+						template<typename T1>
+						struct D {
+						  typedef typename T1::type1 type3;
+
+						  template<typename U1>
+						  using rebind2 = typename C<T1, U1>::type2;
+						};
+
+						template<typename T>
+						struct E : D<T> {
+						  typedef D<T> Base;
+						  typedef typename Base::type3& type4;
+
+						  template<typename U>
+						  struct rebind {
+						    typedef typename Base::template rebind2<U> other;
+						  };
+						};
+
+						template<typename U, typename T = A<U>>
+						struct F {
+						  typedef typename E<T>::template rebind<U>::other type5;
+						  typedef typename E<type5>::type4 type6;
+						  type6 operator[](int n);
+						};
+
+						void f(int);
+					""", //
+			"""
+						void test() {
+						  F<int*> a;
+						  f(*a[0]);
+						}
+					""" };
+
 	@Test
 	public void testConstexprFunction_395238_1() throws Exception {
 		checkBindings();
 	}
 
-	//	template<typename T>
-	//	struct A {
-	//	  template<typename U>
-	//	  static constexpr U test(U v) {
-	//	    return v;
-	//	  }
-	//
-	//	  template<typename>
-	//	  static constexpr bool test(...) {
-	//	    return false;
-	//	  }
-	//
-	//	  static const bool value = test<T>(true);
-	//	};
-	//
-	//	template<typename T, bool = A<T>::value>
-	//	struct B;
-	//
-	//	template<typename T>
-	//	struct B<T, true> {
-	//	  typedef T type;
-	//	};
+	private static final String[] testConstexprFunction_395238_2_data = new String[] { //
+			"""
+						template<typename T>
+						struct A {
+						  template<typename U>
+						  static constexpr U test(U v) {
+						    return v;
+						  }
 
-	//	B<bool>::type x;
-	//	B<int*>::type y;
+						  template<typename>
+						  static constexpr bool test(...) {
+						    return false;
+						  }
+
+						  static const bool value = test<T>(true);
+						};
+
+						template<typename T, bool = A<T>::value>
+						struct B;
+
+						template<typename T>
+						struct B<T, true> {
+						  typedef T type;
+						};
+					""", //
+			"""
+						B<bool>::type x;
+						B<int*>::type y;
+					""" };
+
 	@Test
 	public void testConstexprFunction_395238_2() throws Exception {
 		ITypedef td = getBindingFromFirstIdentifier("type x", ITypedef.class);
@@ -2517,497 +2922,612 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		getProblemFromFirstIdentifier("type y");
 	}
 
-	//	template <class RandomAccessRange, class BinaryPredicate>
-	//	void sort(const RandomAccessRange& rng, BinaryPredicate pred);
-	//
-	//	struct S {};
-	//	const S* s[5];
+	private static final String[] testLambdaExpression_395884_data = new String[] { //
+			"""
+						template <class RandomAccessRange, class BinaryPredicate>
+						void sort(const RandomAccessRange& rng, BinaryPredicate pred);
 
-	//	template <typename BinaryPredicate>
-	//	void test(BinaryPredicate bp) {
-	//	    sort(s, [&bp](const S* a, const S* b){ return bp(*a, *b); });
-	//	}
+						struct S {};
+						const S* s[5];
+					""", //
+			"""
+						template <typename BinaryPredicate>
+						void test(BinaryPredicate bp) {
+						    sort(s, [&bp](const S* a, const S* b){ return bp(*a, *b); });
+						}
+					""" };
+
 	@Test
 	public void testLambdaExpression_395884() throws Exception {
 		checkBindings();
 	}
 
-	//	template <typename T> int bar(T);
-	//	template <int N> struct S {
-	//	    template <typename T> auto foo(T t) const -> decltype(bar(t));
-	//	};
+	private static final String[] testDependentExpression_395875_data = new String[] { //
+			"""
+						template <typename T> int bar(T);
+						template <int N> struct S {
+						    template <typename T> auto foo(T t) const -> decltype(bar(t));
+						};
+					""", //
+			"""
+						void f(int);
+						void test() {
+						    S<1> n;
+						    f(n.foo(0));
+						}
+					""" };
 
-	//	void f(int);
-	//	void test() {
-	//	    S<1> n;
-	//	    f(n.foo(0));
-	//	}
 	@Test
 	public void testDependentExpression_395875() throws Exception {
 		getBindingFromASTName("f(n.foo(0))", 1, ICPPFunction.class);
 	}
 
-	//	struct true_ {
-	//	    static const bool value = true;
-	//	};
-	//
-	//	struct false_ {
-	//	    static const bool value = false;
-	//	};
-	//
-	//	template <typename T>
-	//	struct has_type {
-	//	    template <typename U>
-	//	    static true_ test(U*);
-	//
-	//	    template <typename U>
-	//	    static false_ test(...);
-	//
-	//	    typedef decltype(test<T>(0)) type;
-	//	};
+	private static final String[] testIntNullPointerConstant_407808_data = new String[] { //
+			"""
+						struct true_ {
+						    static const bool value = true;
+						};
 
-	//	struct T {
-	//	    typedef int type;
-	//	};
-	//
-	//	template <bool>
-	//	struct A;
-	//
-	//	template <>
-	//	struct A<true> {
-	//	    typedef int type;
-	//	};
-	//
-	//	int main() {
-	//	    A<has_type<T>::type::value>::type a;
-	//	}
+						struct false_ {
+						    static const bool value = false;
+						};
+
+						template <typename T>
+						struct has_type {
+						    template <typename U>
+						    static true_ test(U*);
+
+						    template <typename U>
+						    static false_ test(...);
+
+						    typedef decltype(test<T>(0)) type;
+						};
+					""", //
+			"""
+						struct T {
+						    typedef int type;
+						};
+
+						template <bool>
+						struct A;
+
+						template <>
+						struct A<true> {
+						    typedef int type;
+						};
+
+						int main() {
+						    A<has_type<T>::type::value>::type a;
+						}
+					""" };
+
 	@Test
 	public void testIntNullPointerConstant_407808() throws Exception {
 		checkBindings();
 	}
 
-	//	namespace bar {
-	//	    template<class T>
-	//	    void join(T);
-	//	}
-	//
-	//	namespace foo {
-	//	    template<typename T>
-	//	    void join(T);
-	//
-	//	    struct cat {};
-	//	}
+	private static final String[] testADLForQualifiedName_408296_data = new String[] { //
+			"""
+						namespace bar {
+						    template<class T>
+						    void join(T);
+						}
 
-	//	template <typename T>
-	//	auto waldo(T t) -> decltype(bar::join(t));
-	//
-	//	int main() {
-	//	    waldo(foo::cat{});
-	//	}
+						namespace foo {
+						    template<typename T>
+						    void join(T);
+
+						    struct cat {};
+						}
+					""", //
+			"""
+						template <typename T>
+						auto waldo(T t) -> decltype(bar::join(t));
+
+						int main() {
+						    waldo(foo::cat{});
+						}
+					""" };
+
 	@Test
 	public void testADLForQualifiedName_408296() throws Exception {
 		checkBindings();
 	}
 
-	//	template <typename>
-	//	struct waldo {
-	//	};
-	//
-	//	struct outer {
-	//	    template <typename>
-	//	    struct inner;
-	//	};
-	//
-	//	template <typename T>
-	//	struct outer::inner<waldo<T>> {};
+	private static final String[] testRegression_408314_data = new String[] { //
+			"""
+						template <typename>
+						struct waldo {
+						};
 
-	//	int main() {}
+						struct outer {
+						    template <typename>
+						    struct inner;
+						};
+
+						template <typename T>
+						struct outer::inner<waldo<T>> {};
+					""", //
+			"""
+						int main() {}
+					""" };
+
 	@Test
 	public void testRegression_408314() throws Exception {
 		checkBindings();
 	}
 
-	//	template<typename T> struct A { enum { v = 0 }; };
-	//	template<> struct A<int> { enum { v = 1 }; };
-	//	template<> struct A<int> { enum { v = 1 }; };
+	private static final String[] testSpecializationRedefinition_409444_data = new String[] { //
+			"""
+						template<typename T> struct A { enum { v = 0 }; };
+						template<> struct A<int> { enum { v = 1 }; };
+						template<> struct A<int> { enum { v = 1 }; };
+					""", //
+			"""
+						int main() {}
+					""" };
 
-	//	int main() {}
 	@Test
 	public void testSpecializationRedefinition_409444() throws Exception {
 		checkBindings();
 	}
 
-	//	struct N {
-	//	    int node;
-	//	};
-	//
-	//	template <typename T>
-	//	struct List {
-	//	    template <int T::*>
-	//	    struct Base {};
-	//	};
+	private static final String[] testDependentTemplateParameterInNestedTemplate_407497_data = new String[] { //
+			"""
+						struct N {
+						    int node;
+						};
 
-	//	List<N>::Base<&N::node> base;
+						template <typename T>
+						struct List {
+						    template <int T::*>
+						    struct Base {};
+						};
+					""", //
+			"""
+						List<N>::Base<&N::node> base;
+					""" };
+
 	@Test
 	public void testDependentTemplateParameterInNestedTemplate_407497() throws Exception {
 		checkBindings();
 	}
 
-	//	template <typename T>
-	//	struct enclosing {
-	//	    template <typename U = T>
-	//	    struct nested {
-	//	        typedef U type;
-	//	    };
-	//	};
+	private static final String[] testDependentTemplateParameterInNestedTemplate_399454_data = new String[] { //
+			"""
+						template <typename T>
+						struct enclosing {
+						    template <typename U = T>
+						    struct nested {
+						        typedef U type;
+						    };
+						};
+					""", //
+			"""
+						typedef enclosing<int>::nested<>::type waldo;
+					""" };
 
-	//	typedef enclosing<int>::nested<>::type waldo;
 	@Test
 	public void testDependentTemplateParameterInNestedTemplate_399454() throws Exception {
 		checkBindings();
 	}
 
-	//	void f(int);
-	//
-	//	template <typename... Args>
-	//	struct A
-	//	{
-	//	    template <typename R = decltype(f(Args()...))>
-	//	    static R foo();
-	//	};
+	private static final String[] testNPE_407497_data = new String[] { //
+			"""
+						void f(int);
 
-	//	typedef decltype(A<int>::foo<>()) waldo;
+						template <typename... Args>
+						struct A
+						{
+						    template <typename R = decltype(f(Args()...))>
+						    static R foo();
+						};
+					""", //
+			"""
+						typedef decltype(A<int>::foo<>()) waldo;
+					""" };
+
 	@Test
 	public void testNPE_407497() throws Exception {
 		checkBindings();
 	}
 
-	//	// Empty header.
+	private static final String[] testOOM_497875_data = new String[] { //
+			"""
+						// Empty header.
+					""", //
+			"""
+						template <typename T, T v>
+						constexpr T a() { return v; }
 
-	//	template <typename T, T v>
-	//	constexpr T a() { return v; }
-	//
-	//	template <typename T>
-	//	constexpr T A(T n, int i, T j = 1) {
-	//	  return (i < 1) ? j : (i == 1) ? n * j : A<T>(n * n, i / 2, (i % 2) ? j * n : j);
-	//	}
-	//
-	//	template <int I, int J, int K, typename T>
-	//	struct B {
-	//	  static constexpr int b(T n);
-	//	};
-	//
-	//	template <int I, int J, typename T>
-	//	struct B<I, J, J, T> {
-	//	  static constexpr int b(T n) {
-	//	    return J;
-	//	  }
-	//	};
-	//
-	//	template <int I, int J, int K, typename T>
-	//	constexpr int B<I, J, K, T>::b(T n) {
-	//	  return (n < a<T, A<T>(I, (J + K) / 2)>()) ?
-	//	      B<I, J, (J + K) / 2, T>::b(n) :
-	//	      B<I, (J + K) / 2 + 1, K, T>::b(n);
-	//	}
-	//
-	//	template <int I, typename T>
-	//	constexpr int C(T v = 2000000000) {
-	//	  return v < I ? 1 : 1 + C<I, T>(v / I);
-	//	}
-	//
-	//	template <int I, typename T>
-	//	constexpr int D(T n) {
-	//	  return B<I, 1, C<I, T>(), T>::b(n);
-	//	}
-	//
-	//	static_assert(D<10>(1000000000) == 10, "");
+						template <typename T>
+						constexpr T A(T n, int i, T j = 1) {
+						  return (i < 1) ? j : (i == 1) ? n * j : A<T>(n * n, i / 2, (i % 2) ? j * n : j);
+						}
+
+						template <int I, int J, int K, typename T>
+						struct B {
+						  static constexpr int b(T n);
+						};
+
+						template <int I, int J, typename T>
+						struct B<I, J, J, T> {
+						  static constexpr int b(T n) {
+						    return J;
+						  }
+						};
+
+						template <int I, int J, int K, typename T>
+						constexpr int B<I, J, K, T>::b(T n) {
+						  return (n < a<T, A<T>(I, (J + K) / 2)>()) ?
+						      B<I, J, (J + K) / 2, T>::b(n) :
+						      B<I, (J + K) / 2 + 1, K, T>::b(n);
+						}
+
+						template <int I, typename T>
+						constexpr int C(T v = 2000000000) {
+						  return v < I ? 1 : 1 + C<I, T>(v / I);
+						}
+
+						template <int I, typename T>
+						constexpr int D(T n) {
+						  return B<I, 1, C<I, T>(), T>::b(n);
+						}
+
+						static_assert(D<10>(1000000000) == 10, "");
+					""" };
+
 	@Test
 	public void testOOM_497875() throws Exception {
 		// TODO(sprigogin): Uncomment after http://bugs.eclipse.org/497931 is fixed.
 		//		checkBindings();
 	}
 
-	//  template <typename>
-	//  struct basic_A {
-	//      bool eof() const;
-	//  };
-	//
-	//  typedef basic_A<char> A;
+	private static final String[] testAmbiguousBaseClassLookup_413406_data = new String[] { //
+			"""
+					  template <typename>
+					  struct basic_A {
+					      bool eof() const;
+					  };
 
-	//  class B : public A {};
-	//
-	//  class C : public A, public B {};
-	//
-	//  void foo() {
-	//      C c;
-	//      c.eof();
-	//  }
+					  typedef basic_A<char> A;
+					""", //
+			"""
+					  class B : public A {};
+
+					  class C : public A, public B {};
+
+					  void foo() {
+					      C c;
+					      c.eof();
+					  }
+					""" };
+
 	@Test
 	public void testAmbiguousBaseClassLookup_413406() throws Exception {
 		getProblemFromASTName("eof();", 3);
 	}
 
-	//	template <typename = void>
-	//	struct S;
+	private static final String[] testExplicitSpecializationOfTemplateDeclaredInHeader_401820_data = new String[] { //
+			"""
+						template <typename = void>
+						struct S;
+					""", //
+			"""
+						template <>
+						struct S<void> {
+							typedef int type;
+						};
 
-	//	template <>
-	//	struct S<void> {
-	//		typedef int type;
-	//	};
-	//
-	//	template <typename>
-	//	struct S {
-	//		typedef char type;
-	//	};
-	//
-	//	typedef S<>::type T;
+						template <typename>
+						struct S {
+							typedef char type;
+						};
+
+						typedef S<>::type T;
+					""" };
+
 	@Test
 	public void testExplicitSpecializationOfTemplateDeclaredInHeader_401820() throws Exception {
 		IType T = getBindingFromASTName("T", 1);
 		assertEquals("int", ASTTypeUtil.getType(T));
 	}
 
-	//	template <class T, class U>
-	//	struct multipliable2 {
-	//	    friend T operator *(const U& lhs, const T& rhs);
-	//	};
-	//
-	//	template <class T>
-	//	struct multipliable1 {
-	//	    friend T operator *(const T& lhs, const T& rhs);
-	//	};
+	private static final String[] testFriendFunctionOfClassSpecialization_419301a_data = new String[] { //
+			"""
+						template <class T, class U>
+						struct multipliable2 {
+						    friend T operator *(const U& lhs, const T& rhs);
+						};
 
-	//	struct overloaded : multipliable1<overloaded> {};
-	//
-	//	int foo(overloaded);
-	//
-	//	int main() {
-	//	    overloaded c, d;
-	//	    foo(c * d);
-	//	}
+						template <class T>
+						struct multipliable1 {
+						    friend T operator *(const T& lhs, const T& rhs);
+						};
+					""", //
+			"""
+						struct overloaded : multipliable1<overloaded> {};
+
+						int foo(overloaded);
+
+						int main() {
+						    overloaded c, d;
+						    foo(c * d);
+						}
+					""" };
+
 	@Test
 	public void testFriendFunctionOfClassSpecialization_419301a() throws Exception {
 		checkBindings();
 	}
 
-	//	template <class T, class U>
-	//	struct multipliable2 {
-	//	    friend T operator *(const U& lhs, const T& rhs);
-	//	};
-	//
-	//	template <class T>
-	//	struct multipliable1 {
-	//	    friend T operator *(const T& lhs, const T& rhs) {}
-	//	};
+	private static final String[] testFriendFunctionOfClassSpecialization_419301b_data = new String[] { //
+			"""
+						template <class T, class U>
+						struct multipliable2 {
+						    friend T operator *(const U& lhs, const T& rhs);
+						};
 
-	//	struct overloaded : multipliable1 <overloaded> {};
-	//
-	//	int foo(overloaded);
-	//
-	//	int main() {
-	//	    overloaded c, d;
-	//	    foo(c * d);
-	//	}
+						template <class T>
+						struct multipliable1 {
+						    friend T operator *(const T& lhs, const T& rhs) {}
+						};
+					""", //
+			"""
+						struct overloaded : multipliable1 <overloaded> {};
+
+						int foo(overloaded);
+
+						int main() {
+						    overloaded c, d;
+						    foo(c * d);
+						}
+					""" };
+
 	@Test
 	public void testFriendFunctionOfClassSpecialization_419301b() throws Exception {
 		checkBindings();
 	}
 
-	//	template <typename T>
-	//	struct A {
-	//	  static T* get();
-	//	};
+	private static final String[] testFriendClassSpecialization_466362_data = new String[] { //
+			"""
+						template <typename T>
+						struct A {
+						  static T* get();
+						};
+					""", //
+			"""
+						class B {
+						  friend class A<B>;
+						};
 
-	//	class B {
-	//	  friend class A<B>;
-	//	};
-	//
-	//	void test() {
-	//	  A<B>::get();
-	//	}
+						void test() {
+						  A<B>::get();
+						}
+					""" };
+
 	@Test
 	public void testFriendClassSpecialization_466362() throws Exception {
 		checkBindings();
 	}
 
-	//	template <typename T>
-	//	constexpr T t(T) {
-	//	    return 0;
-	//	}
-	//
-	//	template <>
-	//	constexpr unsigned t<unsigned>(unsigned) {
-	//	    return 1 + 1;
-	//	}
+	private static final String[] testSpecializationOfConstexprFunction_420995_data = new String[] { //
+			"""
+						template <typename T>
+						constexpr T t(T) {
+						    return 0;
+						}
 
-	//	// empty source file
+						template <>
+						constexpr unsigned t<unsigned>(unsigned) {
+						    return 1 + 1;
+						}
+					""", //
+			"""
+						// empty source file
+					""" };
+
 	@Test
 	public void testSpecializationOfConstexprFunction_420995() throws Exception {
 		checkBindings();
 	}
 
-	//	template <typename>
-	//	struct S;
-	//
-	//	template <>
-	//	struct S<int> {
-	//		static const int value = 42;
-	//	};
-	//
-	//	template <typename T>
-	//	constexpr int foo() {
-	//		return S<T>::value;
-	//	}
+	private static final String[] testInstantiationOfReturnExpression_484959_data = new String[] { //
+			"""
+						template <typename>
+						struct S;
 
-	//	constexpr int waldo = foo<int>();
+						template <>
+						struct S<int> {
+							static const int value = 42;
+						};
+
+						template <typename T>
+						constexpr int foo() {
+							return S<T>::value;
+						}
+					""", //
+			"""
+						constexpr int waldo = foo<int>();
+					""" };
+
 	@Test
 	public void testInstantiationOfReturnExpression_484959() throws Exception {
 		ICPPVariable waldo = getBindingFromFirstIdentifier("waldo");
 		assertVariableValue(waldo, 42);
 	}
 
-	//	template <class TYPE>
-	//	class waldo {
-	//	    enum {
-	//	        X = sizeof(TYPE),
-	//	        Y = 1
-	//	    };
-	//
-	//	    int value = X && 1;
-	//	};
-	//
-	//	template <int> struct A {};
-	//
-	//	template <class TYPE>
-	//	struct impl : A<waldo<TYPE>::value> {};
-	//
-	//	template <class TYPE>
-	//	struct meta : impl<TYPE>::type {};
-	//
-	//	template <>
-	//	struct meta<int> {};
+	private static final String[] testEnumerationWithMultipleEnumerators_434467_data = new String[] { //
+			"""
+						template <class TYPE>
+						class waldo {
+						    enum {
+						        X = sizeof(TYPE),
+						        Y = 1
+						    };
 
-	//	int z;
+						    int value = X && 1;
+						};
+
+						template <int> struct A {};
+
+						template <class TYPE>
+						struct impl : A<waldo<TYPE>::value> {};
+
+						template <class TYPE>
+						struct meta : impl<TYPE>::type {};
+
+						template <>
+						struct meta<int> {};
+					""", //
+			"""
+						int z;
+					""" };
+
 	@Test
 	public void testEnumerationWithMultipleEnumerators_434467() throws Exception {
 		checkBindings();
 	}
 
-	//	template <typename ResultT, ResultT (*Func)()>
-	//	struct Base {
-	//	  ResultT operator()() const;
-	//	};
-	//
-	//	struct S {};
-	//
-	//	template <typename T>
-	//	class B {};
-	//
-	//	template<typename T>
-	//	B<T> f();
-	//
-	//	template <typename T>
-	//	class Derived : public Base<B<S>, f<T> > {};
+	private static final String[] testInstantiationOfFunctionInstance_437675_data = new String[] { //
+			"""
+						template <typename ResultT, ResultT (*Func)()>
+						struct Base {
+						  ResultT operator()() const;
+						};
 
-	//	const Derived<S> decl;
-	//
-	//	void bar(const B<S>&);
-	//
-	//	void foo() {
-	//	    bar(decl());  // ERROR HERE: Invalid arguments
-	//	}
+						struct S {};
+
+						template <typename T>
+						class B {};
+
+						template<typename T>
+						B<T> f();
+
+						template <typename T>
+						class Derived : public Base<B<S>, f<T> > {};
+					""", //
+			"""
+						const Derived<S> decl;
+
+						void bar(const B<S>&);
+
+						void foo() {
+						    bar(decl());  // ERROR HERE: Invalid arguments
+						}
+					""" };
+
 	@Test
 	public void testInstantiationOfFunctionInstance_437675() throws Exception {
 		checkBindings();
 	}
 
-	//	struct IID { };
-	//
-	//	struct IUnknown {};
-	//
-	//	template<class T>
-	//	class IID_DUMMY : IID { };
-	//
-	//	template<class T>
-	//	const IID &__uuidof(T x) { return IID_DUMMY<T>(); }
-	//
-	//	static IID IID_IUnknown = {};
-	//
-	//	template<class T>
-	//	class MYCComPtr { };
-	//
-	//	template <class T, const IID* piid = &__uuidof<T> >
-	//	class MYCComQIPtr : public MYCComPtr<T> {};
-	//
-	//	template<>
-	//	class MYCComQIPtr<IUnknown, &IID_IUnknown> : public MYCComPtr<IUnknown> {};
+	private static final String[] testInfiniteRecursionMarshallingTemplateDefinition_439923_data = new String[] { //
+			"""
+						struct IID { };
 
-	//	// source file is deliberately empty
+						struct IUnknown {};
+
+						template<class T>
+						class IID_DUMMY : IID { };
+
+						template<class T>
+						const IID &__uuidof(T x) { return IID_DUMMY<T>(); }
+
+						static IID IID_IUnknown = {};
+
+						template<class T>
+						class MYCComPtr { };
+
+						template <class T, const IID* piid = &__uuidof<T> >
+						class MYCComQIPtr : public MYCComPtr<T> {};
+
+						template<>
+						class MYCComQIPtr<IUnknown, &IID_IUnknown> : public MYCComPtr<IUnknown> {};
+					""", //
+			"""
+						// source file is deliberately empty
+					""" };
+
 	@Test
 	public void testInfiniteRecursionMarshallingTemplateDefinition_439923() throws Exception {
 		checkBindings();
 	}
 
-	//  template<typename T> struct Constraint {
-	//    typedef T Type;
-	//    static const int Scale = 1;
-	//  };
-	//
-	//  template<int N> struct Operations {
-	//    template<typename T> void operation(typename Constraint<T>::Type);
-	//    template<typename T> void value(T) {
-	//    }
-	//  };
-	//
-	//  template<> template<typename Q>
-	//  void Operations<4>::operation(typename Constraint<Q>::Type) {
-	//    value<Q>(Constraint<Q>::Scale);
-	//  }
+	private static final String[] testInfiniteRecursion_516648_data = new String[] { //
+			"""
+					  template<typename T> struct Constraint {
+					    typedef T Type;
+					    static const int Scale = 1;
+					  };
 
-	//	// empty source file
+					  template<int N> struct Operations {
+					    template<typename T> void operation(typename Constraint<T>::Type);
+					    template<typename T> void value(T) {
+					    }
+					  };
+
+					  template<> template<typename Q>
+					  void Operations<4>::operation(typename Constraint<Q>::Type) {
+					    value<Q>(Constraint<Q>::Scale);
+					  }
+					""", //
+			"""
+						// empty source file
+					""" };
+
 	@Test
 	public void testInfiniteRecursion_516648() throws Exception {
 		checkBindings();
 	}
 
-	//	// Empty header file
+	private static final String[] testRecursiveInheritance_466362_data = new String[] { //
+			"""
+						// Empty header file
+					""", //
+			"""
+						typedef unsigned long size_t;
 
-	//	typedef unsigned long size_t;
-	//
-	//	template <size_t... Is> struct int_pack { typedef int_pack type; };
-	//
-	//	template <class Pack, size_t I> struct append;
-	//
-	//	template <size_t... Is, size_t I>
-	//	struct append<int_pack<Is...>, I> : int_pack<Is..., I> {};
-	//
-	//	template <size_t C>
-	//	struct make_int_pack : append<typename make_int_pack<C - 1>::type, C - 1> {};
-	//
-	//	template <> struct make_int_pack<0> : int_pack<> {};
+						template <size_t... Is> struct int_pack { typedef int_pack type; };
+
+						template <class Pack, size_t I> struct append;
+
+						template <size_t... Is, size_t I>
+						struct append<int_pack<Is...>, I> : int_pack<Is..., I> {};
+
+						template <size_t C>
+						struct make_int_pack : append<typename make_int_pack<C - 1>::type, C - 1> {};
+
+						template <> struct make_int_pack<0> : int_pack<> {};
+					""" };
+
 	@Test
 	public void testRecursiveInheritance_466362() throws Exception {
 		checkBindings();
 	}
 
-	//	template <typename T>
-	//	struct Bar {};
-	//
-	//	template <typename T>
-	//	auto foo(T t) -> Bar<decltype(t.foo)> {
-	//	    Bar<decltype(t.foo)> bar; // bogus `invalid template arguments` error here
-	//		return bar;
-	//	}
-	//
-	//	struct S {
-	//		int foo;
-	//	};
+	private static final String[] testTypeOfUnknownMember_447728_data = new String[] { //
+			"""
+						template <typename T>
+						struct Bar {};
 
-	//	int main() {
-	//		Bar<int> var1;
-	//		auto var2 = foo(S());
-	//	}
+						template <typename T>
+						auto foo(T t) -> Bar<decltype(t.foo)> {
+						    Bar<decltype(t.foo)> bar; // bogus `invalid template arguments` error here
+							return bar;
+						}
+
+						struct S {
+							int foo;
+						};
+					""", //
+			"""
+						int main() {
+							Bar<int> var1;
+							auto var2 = foo(S());
+						}
+					""" };
+
 	@Test
 	public void testTypeOfUnknownMember_447728() throws Exception {
 		IVariable var1 = getBindingFromASTName("var1", 4);
@@ -3015,46 +3535,56 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		assertSameType(var1.getType(), var2.getType());
 	}
 
-	//	template <typename T>
-	//	struct allocator {
-	//	    typedef T value_type;
-	//	};
+	private static final String[] testRedeclarationWithUnnamedTemplateParameter_472199_data = new String[] { //
+			"""
+						template <typename T>
+						struct allocator {
+						    typedef T value_type;
+						};
+					""", //
+			"""
+						template <typename> struct allocator;
 
-	//	template <typename> struct allocator;
-	//
-	//	struct Item {
-	//	    int waldo;
-	//	};
-	//
-	//	int main() {
-	//	    allocator<Item>::value_type item;
-	//	    item.waldo = 5;
-	//	}
+						struct Item {
+						    int waldo;
+						};
+
+						int main() {
+						    allocator<Item>::value_type item;
+						    item.waldo = 5;
+						}
+					""" };
+
 	@Test
 	public void testRedeclarationWithUnnamedTemplateParameter_472199() throws Exception {
 		checkBindings();
 	}
 
-	//	template<long _Ax> struct _GcdX {
-	//		static const long value = _GcdX<_Ax - 1>::value;
-	//	};
-	//
-	//	template<> struct _GcdX<0> {
-	//		static const long value = 0;
-	//	};
-	//
-	//	template<long _Ax> struct R {
-	//	// static const long value = _Ax;
-	//	};
-	//
-	//	template<class _R1>	struct Operation {
-	//		static const long _N1 = _R1::value;
-	//		typedef R<_GcdX<_N1>::value> value;
-	//	};
-	//
-	//	typedef Operation< R<1> >::value MYTYPE;
+	private static final String[] testRecursiveTemplateInstantiation_479138a_data = new String[] { //
+			"""
+						template<long _Ax> struct _GcdX {
+							static const long value = _GcdX<_Ax - 1>::value;
+						};
 
-	//	// empty file
+						template<> struct _GcdX<0> {
+							static const long value = 0;
+						};
+
+						template<long _Ax> struct R {
+						// static const long value = _Ax;
+						};
+
+						template<class _R1>	struct Operation {
+							static const long _N1 = _R1::value;
+							typedef R<_GcdX<_N1>::value> value;
+						};
+
+						typedef Operation< R<1> >::value MYTYPE;
+					""", //
+			"""
+						// empty file
+					""" };
+
 	@Test
 	public void testRecursiveTemplateInstantiation_479138a() throws Exception {
 		// This tests that a template metaprogram whose termination depends on
@@ -3063,35 +3593,40 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		checkBindings();
 	}
 
-	//	template<long _Ax, long _Bx> struct _GcdX {
-	//		static const long value = _GcdX<_Bx, _Ax % _Bx>::value;
-	//	};
-	//
-	//	template<long _Ax> struct _GcdX<_Ax, 0> {
-	//		static const long value = _Ax;
-	//	};
-	//
-	//	template<long _Ax, long _Bx> struct _Gcd {
-	//		static const long value = _GcdX<_Ax, _Bx>::value;
-	//	};
-	//
-	//	template<> struct _Gcd<0, 0> {
-	//		static const long value = 1;
-	//	};
-	//
-	//	template<long _Ax> struct R {
-	//	// static const long value = _Ax;
-	//	};
-	//
-	//	template<class _R1>	struct Operation {
-	//		static const long _N1 = _R1::value;
-	//		typedef R<_Gcd<_N1, _N1>::value> value;
-	//	};
-	//
-	//
-	//	typedef Operation< R<1> >::value MYTYPE;
+	private static final String[] testRecursiveTemplateInstantiation_479138b_data = new String[] { //
+			"""
+						template<long _Ax, long _Bx> struct _GcdX {
+							static const long value = _GcdX<_Bx, _Ax % _Bx>::value;
+						};
 
-	//	// empty file
+						template<long _Ax> struct _GcdX<_Ax, 0> {
+							static const long value = _Ax;
+						};
+
+						template<long _Ax, long _Bx> struct _Gcd {
+							static const long value = _GcdX<_Ax, _Bx>::value;
+						};
+
+						template<> struct _Gcd<0, 0> {
+							static const long value = 1;
+						};
+
+						template<long _Ax> struct R {
+						// static const long value = _Ax;
+						};
+
+						template<class _R1>	struct Operation {
+							static const long _N1 = _R1::value;
+							typedef R<_Gcd<_N1, _N1>::value> value;
+						};
+
+
+						typedef Operation< R<1> >::value MYTYPE;
+					""", //
+			"""
+						// empty file
+					""" };
+
 	@Test
 	public void testRecursiveTemplateInstantiation_479138b() throws Exception {
 		// This is similar to 479138a, but the metaprogram additionally has
@@ -3100,23 +3635,28 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		checkBindings();
 	}
 
-	//	template<long _Ax> struct _GcdX {
-	//		static const long value = _GcdX<_Ax - 1>::value;
-	//	};
-	//
-	//	template<long _Ax> struct R {
-	//		static const long value = _Ax;
-	//	};
-	//
-	//	template<class _R1>	struct Operation {
-	//		static const long _N1 = _R1::value;
-	//		typedef R<_GcdX<_N1>::value> value;
-	//	};
-	//
-	//	typedef Operation< R<1> >::value MYTYPE;
+	private static final String[] testRecursiveTemplateInstantiation_479138c_data = new String[] { //
+			"""
+						template<long _Ax> struct _GcdX {
+							static const long value = _GcdX<_Ax - 1>::value;
+						};
 
-	//	// empty file
-	//	// special:allowRecursionBindings
+						template<long _Ax> struct R {
+							static const long value = _Ax;
+						};
+
+						template<class _R1>	struct Operation {
+							static const long _N1 = _R1::value;
+							typedef R<_GcdX<_N1>::value> value;
+						};
+
+						typedef Operation< R<1> >::value MYTYPE;
+					""", //
+			"""
+						// empty file
+						// special:allowRecursionBindings
+					""" };
+
 	@Test
 	public void testRecursiveTemplateInstantiation_479138c() throws Exception {
 		// This tests that a template metaprogram that doesn't terminate at all
@@ -3124,36 +3664,46 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		checkBindings();
 	}
 
-	//	template<int L> constexpr
-	//	auto Bar(char const (&val)[L]) -> int {
-	//		return 0;
-	//	}
-	//
-	//	template<int K>
-	//	auto Foo() -> int;
-	//
-	//	template<>
-	//	auto Foo<Bar("")>() -> int {
-	//		return 1;
-	//	}
+	private static final String[] testStackOverflow_462764_data = new String[] { //
+			"""
+						template<int L> constexpr
+						auto Bar(char const (&val)[L]) -> int {
+							return 0;
+						}
 
-	//	// empty file
+						template<int K>
+						auto Foo() -> int;
+
+						template<>
+						auto Foo<Bar("")>() -> int {
+							return 1;
+						}
+					""", //
+			"""
+						// empty file
+					""" };
+
 	@Test
 	public void testStackOverflow_462764() throws Exception {
 		checkBindings();
 	}
 
-	//	template <typename>
-	//	struct base {
-	//		constexpr base() {}
-	//	};
-	//
-	//	template <typename T>
-	//	struct derived : base<T> {
-	//		constexpr derived() : base<T>() {}
-	//	};
+	private static final String[] testSerializationOfUnknownConstructor_490475_data = new String[] { //
+			"""
+						template <typename>
+						struct base {
+							constexpr base() {}
+						};
 
-	//	derived<int> waldo;
+						template <typename T>
+						struct derived : base<T> {
+							constexpr derived() : base<T>() {}
+						};
+					""", //
+			"""
+						derived<int> waldo;
+					""" };
+
 	@Test
 	public void testSerializationOfUnknownConstructor_490475() throws Exception {
 		IASTName waldoName = findName("waldo", 5);
@@ -3167,199 +3717,244 @@ public abstract class IndexCPPTemplateResolutionTest extends IndexBindingResolut
 		((ICPPConstructor) constructor).getConstructorChainExecution(waldoName);
 	}
 
-	//	template <typename F>
-	//	struct S {
-	//	    F f;
-	//	};
-	//
-	//	template <typename F>
-	//	auto foo(F f) -> decltype(S<F>{f});
+	private static final String[] testBracedInitList_490475_data = new String[] { //
+			"""
+						template <typename F>
+						struct S {
+						    F f;
+						};
 
-	//	void bar() {
-	//	    foo([]{});
-	//	}
+						template <typename F>
+						auto foo(F f) -> decltype(S<F>{f});
+					""", //
+			"""
+						void bar() {
+						    foo([]{});
+						}
+					""" };
+
 	@Test
 	public void testBracedInitList_490475() throws Exception {
 		checkBindings();
 	}
 
-	//	struct Cat { void meow(); };
-	//	struct Dog { void woof(); };
+	private static final String[] testUnqualifiedFunctionCallInTemplate_402498_data = new String[] { //
+			"""
+						struct Cat { void meow(); };
+						struct Dog { void woof(); };
+					""", //
+			"""
+						template <typename T>
+						Dog bar(T);
 
-	//	template <typename T>
-	//	Dog bar(T);
-	//
-	//	template <typename T>
-	//	auto foo(T t) -> decltype(bar(t));
-	//
-	//	Cat bar(int);
-	//
-	//	int main() {
-	//		auto x = foo(0);
-	//		x.woof();
-	//	}
+						template <typename T>
+						auto foo(T t) -> decltype(bar(t));
+
+						Cat bar(int);
+
+						int main() {
+							auto x = foo(0);
+							x.woof();
+						}
+					""" };
+
 	@Test
 	public void testUnqualifiedFunctionCallInTemplate_402498() throws Exception {
 		checkBindings();
 	}
 
-	//	template<typename T> struct traits;
+	private static final String[] testRegression_402498_data = new String[] { //
+			"""
+						template<typename T> struct traits;
+					""", //
+			"""
+						template <typename> struct M;
 
-	//	template <typename> struct M;
-	//
-	//	template<typename T>
-	//	struct traits<M<T>> {
-	//	  typedef T type;
-	//	};
-	//
-	//	typedef traits<M<int>>::type waldo;  // ERROR
+						template<typename T>
+						struct traits<M<T>> {
+						  typedef T type;
+						};
+
+						typedef traits<M<int>>::type waldo;  // ERROR
+					""" };
+
 	@Test
 	public void testRegression_402498() throws Exception {
 		checkBindings();
 	}
 
-	//	template <typename Iterator>
-	//	struct iterator_traits {
-	//	    typedef typename Iterator::value_type value_type;
-	//	};
-	//
-	//	template <typename I>
-	//	struct normal;
-	//
-	//	template <typename T>
-	//	struct normal<T*> {
-	//	    typedef T value_type;
-	//	};
+	private static final String[] testRegression_516338_data = new String[] { //
+			"""
+						template <typename Iterator>
+						struct iterator_traits {
+						    typedef typename Iterator::value_type value_type;
+						};
 
-	//	template <class Iterator>
-	//	struct iterator_value {
-	//	    typedef typename iterator_traits<Iterator>::value_type type;
-	//	};
-	//
-	//	template <typename BidiIter, typename RegexTraits = typename iterator_value<BidiIter>::type>
-	//	struct regex_compiler;
-	//
-	//	typedef normal<char*> Iter;
-	//
-	//	typedef regex_compiler<Iter> sregex_compiler;
-	//
-	//	template<typename Char>
-	//	struct xpression_linker;
-	//
-	//	template<typename BidiIter>
-	//	struct matchable_ex {
-	//	    typedef BidiIter iterator_type;
-	//	    typedef typename iterator_value<iterator_type>::type char_type;
-	//
-	//	    void link(xpression_linker<char_type>);
-	//	};
-	//
-	//	template<typename BidiIter>
-	//	struct sub_match {
-	//	    typedef typename iterator_value<BidiIter>::type value_type;
-	//	    operator value_type() const;
-	//	};
-	//
-	//	void waldo(char);
-	//
-	//	void foo(sub_match<Iter> w) {
-	//	    waldo(w);
-	//	}
+						template <typename I>
+						struct normal;
+
+						template <typename T>
+						struct normal<T*> {
+						    typedef T value_type;
+						};
+					""", //
+			"""
+						template <class Iterator>
+						struct iterator_value {
+						    typedef typename iterator_traits<Iterator>::value_type type;
+						};
+
+						template <typename BidiIter, typename RegexTraits = typename iterator_value<BidiIter>::type>
+						struct regex_compiler;
+
+						typedef normal<char*> Iter;
+
+						typedef regex_compiler<Iter> sregex_compiler;
+
+						template<typename Char>
+						struct xpression_linker;
+
+						template<typename BidiIter>
+						struct matchable_ex {
+						    typedef BidiIter iterator_type;
+						    typedef typename iterator_value<iterator_type>::type char_type;
+
+						    void link(xpression_linker<char_type>);
+						};
+
+						template<typename BidiIter>
+						struct sub_match {
+						    typedef typename iterator_value<BidiIter>::type value_type;
+						    operator value_type() const;
+						};
+
+						void waldo(char);
+
+						void foo(sub_match<Iter> w) {
+						    waldo(w);
+						}
+					""" };
+
 	@Test
 	public void testRegression_516338() throws Exception {
 		checkBindings();
 	}
 
-	//	struct Foo {
-	//	    char value[1];
-	//	    constexpr Foo() : value{0} {
-	//	        value[0] = 0;  // Indexer fails here.
-	//	    }
-	//	};
-	//	constexpr auto foo = Foo{};
+	private static final String[] testAssignmentToMemberArrayElement_514363_data = new String[] { //
+			"""
+						struct Foo {
+						    char value[1];
+						    constexpr Foo() : value{0} {
+						        value[0] = 0;  // Indexer fails here.
+						    }
+						};
+						constexpr auto foo = Foo{};
+					""", //
+			"""
+						// empty file
+					""" };
 
-	//	// empty file
 	@Test
 	public void testAssignmentToMemberArrayElement_514363() throws Exception {
 		checkBindings();
 	}
 
-	//	template <typename>
-	//	struct Outer {
-	//	    static struct {
-	//	        int field;
-	//	    } static_field;
-	//	};
-	//
-	//	auto waldo = Outer<int>::static_field;
+	private static final String[] testSpecializationOfAnonymousClass_528456_data = new String[] { //
+			"""
+						template <typename>
+						struct Outer {
+						    static struct {
+						        int field;
+						    } static_field;
+						};
 
-	//	int x = waldo.field;
+						auto waldo = Outer<int>::static_field;
+					""", //
+			"""
+						int x = waldo.field;
+					""" };
+
 	@Test
 	public void testSpecializationOfAnonymousClass_528456() throws Exception {
 		checkBindings();
 	}
 
-	//	// empty file
+	private static final String[] testConstexprInitListConstructor_519091_data = new String[] { //
+			"""
+						// empty file
+					""", //
+			"""
+						namespace std {
+						    template <class E>
+						    struct initializer_list {
+						        const E* array;
+						        int len;
+						        constexpr const E* begin() const { return array; }
+						        constexpr const E* end() const { return array + len; }
+						    };
+						}
+						template <typename Enum>
+						struct QFlags {
+						    int i;
+						    constexpr QFlags(std::initializer_list<Enum> flags)
+						         : i(initializer_list_helper(flags.begin(), flags.end())) {}
+						    constexpr static int initializer_list_helper(const Enum* it, const Enum* end) {
+						        return it == end ? 0 : (int(*it) | initializer_list_helper(it + 1, end));
+						    }
+						};
+						enum Option {
+						    ShowMessageBox = 0x02,
+						    Log = 0x04
+						};
+						struct MessageFunctionPrivate {
+						    QFlags<Option> Options{ShowMessageBox, Log};
+						};
+					""" };
 
-	//	namespace std {
-	//	    template <class E>
-	//	    struct initializer_list {
-	//	        const E* array;
-	//	        int len;
-	//	        constexpr const E* begin() const { return array; }
-	//	        constexpr const E* end() const { return array + len; }
-	//	    };
-	//	}
-	//	template <typename Enum>
-	//	struct QFlags {
-	//	    int i;
-	//	    constexpr QFlags(std::initializer_list<Enum> flags)
-	//	         : i(initializer_list_helper(flags.begin(), flags.end())) {}
-	//	    constexpr static int initializer_list_helper(const Enum* it, const Enum* end) {
-	//	        return it == end ? 0 : (int(*it) | initializer_list_helper(it + 1, end));
-	//	    }
-	//	};
-	//	enum Option {
-	//	    ShowMessageBox = 0x02,
-	//	    Log = 0x04
-	//	};
-	//	struct MessageFunctionPrivate {
-	//	    QFlags<Option> Options{ShowMessageBox, Log};
-	//	};
 	@Test
 	public void testConstexprInitListConstructor_519091() throws Exception {
 		checkBindings();
 	}
 
-	//	template <typename T> T&& declval();
-	//
-	//	template <typename Value, typename Func,
-	//	          typename Requires = decltype(declval<Func>()(declval<Value>()))>
-	//	void apply(Value, Func);
-	//
-	//	template <typename T>
-	//	void callInTemplateContext(int i) {
-	//	    return apply(i, [](int x) { return T(x); });
-	//	}
-	//
-	//	void consume(int);
-	//	void callInCpp1(int i);
+	private static final String[] testClassCastException_533216_data = new String[] { //
+			"""
+						template <typename T> T&& declval();
 
-	//	void callInCpp1(int i) {
-	//	    apply(i, &consume);
-	//	}
+						template <typename Value, typename Func,
+						          typename Requires = decltype(declval<Func>()(declval<Value>()))>
+						void apply(Value, Func);
+
+						template <typename T>
+						void callInTemplateContext(int i) {
+						    return apply(i, [](int x) { return T(x); });
+						}
+
+						void consume(int);
+						void callInCpp1(int i);
+					""", //
+			"""
+						void callInCpp1(int i) {
+						    apply(i, &consume);
+						}
+					""" };
+
 	@Test
 	public void testClassCastException_533216() throws Exception {
 		checkBindings();
 	}
 
-	//	template <int N>
-	//	struct array {};
-	//
-	//	template <class... Ts>
-	//	auto make_array(Ts... ts) -> array<sizeof...(ts)>;
+	private static final String[] testRecursion_535548_data = new String[] { //
+			"""
+						template <int N>
+						struct array {};
 
-	//	auto x = make_array(2);
+						template <class... Ts>
+						auto make_array(Ts... ts) -> array<sizeof...(ts)>;
+					""", //
+			"""
+						auto x = make_array(2);
+					""" };
+
 	@Test
 	public void testRecursion_535548() throws Exception {
 		checkBindings();

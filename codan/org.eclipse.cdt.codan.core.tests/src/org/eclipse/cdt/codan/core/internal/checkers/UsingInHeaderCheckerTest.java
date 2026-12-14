@@ -36,46 +36,58 @@ public class UsingInHeaderCheckerTest extends CheckerTestCase {
 		return true;
 	}
 
-	//using namespace std;
-	//class Foo {
-	//public:
-	//void bar() {
-	//}
-	//};
+	private static final String testUsingInGlobalNamespace_data = """
+			using namespace std;
+			class Foo {
+			public:
+			void bar() {
+			}
+			};
+			""";
+
 	public void testUsingInGlobalNamespace() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(1, ERR_ID);
 	}
 
-	//namespace GLOBAL {
-	//using namespace std;
-	//}
-	//class Foo {
-	//public:
-	//void bar() {
-	//}
-	//};
+	private static final String testUsingInNamespace_data = """
+			namespace GLOBAL {
+			using namespace std;
+			}
+			class Foo {
+			public:
+			void bar() {
+			}
+			};
+			""";
+
 	public void testUsingInNamespace() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(2, ERR_ID);
 	}
 
-	//class Foo {
-	//public:
-	//void bar() {
-	//}
-	//};
+	private static final String testWithoutUsing_data = """
+			class Foo {
+			public:
+			void bar() {
+			}
+			};
+			""";
+
 	public void testWithoutUsing() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrorsOfKind(ERR_ID);
 	}
 
-	//class Foo {
-	//public:
-	//void bar() {
-	//using namespace std;
-	//}
-	//};
+	private static final String testUsingInFunctionDeclaration_data = """
+			class Foo {
+			public:
+			void bar() {
+			using namespace std;
+			}
+			};
+			""";
+
 	public void testUsingInFunctionDeclaration() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrorsOfKind(ERR_ID);

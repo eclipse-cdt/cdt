@@ -30,10 +30,13 @@ public class CTypeHierarchyTest extends TypeHierarchyBaseTest {
 		return suite(CTypeHierarchyTest.class);
 	}
 
-	// enum E1 {e1, e2};
-	// typedef enum E2 {e3, e4} TE2;
-	// enum E3 {e5, e6};
-	// typedef enum E3 TE3;
+	private static final String testEnumC_data = """
+			 enum E1 {e1, e2};
+			 typedef enum E2 {e3, e4} TE2;
+			 enum E3 {e5, e6};
+			 typedef enum E3 TE3;
+			""";
+
 	public void testEnumC() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "enum.c", content);
@@ -66,10 +69,13 @@ public class CTypeHierarchyTest extends TypeHierarchyBaseTest {
 		checkMethodTable(new String[] { "e5", "e6" });
 	}
 
-	// enum E1 {e1, e2};
-	// typedef enum E2 {e3, e4} TE2;
-	// enum E3 {e5, e6};
-	// typedef enum E3 TE3;
+	private static final String testEnumCFromMember_data = """
+			 enum E1 {e1, e2};
+			 typedef enum E2 {e3, e4} TE2;
+			 enum E3 {e5, e6};
+			 typedef enum E3 TE3;
+			""";
+
 	public void testEnumCFromMember() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "enummem.c", content);
@@ -102,10 +108,13 @@ public class CTypeHierarchyTest extends TypeHierarchyBaseTest {
 		checkMethodTable(new String[] { "e5", "e6" });
 	}
 
-	// enum E1 {e1, e2};
-	// typedef enum E2 {e3, e4} TE2;
-	// enum E3 {e5, e6};
-	// typedef E3 TE3;
+	private static final String testEnumCPP_data = """
+			 enum E1 {e1, e2};
+			 typedef enum E2 {e3, e4} TE2;
+			 enum E3 {e5, e6};
+			 typedef E3 TE3;
+			""";
+
 	public void testEnumCPP() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "enum.cpp", content);
@@ -138,10 +147,13 @@ public class CTypeHierarchyTest extends TypeHierarchyBaseTest {
 		checkMethodTable(new String[] { "e5", "e6" });
 	}
 
-	// enum E1 {e1, e2};
-	// typedef enum E2 {e3, e4} TE2;
-	// enum E3 {e5, e6};
-	// typedef E3 TE3;
+	private static final String testEnumCPPFromMember_data = """
+			 enum E1 {e1, e2};
+			 typedef enum E2 {e3, e4} TE2;
+			 enum E3 {e5, e6};
+			 typedef E3 TE3;
+			""";
+
 	public void testEnumCPPFromMember() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "enummem.cpp", content);
@@ -174,18 +186,21 @@ public class CTypeHierarchyTest extends TypeHierarchyBaseTest {
 		checkMethodTable(new String[] { "e5", "e6" });
 	}
 
-	// struct S1 {
-	//    int a1;
-	//    int b1;
-	// };
-	// typedef struct S2 {
-	//    int a2;
-	//    int b2;
-	// } S2;
-	// typedef struct S3 {
-	//    int a3;
-	//    int b3;
-	// } T3;
+	private static final String testStructC_data = """
+			 struct S1 {
+			    int a1;
+			    int b1;
+			 };
+			 typedef struct S2 {
+			    int a2;
+			    int b2;
+			 } S2;
+			 typedef struct S3 {
+			    int a3;
+			    int b3;
+			 } T3;
+			""";
+
 	public void testStructC() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "struct.c", content);
@@ -232,14 +247,17 @@ public class CTypeHierarchyTest extends TypeHierarchyBaseTest {
 		checkMethodTable(new String[0]);
 	}
 
-	// struct S1 {
-	//    int a1;
-	//    int b1;
-	// };
-	// typedef struct S3 {
-	//    int a3;
-	//    int b3;
-	// } T3;
+	private static final String testStructCFromMember_data = """
+			 struct S1 {
+			    int a1;
+			    int b1;
+			 };
+			 typedef struct S3 {
+			    int a3;
+			    int b3;
+			 } T3;
+			""";
+
 	public void testStructCFromMember() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "structmem.c", content);
@@ -262,18 +280,21 @@ public class CTypeHierarchyTest extends TypeHierarchyBaseTest {
 		checkMethodTable(new String[] { "a3 : int", "b3 : int" });
 	}
 
-	// struct S1 {
-	//    int a1;
-	//    int b1;
-	// };
-	// typedef struct S2 {
-	//    int a2;
-	//    int b2;
-	// } S2;
-	// typedef struct S3 {
-	//    int a3;
-	//    int b3;
-	// } T3;
+	private static final String testStructCPP_data = """
+			 struct S1 {
+			    int a1;
+			    int b1;
+			 };
+			 typedef struct S2 {
+			    int a2;
+			    int b2;
+			 } S2;
+			 typedef struct S3 {
+			    int a3;
+			    int b3;
+			 } T3;
+			""";
+
 	public void testStructCPP() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "struct.cpp", content);
@@ -320,14 +341,17 @@ public class CTypeHierarchyTest extends TypeHierarchyBaseTest {
 		checkMethodTable(new String[0]);
 	}
 
-	// struct S1 {
-	//    int a1;
-	//    int b1;
-	// };
-	// typedef struct S3 {
-	//    int a3;
-	//    int b3;
-	// } T3;
+	private static final String testStructCPPFromMember_data = """
+			 struct S1 {
+			    int a1;
+			    int b1;
+			 };
+			 typedef struct S3 {
+			    int a3;
+			    int b3;
+			 } T3;
+			""";
+
 	public void testStructCPPFromMember() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "structmem.cpp", content);
@@ -350,18 +374,21 @@ public class CTypeHierarchyTest extends TypeHierarchyBaseTest {
 		checkMethodTable(new String[] { "a3 : int", "b3 : int" });
 	}
 
-	// union U1 {
-	//    int a1;
-	//    char b1;
-	// };
-	// typedef union U2 {
-	//    int a2;
-	//    int b2;
-	// } U2;
-	// typedef union U3 {
-	//    int a3;
-	//    int b3;
-	// } T3;
+	private static final String testUnionC_data = """
+			 union U1 {
+			    int a1;
+			    char b1;
+			 };
+			 typedef union U2 {
+			    int a2;
+			    int b2;
+			 } U2;
+			 typedef union U3 {
+			    int a3;
+			    int b3;
+			 } T3;
+			""";
+
 	public void testUnionC() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "union.c", content);
@@ -408,10 +435,13 @@ public class CTypeHierarchyTest extends TypeHierarchyBaseTest {
 		checkMethodTable(new String[0]);
 	}
 
-	// union U1 {
-	//    int a1;
-	//    char b1;
-	// };
+	private static final String testUnionCFromMember_data = """
+			 union U1 {
+			    int a1;
+			    char b1;
+			 };
+			""";
+
 	public void testUnionCFromMember() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "unionmem.c", content);
@@ -426,18 +456,21 @@ public class CTypeHierarchyTest extends TypeHierarchyBaseTest {
 		checkMethodTable(new String[] { "a1 : int", "b1 : char" });
 	}
 
-	// union U1 {
-	//    int a1;
-	//    int b1;
-	// };
-	// typedef union U2 {
-	//    int a2;
-	//    int b2;
-	// } U2;
-	// typedef union U3 {
-	//    int a3;
-	//    int b3;
-	// } T3;
+	private static final String testUnionCPP_data = """
+			 union U1 {
+			    int a1;
+			    int b1;
+			 };
+			 typedef union U2 {
+			    int a2;
+			    int b2;
+			 } U2;
+			 typedef union U3 {
+			    int a3;
+			    int b3;
+			 } T3;
+			""";
+
 	public void testUnionCPP() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "union.cpp", content);
@@ -484,18 +517,21 @@ public class CTypeHierarchyTest extends TypeHierarchyBaseTest {
 		checkMethodTable(new String[0]);
 	}
 
-	// union U1 {
-	//    int a1;
-	//    int b1;
-	// };
-	// typedef union U2 {
-	//    int a2;
-	//    int b2;
-	// } U2;
-	// typedef union U3 {
-	//    int a3;
-	//    int b3;
-	// } T3;
+	private static final String testUnionCPPFromMember_data = """
+			 union U1 {
+			    int a1;
+			    int b1;
+			 };
+			 typedef union U2 {
+			    int a2;
+			    int b2;
+			 } U2;
+			 typedef union U3 {
+			    int a3;
+			    int b3;
+			 } T3;
+			""";
+
 	public void testUnionCPPFromMember() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "unionmem.cpp", content);

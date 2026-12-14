@@ -36,11 +36,14 @@ import org.junit.jupiter.api.Test;
  */
 public class FaultToleranceTests extends AST2TestBase {
 
-	// typedef int tint;
-	// struct X {
-	//    int a;
-	// }
-	// tint b;
+	private static final String testCompositeTypeWithoutSemi_data = """
+			 typedef int tint;
+			 struct X {
+			    int a;
+			 }
+			 tint b;
+			""";
+
 	@Test
 	public void testCompositeTypeWithoutSemi() throws Exception {
 		final String comment = getAboveComment();
@@ -52,11 +55,14 @@ public class FaultToleranceTests extends AST2TestBase {
 		}
 	}
 
-	// typedef int tint;
-	// struct X {
-	//    int a;
-	// } c
-	// tint b;
+	private static final String testCompositeTypeWithDtorWithoutSemi_data = """
+			 typedef int tint;
+			 struct X {
+			    int a;
+			 } c
+			 tint b;
+			""";
+
 	@Test
 	public void testCompositeTypeWithDtorWithoutSemi() throws Exception {
 		final String comment = getAboveComment();
@@ -70,9 +76,12 @@ public class FaultToleranceTests extends AST2TestBase {
 		}
 	}
 
-	// typedef int tint;
-	// int a
-	// tint b;
+	private static final String testVariableWithoutSemi_data = """
+			 typedef int tint;
+			 int a
+			 tint b;
+			""";
+
 	@Test
 	public void testVariableWithoutSemi() throws Exception {
 		final String comment = getAboveComment();
@@ -85,9 +94,12 @@ public class FaultToleranceTests extends AST2TestBase {
 		}
 	}
 
-	// typedef int tint;
-	// int a()
-	// tint b;
+	private static final String testPrototypeWithoutSemi_data = """
+			 typedef int tint;
+			 int a()
+			 tint b;
+			""";
+
 	@Test
 	public void testPrototypeWithoutSemi() throws Exception {
 		final String comment = getAboveComment();
@@ -100,10 +112,13 @@ public class FaultToleranceTests extends AST2TestBase {
 		}
 	}
 
-	// void f() {
-	//   int a= 1
-	// 	 f()
-	// }
+	private static final String testExpressionWithoutSemi_314593_data = """
+			 void f() {
+			   int a= 1
+			 	 f()
+			 }
+			""";
+
 	@Test
 	public void testExpressionWithoutSemi_314593() throws Exception {
 		final String comment = getAboveComment();
@@ -119,8 +134,11 @@ public class FaultToleranceTests extends AST2TestBase {
 		}
 	}
 
-	// struct X {
-	//   int a;
+	private static final String testIncompleteCompositeType_data = """
+			 struct X {
+			   int a;
+			""";
+
 	@Test
 	public void testIncompleteCompositeType() throws Exception {
 		final String comment = getAboveComment();
@@ -133,8 +151,11 @@ public class FaultToleranceTests extends AST2TestBase {
 		}
 	}
 
-	// void func() {
-	//   int a;
+	private static final String testIncompleteFunctionDefinition_data = """
+			 void func() {
+			   int a;
+			""";
+
 	@Test
 	public void testIncompleteFunctionDefinition() throws Exception {
 		final String comment = getAboveComment();
@@ -147,8 +168,11 @@ public class FaultToleranceTests extends AST2TestBase {
 		}
 	}
 
-	// namespace ns {
-	//   int a;
+	private static final String testIncompleteNamespace_data = """
+			 namespace ns {
+			   int a;
+			""";
+
 	@Test
 	public void testIncompleteNamespace() throws Exception {
 		final String comment = getAboveComment();
@@ -159,8 +183,11 @@ public class FaultToleranceTests extends AST2TestBase {
 		IASTSimpleDeclaration sdecl = getDeclaration(ns, 0);
 	}
 
-	// extern "C" {
-	//   int a;
+	private static final String testIncompleteLinkageSpec_data = """
+			 extern "C" {
+			   int a;
+			""";
+
 	@Test
 	public void testIncompleteLinkageSpec() throws Exception {
 		final String comment = getAboveComment();
@@ -171,9 +198,12 @@ public class FaultToleranceTests extends AST2TestBase {
 		IASTSimpleDeclaration sdecl = getDeclaration(ls, 0);
 	}
 
-	// void test() {
-	//    int a= offsetof(struct mystruct, singlechar);
-	// }
+	private static final String testRangeOfProblemNode_Bug238151_data = """
+			 void test() {
+			    int a= offsetof(struct mystruct, singlechar);
+			 }
+			""";
+
 	@Test
 	public void testRangeOfProblemNode_Bug238151() throws Exception {
 		final String comment = getAboveComment();
@@ -185,11 +215,14 @@ public class FaultToleranceTests extends AST2TestBase {
 		}
 	}
 
-	// int f(){
-	//    if( 12 A )
-	//       return -1;
-	//    int v;
-	// }
+	private static final String testProblemInIfExpression_Bug100321_data = """
+			 int f(){
+			    if( 12 A )
+			       return -1;
+			    int v;
+			 }
+			""";
+
 	@Test
 	public void testProblemInIfExpression_Bug100321() throws Exception {
 		final String comment = getAboveComment();
@@ -203,9 +236,12 @@ public class FaultToleranceTests extends AST2TestBase {
 		}
 	}
 
-	// _MYMACRO_ myType foo();
-	// _MYMACRO_ myType foo() {}
-	// extern void foo2() _MYMACRO_;
+	private static final String testUndefinedMacrosInFunctionDeclarations_Bug234085_data = """
+			 _MYMACRO_ myType foo();
+			 _MYMACRO_ myType foo() {}
+			 extern void foo2() _MYMACRO_;
+			""";
+
 	@Test
 	public void testUndefinedMacrosInFunctionDeclarations_Bug234085() throws Exception {
 		final String comment = getAboveComment();
@@ -235,8 +271,11 @@ public class FaultToleranceTests extends AST2TestBase {
 		}
 	}
 
-	// enum _T { I J, K }; // missing comma
-	// int i;
+	private static final String testEnumProblem_data = """
+			 enum _T { I J, K }; // missing comma
+			 int i;
+			""";
+
 	@Test
 	public void testEnumProblem() throws Exception {
 		final String comment = getAboveComment();
@@ -250,10 +289,13 @@ public class FaultToleranceTests extends AST2TestBase {
 		}
 	}
 
-	// class A {
-	//    enum _T { I J, K }; // missing comma
-	//    int i;
-	// };
+	private static final String testEnumError_Bug72685_data = """
+			 class A {
+			    enum _T { I J, K }; // missing comma
+			    int i;
+			 };
+			""";
+
 	@Test
 	public void testEnumError_Bug72685() throws Exception {
 		final String comment = getAboveComment();
@@ -266,11 +308,14 @@ public class FaultToleranceTests extends AST2TestBase {
 		assertEquals("int i;", s.getRawSignature());
 	}
 
-	//	#define XX() .
-	//	int c;
-	//	XX(
-	//	);
-	//	int d;
+	private static final String testErrorRecovery_273759_data = """
+				#define XX() .
+				int c;
+				XX(
+				);
+				int d;
+			""";
+
 	@Test
 	public void testErrorRecovery_273759() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), ParserLanguage.C, ScannerKind.STD, false);
@@ -284,37 +329,40 @@ public class FaultToleranceTests extends AST2TestBase {
 		s = getDeclaration(tu, 2);
 	}
 
-	//	    TINT* f(TINT* p) {
-	//	    TINT* f1(TINT* p) {
-	//	    TINT* f2(TINT* p) {
-	//	    TINT* f3(TINT* p) {
-	//	    TINT* f4(TINT* p) {
-	//	    TINT* f5(TINT* p) {
-	//	    TINT* f6(TINT* p) {
-	//	    TINT* f7(TINT* p) {
-	//	    TINT* f8(TINT* p) {
-	//	    TINT* f9(TINT* p) {
-	//	    TINT* f10(TINT* p) {
-	//	    TINT* f11(TINT* p) {
-	//	    TINT* f12(TINT* p) {
-	//	    TINT* f13(TINT* p) {
-	//	    TINT* f14(TINT* p) {
-	//	    TINT* f15(TINT* p) {
-	//	    TINT* f16(TINT* p) {
-	//	    TINT* f17(TINT* p) {
-	//	    TINT* f18(TINT* p) {
-	//	    TINT* f19(TINT* p) {
-	//	    TINT* f20(TINT* p) {
-	//	    TINT* f21(TINT* p) {
-	//	    TINT* f22(TINT* p) {
-	//	    TINT* f23(TINT* p) {
-	//	    TINT* f24(TINT* p) {
-	//	    TINT* f25(TINT* p) {
-	//	    TINT* f26(TINT* p) {
-	//	    TINT* f27(TINT* p) {
-	//	    TINT* f28(TINT* p) {
-	//	    TINT* f29(TINT* p) {
-	//	    }
+	private static final String testPerformanceIssue_364108_data = """
+				    TINT* f(TINT* p) {
+				    TINT* f1(TINT* p) {
+				    TINT* f2(TINT* p) {
+				    TINT* f3(TINT* p) {
+				    TINT* f4(TINT* p) {
+				    TINT* f5(TINT* p) {
+				    TINT* f6(TINT* p) {
+				    TINT* f7(TINT* p) {
+				    TINT* f8(TINT* p) {
+				    TINT* f9(TINT* p) {
+				    TINT* f10(TINT* p) {
+				    TINT* f11(TINT* p) {
+				    TINT* f12(TINT* p) {
+				    TINT* f13(TINT* p) {
+				    TINT* f14(TINT* p) {
+				    TINT* f15(TINT* p) {
+				    TINT* f16(TINT* p) {
+				    TINT* f17(TINT* p) {
+				    TINT* f18(TINT* p) {
+				    TINT* f19(TINT* p) {
+				    TINT* f20(TINT* p) {
+				    TINT* f21(TINT* p) {
+				    TINT* f22(TINT* p) {
+				    TINT* f23(TINT* p) {
+				    TINT* f24(TINT* p) {
+				    TINT* f25(TINT* p) {
+				    TINT* f26(TINT* p) {
+				    TINT* f27(TINT* p) {
+				    TINT* f28(TINT* p) {
+				    TINT* f29(TINT* p) {
+				    }
+			""";
+
 	@Test
 	public void testPerformanceIssue_364108() throws Exception {
 		final String comment = getAboveComment();

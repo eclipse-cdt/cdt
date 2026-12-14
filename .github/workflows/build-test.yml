@@ -15,10 +15,10 @@ jobs:
     timeout-minutes: 120
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
       with:
         fetch-depth: 0
-    - uses: dorny/paths-filter@v3
+    - uses: dorny/paths-filter@v4
       id: filter
       if: github.event_name != 'schedule'
       with:
@@ -37,11 +37,12 @@ jobs:
           docs:
             - 'doc/org.eclipse.cdt.doc.user/**'
     - name: Set up JDK 25
-      uses: actions/setup-java@v4
+      uses: actions/setup-java@v6
       with:
         java-version: '25'
         distribution: 'temurin'
         cache: maven
+        problem-matcher: true
     - name: Set up Maven
       uses: stCarolas/setup-maven@v5
       with:
@@ -67,7 +68,7 @@ jobs:
           -Dindexer.timeout=300 \
           -Dsurefire.rerunFailingTestsCount=3
     - name: Upload Logs
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       if: success() || failure()
       with:
         name: Detailed Logs
@@ -77,7 +78,7 @@ jobs:
       run: |
         cp ${{ github.event_path }} event.json
     - name: Upload Test Results
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       if: success() || failure()
       with:
         name: test-results
@@ -91,7 +92,7 @@ jobs:
         cd docs/user
         unzip ../../releng/org.eclipse.cdt.repo/target/repository/plugins/org.eclipse.cdt.doc.user_*.jar
     - name: Upload Docs
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       if: (success() || failure()) && steps.filter.outputs.docs
       with:
         name: docs

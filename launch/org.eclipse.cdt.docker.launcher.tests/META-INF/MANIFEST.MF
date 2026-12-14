@@ -26,4 +26,4 @@ Bundle-Vendor: %providerName
 Bundle-RequiredExecutionEnvironment: JavaSE-17
 Automatic-Module-Name: org.eclipse.cdt.docker.launcher.test
 Bundle-Localization: plugin
-Import-Package: org.junit.jupiter.api;version="5.7.0"
+Import-Package: org.junit.jupiter.api;version="[5.7.0,6.0.0)"

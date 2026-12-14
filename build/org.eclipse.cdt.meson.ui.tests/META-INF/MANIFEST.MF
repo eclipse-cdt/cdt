@@ -19,8 +19,8 @@ Require-Bundle: org.eclipse.cdt.meson.core;bundle-version="[1.2.300,2)",
  org.eclipse.ui.views;bundle-version="[3.12.600,4)",
  org.eclipse.ui.views.properties.tabbed;bundle-version="[3.10.400,4)",
  org.hamcrest;bundle-version="[3.0.0,4.0.0)"
-Import-Package: org.assertj.core.api;version="1.7.1",
- org.junit.jupiter.api;version="5.7.1",
- org.junit.jupiter.api.extension;version="5.7.1"
+Import-Package: org.assertj.core.api;version="[3.0.0,4.0.0)",
+ org.junit.jupiter.api;version="[5.7.1,6.0.0)",
+ org.junit.jupiter.api.extension;version="[5.7.1,6.0.0)"
 Automatic-Module-Name: org.eclipse.cdt.meson.ui.tests
 Bundle-Localization: plugin

@@ -16,7 +16,7 @@
 
 	<groupId>org.eclipse.cdt</groupId>
 	<artifactId>cdt-parent</artifactId>
-	<version>12.8.0-SNAPSHOT</version>
+	<version>13.0.0-SNAPSHOT</version>
 	<packaging>pom</packaging>
 	<name>CDT Parent</name>
 
@@ -26,7 +26,7 @@
 		<cbi-plugins.version>1.5.2</cbi-plugins.version>
 		<sonar.core.codeCoveragePlugin>jacoco</sonar.core.codeCoveragePlugin>
 		<cdt-site>https://ci.eclipse.org/cdt/job/cdt/job/main/lastSuccessfulBuild/artifact/releng/org.eclipse.cdt.repo/target/repository</cdt-site>
-		<simrel-site>https://download.eclipse.org/staging/2026-12/</simrel-site>
+		<simrel-site>https://download.eclipse.org/staging/2027-03/</simrel-site>
 		<repo-path>tools/cdt/builds/master/nightly</repo-path>
 		<sonar.dynamicAnalysis>reuseReports</sonar.dynamicAnalysis>
 		<sonar.jacoco.reportPath>${project.basedir}/../../target/jacoco.exec</sonar.jacoco.reportPath>
@@ -53,7 +53,7 @@
 		<compare-version-with-baselines.skip>true</compare-version-with-baselines.skip>
 		<replace-version-with-baselines.mode>disable</replace-version-with-baselines.mode>
 		<replace-version-with-baselines.replace>none</replace-version-with-baselines.replace>
-		<releaseNumberCDT>12.8.0</releaseNumberCDT>
+		<releaseNumberCDT>13.0.0</releaseNumberCDT>
 		<!--
 			Valid options: error, warning, and ignore
 			jgit.dirtyWorkingTree checking was added as of Tycho 0.19.0

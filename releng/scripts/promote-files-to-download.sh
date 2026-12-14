@@ -29,6 +29,7 @@ $ECHO $SCP ./releng/download/releases/12.3/* "${SSHUSER}:${DOWNLOAD}/releases/12
 $ECHO $SCP ./releng/download/releases/12.4/* "${SSHUSER}:${DOWNLOAD}/releases/12.4/"
 $ECHO $SCP ./releng/download/releases/12.5/* "${SSHUSER}:${DOWNLOAD}/releases/12.5/"
 $ECHO $SCP ./releng/download/releases/12.6/* "${SSHUSER}:${DOWNLOAD}/releases/12.6/"
+$ECHO $SCP ./releng/download/releases/12.7/* "${SSHUSER}:${DOWNLOAD}/releases/12.7/"
 
 $ECHO $SSH mkdir -p "${DOWNLOAD}/releases/cdt-lsp-latest/"
 $ECHO $SCP ./releng/download/releases/cdt-lsp-latest/* "${SSHUSER}:${DOWNLOAD}/releases/cdt-lsp-latest/"
@@ -41,6 +42,7 @@ $ECHO $SCP ./releng/download/releases/cdt-lsp-3.4/* "${SSHUSER}:${DOWNLOAD}/rele
 $ECHO $SCP ./releng/download/releases/cdt-lsp-3.5/* "${SSHUSER}:${DOWNLOAD}/releases/cdt-lsp-3.5/"
 $ECHO $SCP ./releng/download/releases/cdt-lsp-3.6/* "${SSHUSER}:${DOWNLOAD}/releases/cdt-lsp-3.6/"
 $ECHO $SCP ./releng/download/releases/cdt-lsp-3.7/* "${SSHUSER}:${DOWNLOAD}/releases/cdt-lsp-3.7/"
+$ECHO $SCP ./releng/download/releases/cdt-lsp-3.8/* "${SSHUSER}:${DOWNLOAD}/releases/cdt-lsp-3.8/"
 
 # Issue #235 - some of the old archived releases had bad composites. For those
 # ones we started maintaining the files here as it was the easiest way to edit

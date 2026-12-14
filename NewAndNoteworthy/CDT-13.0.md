@@ -15,6 +15,12 @@ In addition to changes in CDT's own repo, please see the [changelog of CDT LSP](
 
 Please see [CHANGELOG-API](CHANGELOG-API.md) for details on the breaking API changes in this release as well as future planned API changes.
 
+### DSF UI no longer uses ICU4J
+
+`org.eclipse.cdt.dsf.ui` now formats labels with `java.text.MessageFormat` instead of ICU4J, and the `MessageFormat` methods of `LabelText` changed their signature accordingly.
+Extenders providing their own label format patterns may need to adjust them: a single apostrophe now starts quoted text, and on Java 17 and 21 a `#` inside a `choice` sub-pattern must be quoted as `'#'`.
+See [CHANGELOG-API](CHANGELOG-API.md#dsf-ui-no-longer-uses-icu4j-for-message-formatting) for details.
+
 # Noteworthy Issues and Pull Requests
 
 See [Noteworthy issues and PRs](https://github.com/eclipse-cdt/cdt/issues?q=is%3Aclosed+label%3Anoteworthy+milestone%3A12.8.0) for this release in the issue/PR tracker.

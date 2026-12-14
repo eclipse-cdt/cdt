@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2007, 2009 Wind River Systems and others.
+ * Copyright (c) 2007, 2026 Wind River Systems and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -13,14 +13,13 @@
  *******************************************************************************/
 package org.eclipse.cdt.dsf.ui.viewmodel.properties;
 
+import java.text.MessageFormat;
 import java.util.Map;
 
 import org.eclipse.cdt.dsf.internal.ui.DsfUIPlugin;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.debug.internal.ui.viewers.model.provisional.ILabelUpdate;
-
-import com.ibm.icu.text.MessageFormat;
 
 /**
  * The text attribute of a label.  It uses a message format string in order to
@@ -62,7 +61,22 @@ public class LabelText extends LabelAttribute {
 	 * @param propertyNames
 	 */
 	public LabelText(String formatPattern, String[] propertyNames) {
-		this(new MessageFormat(formatPattern), propertyNames);
+		this(createMessageFormat(formatPattern), propertyNames);
+	}
+
+	/**
+	 * Creates the message format for the given pattern. An invalid pattern is
+	 * logged and, rather than failing the creation of the whole label provider,
+	 * results in a format that shows the pattern as-is.
+	 */
+	private static MessageFormat createMessageFormat(String formatPattern) {
+		try {
+			return new MessageFormat(formatPattern);
+		} catch (IllegalArgumentException e) {
+			DsfUIPlugin.log(new Status(IStatus.ERROR, DsfUIPlugin.PLUGIN_ID,
+					"Invalid label format pattern: " + formatPattern, e)); //$NON-NLS-1$
+			return new MessageFormat("'" + formatPattern.replace("'", "''") + "'"); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$ //$NON-NLS-4$
+		}
 	}
 
 	public LabelText(MessageFormat format, String[] propertyNames) {

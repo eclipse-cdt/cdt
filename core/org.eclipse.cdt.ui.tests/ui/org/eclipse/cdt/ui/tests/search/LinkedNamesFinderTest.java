@@ -71,14 +71,17 @@ public class LinkedNamesFinderTest extends AST2TestBase {
 		assertEquals(expected, code.substring(offset, offset + expected.length()));
 	}
 
-	//	class A {
-	//	public:
-	//	  void m(int x);
-	//	  void m(int x, int y);
-	//	};
-	//
-	//	void A::m(int x) {}
-	//	void A::m(int x, int y) {}
+	private static final String testMethodParameter_data = """
+				class A {
+				public:
+				  void m(int x);
+				  void m(int x, int y);
+				};
+
+				void A::m(int x) {}
+				void A::m(int x, int y) {}
+			""";
+
 	@Test
 	public void testMethodParameter() throws Exception {
 		String code = getAboveComment();
@@ -88,16 +91,19 @@ public class LinkedNamesFinderTest extends AST2TestBase {
 		assertContents(code, regions[1].getOffset(), "x) {}");
 	}
 
-	//	class A {
-	//	public:
-	//    A();
-	//    A(int x);
-	//    ~A();
-	//	};
-	//
-	//	A::A() {}
-	//	A::A(int x) {}
-	//	A::~A() {}
+	private static final String testClass_data = """
+				class A {
+				public:
+			    A();
+			    A(int x);
+			    ~A();
+				};
+
+				A::A() {}
+				A::A(int x) {}
+				A::~A() {}
+			""";
+
 	@Test
 	public void testClass() throws Exception {
 		String code = getAboveComment();
@@ -119,21 +125,24 @@ public class LinkedNamesFinderTest extends AST2TestBase {
 		assertTrue(Arrays.equals(regions3, regions));
 	}
 
-	//	class A {
-	//	public:
-	//    virtual void m(int a);
-	//    virtual void m();
-	//	};
-	//
-	//	class B : public A {
-	//	public:
-	//    void m();
-	//	};
-	//
-	//	class C : public B {
-	//	public:
-	//    void m(int c);
-	//	};
+	private static final String testVirtualMethod_data = """
+				class A {
+				public:
+			    virtual void m(int a);
+			    virtual void m();
+				};
+
+				class B : public A {
+				public:
+			    void m();
+				};
+
+				class C : public B {
+				public:
+			    void m(int c);
+				};
+			""";
+
 	@Test
 	public void testVirtualMethod() throws Exception {
 		String code = getAboveComment();
@@ -147,10 +156,13 @@ public class LinkedNamesFinderTest extends AST2TestBase {
 		assertContents(code, regions[1].getOffset(), "m(int c)");
 	}
 
-	//	#ifndef GUARD //1
-	//	#define GUARD //2
-	//	// This is a GUARD test
-	//	#endif // GUARD
+	private static final String testIncludeGuards_data = """
+				#ifndef GUARD //1
+				#define GUARD //2
+				// This is a GUARD test
+				#endif // GUARD
+			""";
+
 	@Test
 	public void testIncludeGuards() throws Exception {
 		String code = getAboveComment();

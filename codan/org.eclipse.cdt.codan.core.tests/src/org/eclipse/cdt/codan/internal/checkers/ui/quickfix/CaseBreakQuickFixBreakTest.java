@@ -21,48 +21,57 @@ public class CaseBreakQuickFixBreakTest extends QuickFixTestCase {
 		return new CaseBreakQuickFixBreak();
 	}
 
-	//void func() {
-	//	int a;
-	//	switch(a) {
-	//	case 1:
-	//		hello();
-	//	case 2:
-	//		break;
-	//	}
-	//}
+	private static final String testSimpleCase_data = """
+			void func() {
+				int a;
+				switch(a) {
+				case 1:
+					hello();
+				case 2:
+					break;
+				}
+			}
+			""";
+
 	public void testSimpleCase() throws Exception {
 		loadcode(getAboveComment());
 		String result = runQuickFixOneFile();
 		assertContainedIn("break;\tcase 2:", result);
 	}
 
-	//void func() {
-	//	int a;
-	//	switch(a) {
-	//	case 1: {
-	//		hello();
-	//	}
-	//	default:
-	//	}
-	//}
+	private static final String testCompositeStatementCase_data = """
+			void func() {
+				int a;
+				switch(a) {
+				case 1: {
+					hello();
+				}
+				default:
+				}
+			}
+			""";
+
 	public void testCompositeStatementCase() throws Exception {
 		loadcode(getAboveComment());
 		String result = runQuickFixOneFile();
 		assertContainedIn("hello();\t\tbreak;", result);
 	}
 
-	//	int main() {
-	//		int a;
-	//		switch(a)
-	//		{
-	//			case 0:
-	//			{
-	//			}
-	//			default:
-	//				break;
-	//		}
-	//		return 0;
-	//	}
+	private static final String testNPE_bug363884_data = """
+				int main() {
+					int a;
+					switch(a)
+					{
+						case 0:
+						{
+						}
+						default:
+							break;
+					}
+					return 0;
+				}
+			""";
+
 	public void testNPE_bug363884() throws Exception {
 		loadcode(getAboveComment());
 		String result = runQuickFixOneFile();

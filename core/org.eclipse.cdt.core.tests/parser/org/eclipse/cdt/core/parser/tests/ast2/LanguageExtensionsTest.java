@@ -119,8 +119,11 @@ public class LanguageExtensionsTest extends AST2TestBase {
 		});
 	}
 
-	// parclass ExampleClass {
-	// };
+	private static final String testPOP_parclass_data = """
+			 parclass ExampleClass {
+			 };
+			""";
+
 	@Test
 	public void testPOP_parclass() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), POPCPPScannerExtensionConfiguration.getInstance(),
@@ -128,9 +131,12 @@ public class LanguageExtensionsTest extends AST2TestBase {
 		ICPPASTCompositeTypeSpecifier comp = getCompositeType(tu, 0);
 	}
 
-	// parclass Table {
-	//    void sort([in, out, size=n] int *data, int n);
-	// };
+	private static final String testPOP_marshallingData_data = """
+			 parclass Table {
+			    void sort([in, out, size=n] int *data, int n);
+			 };
+			""";
+
 	@Test
 	public void testPOP_marshallingData() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), POPCPPScannerExtensionConfiguration.getInstance(),
@@ -140,12 +146,15 @@ public class LanguageExtensionsTest extends AST2TestBase {
 		assertInstance(sd.getDeclarators()[0], IASTFunctionDeclarator.class);
 	}
 
-	//    parclass Bird {
-	//    	public:
-	//    		Bird(float P) @{ od.power(P);
-	//    		od.memory(100,60);
-	//    		od.protocol("socket http"); };
-	//    };
+	private static final String testPOP_objectDescriptor_data = """
+			    parclass Bird {
+			    	public:
+			    		Bird(float P) @{ od.power(P);
+			    		od.memory(100,60);
+			    		od.protocol("socket http"); };
+			    };
+			""";
+
 	@Test
 	public void testPOP_objectDescriptor() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), POPCPPScannerExtensionConfiguration.getInstance(),
@@ -155,8 +164,11 @@ public class LanguageExtensionsTest extends AST2TestBase {
 		assertInstance(sd.getDeclarators()[0], IASTFunctionDeclarator.class);
 	}
 
-	// @pack(Stack, Queue, List)
-	// int a();
+	private static final String testPOP_packDirective_data = """
+			 @pack(Stack, Queue, List)
+			 int a();
+			""";
+
 	@Test
 	public void testPOP_packDirective() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), POPCPPScannerExtensionConfiguration.getInstance(),
@@ -165,10 +177,13 @@ public class LanguageExtensionsTest extends AST2TestBase {
 		assertInstance(sd.getDeclarators()[0], IASTFunctionDeclarator.class);
 	}
 
-	// void test() {
-	// sizeof(int, 1);
-	// sizeof(int, 2, 2);
-	// }
+	private static final String testSizeofExtension_data = """
+			 void test() {
+			 sizeof(int, 1);
+			 sizeof(int, 2, 2);
+			 }
+			""";
+
 	@Test
 	public void testSizeofExtension() throws Exception {
 		IASTTranslationUnit tu = parseCWithExtension(getAboveComment(), SIZEOF_EXTENSION);
@@ -190,18 +205,21 @@ public class LanguageExtensionsTest extends AST2TestBase {
 		assertInstance(expr.getOperand(), IASTExpressionList.class);
 	}
 
-	//  asm volatile int a1() {
-	//     assembler code here
-	//  }
-	//  asm int a2() {
-	//     assembler code here
-	//  }
-	//  asm volatile a3(int) {
-	//     assembler code here
-	//  }
-	//  asm a4() {
-	//     assembler code here
-	//  }
+	private static final String testFunctionStyleAssembler_data = """
+			  asm volatile int a1() {
+			     assembler code here
+			  }
+			  asm int a2() {
+			     assembler code here
+			  }
+			  asm volatile a3(int) {
+			     assembler code here
+			  }
+			  asm a4() {
+			     assembler code here
+			  }
+			""";
+
 	@Test
 	public void testFunctionStyleAssembler() throws Exception {
 		IASTTranslationUnit tu = parseCWithExtension(getAboveComment(), FUNCTION_STYLE_ASM);
@@ -217,8 +235,11 @@ public class LanguageExtensionsTest extends AST2TestBase {
 		fdef = getDeclaration(tu, 3);
 	}
 
-	// /% a comment %/
-	// int a;
+	private static final String testSlashPercentComment_data = """
+			 /% a comment %/
+			 int a;
+			""";
+
 	@Test
 	public void testSlashPercentComment() throws Exception {
 		IASTTranslationUnit tu = parseCWithExtension(getAboveComment(), SLASH_PERCENT_COMMENT);

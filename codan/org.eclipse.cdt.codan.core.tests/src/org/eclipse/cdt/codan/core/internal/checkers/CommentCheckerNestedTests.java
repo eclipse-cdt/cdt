@@ -27,27 +27,36 @@ public class CommentCheckerNestedTests extends CheckerTestCase {
 		enableProblems(CommentChecker.COMMENT_NO_START);
 	}
 
-	//	void foo() {
-	//	  return; /* /* */ // error
-	//	}
+	private static final String testLineComment_data = """
+				void foo() {
+				  return; /* /* */ // error
+				}
+			""";
+
 	@Test
 	public void testLineComment() throws Exception {
 		checkSampleAbove();
 	}
 
-	//	void foo() {
-	//	  return; /*
-	//    /* // error
-	//    */
-	//	}
+	private static final String testLineComment2_data = """
+				void foo() {
+				  return; /*
+			    /* // error
+			    */
+				}
+			""";
+
 	@Test
 	public void testLineComment2() throws Exception {
 		checkSampleAbove();
 	}
 
-	//	void foo() {
-	//	  return; /* */
-	//	}
+	private static final String testNoLineComment_data = """
+				void foo() {
+				  return; /* */
+				}
+			""";
+
 	@Test
 	public void testNoLineComment() throws Exception {
 		checkSampleAbove();

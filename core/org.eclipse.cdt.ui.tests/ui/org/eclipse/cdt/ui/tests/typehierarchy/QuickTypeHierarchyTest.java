@@ -31,26 +31,29 @@ public class QuickTypeHierarchyTest extends TypeHierarchyBaseTest {
 		return suite(QuickTypeHierarchyTest.class);
 	}
 
-	// class Simple1 {
-	// public:
-	//    int field1;
-	//    int method1();
-	// };
-	// class Simple2 : public Simple1 {
-	// public:
-	//    int field2;
-	//    int method2();
-	// };
-	// class Simple3 : public Simple2 {
-	// public:
-	//    int field3;
-	//    int method3();
-	// };
-	// class Simple4 : public Simple1 {
-	// public:
-	//    int field4;
-	//    int method4();
-	// };
+	private static final String testSimpleInheritance_data = """
+			 class Simple1 {
+			 public:
+			    int field1;
+			    int method1();
+			 };
+			 class Simple2 : public Simple1 {
+			 public:
+			    int field2;
+			    int method2();
+			 };
+			 class Simple3 : public Simple2 {
+			 public:
+			    int field3;
+			    int method3();
+			 };
+			 class Simple4 : public Simple1 {
+			 public:
+			    int field4;
+			    int method4();
+			 };
+			""";
+
 	public void testSimpleInheritance() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "class.cpp", content);
@@ -122,26 +125,29 @@ public class QuickTypeHierarchyTest extends TypeHierarchyBaseTest {
 
 	}
 
-	// class Simple1 {
-	// public:
-	//    int field1;
-	//    int method1();
-	// };
-	// class Simple2 : public Simple1 {
-	// public:
-	//    int field2;
-	//    int method2();
-	// };
-	// class Simple3 : public Simple2 {
-	// public:
-	//    int field3;
-	//    int method3();
-	// };
-	// class Simple4 : public Simple1 {
-	// public:
-	//    int field4;
-	//    int method4();
-	// };
+	private static final String testSimpleInheritanceFromMember_data = """
+			 class Simple1 {
+			 public:
+			    int field1;
+			    int method1();
+			 };
+			 class Simple2 : public Simple1 {
+			 public:
+			    int field2;
+			    int method2();
+			 };
+			 class Simple3 : public Simple2 {
+			 public:
+			    int field3;
+			    int method3();
+			 };
+			 class Simple4 : public Simple1 {
+			 public:
+			    int field4;
+			    int method4();
+			 };
+			""";
+
 	public void testSimpleInheritanceFromMember() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "classmem.cpp", content);
@@ -201,26 +207,29 @@ public class QuickTypeHierarchyTest extends TypeHierarchyBaseTest {
 
 	}
 
-	// class Multi1 {
-	// public:
-	//    int field1;
-	//    int method1();
-	// };
-	// class Multi2 {
-	// public:
-	//    int field2;
-	//    int method2();
-	// };
-	// class Multi3 : public Multi1, Multi2 {
-	// public:
-	//    int field3;
-	//    int method3();
-	// };
-	// class Multi4 : public Multi3 {
-	// public:
-	//    int field4;
-	//    int method4();
-	// };
+	private static final String testMultipleInheritance_data = """
+			 class Multi1 {
+			 public:
+			    int field1;
+			    int method1();
+			 };
+			 class Multi2 {
+			 public:
+			    int field2;
+			    int method2();
+			 };
+			 class Multi3 : public Multi1, Multi2 {
+			 public:
+			    int field3;
+			    int method3();
+			 };
+			 class Multi4 : public Multi3 {
+			 public:
+			    int field4;
+			    int method4();
+			 };
+			""";
+
 	public void testMultipleInheritance() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "multi.cpp", content);
@@ -304,26 +313,29 @@ public class QuickTypeHierarchyTest extends TypeHierarchyBaseTest {
 
 	}
 
-	// class Multi1 {
-	// public:
-	//    int field1;
-	//    int method1();
-	// };
-	// class Multi2 {
-	// public:
-	//    int field2;
-	//    int method2();
-	// };
-	// class Multi3 : public Multi1, Multi2 {
-	// public:
-	//    int field3;
-	//    int method3();
-	// };
-	// class Multi4 : public Multi3 {
-	// public:
-	//    int field4;
-	//    int method4();
-	// };
+	private static final String testMultipleInheritanceFromMember_data = """
+			 class Multi1 {
+			 public:
+			    int field1;
+			    int method1();
+			 };
+			 class Multi2 {
+			 public:
+			    int field2;
+			    int method2();
+			 };
+			 class Multi3 : public Multi1, Multi2 {
+			 public:
+			    int field3;
+			    int method3();
+			 };
+			 class Multi4 : public Multi3 {
+			 public:
+			    int field4;
+			    int method4();
+			 };
+			""";
+
 	public void testMultipleInheritanceFromMember() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "multimem.cpp", content);
@@ -391,26 +403,29 @@ public class QuickTypeHierarchyTest extends TypeHierarchyBaseTest {
 
 	}
 
-	// class Diamond1 {
-	// public:
-	//    int field1;
-	//    int method1();
-	// };
-	// class Diamond2 : public Diamond1 {
-	// public:
-	//    int field2;
-	//    int method2();
-	// };
-	// class Diamond3 : public Diamond1 {
-	// public:
-	//    int field3;
-	//    int method3();
-	// };
-	// class Diamond4 : public Diamond2, Diamond3 {
-	// public:
-	//    int field4;
-	//    int method4();
-	// };
+	private static final String testDiamondInheritance_data = """
+			 class Diamond1 {
+			 public:
+			    int field1;
+			    int method1();
+			 };
+			 class Diamond2 : public Diamond1 {
+			 public:
+			    int field2;
+			    int method2();
+			 };
+			 class Diamond3 : public Diamond1 {
+			 public:
+			    int field3;
+			    int method3();
+			 };
+			 class Diamond4 : public Diamond2, Diamond3 {
+			 public:
+			    int field4;
+			    int method4();
+			 };
+			""";
+
 	public void testDiamondInheritance() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "diamond.cpp", content);
@@ -492,26 +507,29 @@ public class QuickTypeHierarchyTest extends TypeHierarchyBaseTest {
 
 	}
 
-	// class Diamond1 {
-	// public:
-	//    int field1;
-	//    int method1();
-	// };
-	// class Diamond2 : public Diamond1 {
-	// public:
-	//    int field2;
-	//    int method2();
-	// };
-	// class Diamond3 : public Diamond1 {
-	// public:
-	//    int field3;
-	//    int method3();
-	// };
-	// class Diamond4 : public Diamond2, Diamond3 {
-	// public:
-	//    int field4;
-	//    int method4();
-	// };
+	private static final String testDiamondInheritanceFromMember_data = """
+			 class Diamond1 {
+			 public:
+			    int field1;
+			    int method1();
+			 };
+			 class Diamond2 : public Diamond1 {
+			 public:
+			    int field2;
+			    int method2();
+			 };
+			 class Diamond3 : public Diamond1 {
+			 public:
+			    int field3;
+			    int method3();
+			 };
+			 class Diamond4 : public Diamond2, Diamond3 {
+			 public:
+			    int field4;
+			    int method4();
+			 };
+			""";
+
 	public void testDiamondInheritanceFromMember() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "diamondmem.cpp", content);
@@ -577,23 +595,26 @@ public class QuickTypeHierarchyTest extends TypeHierarchyBaseTest {
 
 	}
 
-	// class ViaTypedef1 {
-	// public:
-	//    int field1;
-	//    int method1();
-	// };
-	// typedef ViaTypedef1 ViaTypedef2;
-	//
-	// class ViaTypedef3 : public ViaTypedef2 {
-	// public:
-	//    int field3;
-	//    int method3();
-	// };
-	// class ViaTypedef4 : public ViaTypedef1 {
-	// public:
-	//    int field4;
-	//    int method4();
-	// };
+	private static final String testViaTypedefInheritance_data = """
+			 class ViaTypedef1 {
+			 public:
+			    int field1;
+			    int method1();
+			 };
+			 typedef ViaTypedef1 ViaTypedef2;
+
+			 class ViaTypedef3 : public ViaTypedef2 {
+			 public:
+			    int field3;
+			    int method3();
+			 };
+			 class ViaTypedef4 : public ViaTypedef1 {
+			 public:
+			    int field4;
+			    int method4();
+			 };
+			""";
+
 	public void testViaTypedefInheritance() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "viaTypedef.cpp", content);
@@ -665,23 +686,26 @@ public class QuickTypeHierarchyTest extends TypeHierarchyBaseTest {
 
 	}
 
-	// class ViaTypedef1 {
-	// public:
-	//    int field1;
-	//    int method1();
-	// };
-	// typedef ViaTypedef1 ViaTypedef2;
-	//
-	// class ViaTypedef3 : public ViaTypedef2 {
-	// public:
-	//    int field3;
-	//    int method3();
-	// };
-	// class ViaTypedef4 : public ViaTypedef1 {
-	// public:
-	//    int field4;
-	//    int method4();
-	// };
+	private static final String testViaTypedefInheritanceFromMember_data = """
+			 class ViaTypedef1 {
+			 public:
+			    int field1;
+			    int method1();
+			 };
+			 typedef ViaTypedef1 ViaTypedef2;
+
+			 class ViaTypedef3 : public ViaTypedef2 {
+			 public:
+			    int field3;
+			    int method3();
+			 };
+			 class ViaTypedef4 : public ViaTypedef1 {
+			 public:
+			    int field4;
+			    int method4();
+			 };
+			""";
+
 	public void testViaTypedefInheritanceFromMember() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "viaTypedefmem.cpp", content);

@@ -167,13 +167,20 @@ public class IndexUpdateTests extends IndexTestBase {
 		super.tearDown();
 	}
 
-	// int globalVar;
+	private static final String[] testGlobalCVariable_data = new String[] { //
+			"""
+					 int globalVar;
+					""", //
+			"""
+					 short globalVar;
+					""", //
+			"""
+					 auto int globalVar;
+					""", //
+			"""
+					 register int globalVar;
+					""" };
 
-	// short globalVar;
-
-	// auto int globalVar;
-
-	// register int globalVar;
 	public void testGlobalCVariable() throws Exception {
 		setupFile(4, false);
 		checkVariable("globalVar", INT, new String[] {});
@@ -249,11 +256,17 @@ public class IndexUpdateTests extends IndexTestBase {
 		return msg() + "; " + modifier + ":";
 	}
 
-	// int globalVar;
+	private static final String[] testGlobalCppVariable_data = new String[] { //
+			"""
+					 int globalVar;
+					""", //
+			"""
+					 short globalVar;
+					""", //
+			"""
+					 register int globalVar;
+					""" };
 
-	// short globalVar;
-
-	// register int globalVar;
 	public void testGlobalCppVariable() throws Exception {
 		setupFile(3, true);
 		checkCppVariable("globalVar", INT, new String[] {});
@@ -278,13 +291,20 @@ public class IndexUpdateTests extends IndexTestBase {
 		checkModifier(modifiers, MUTABLE, var.isMutable());
 	}
 
-	// int globalFunction(int a, int b){};
+	private static final String[] testCFunction_data = new String[] { //
+			"""
+					 int globalFunction(int a, int b){};
+					""", //
+			"""
+					 short globalFunction(int a, int b){};
+					""", //
+			"""
+					 int globalFunction(char a){};
+					""", //
+			"""
+					 inline int globalFunction(char a){};
+					""" };
 
-	// short globalFunction(int a, int b){};
-
-	// int globalFunction(char a){};
-
-	// inline int globalFunction(char a){};
 	public void testCFunction() throws Exception {
 		setupFile(4, false);
 		checkFunction("globalFunction", new String[] { INT, INT, INT }, new String[] {});
@@ -318,13 +338,20 @@ public class IndexUpdateTests extends IndexTestBase {
 		checkModifier(modifiers, STATIC, func.isStatic());
 	}
 
-	// int globalFunction(int a, int b){};
+	private static final String[] testCppFunction_data = new String[] { //
+			"""
+					 int globalFunction(int a, int b){};
+					""", //
+			"""
+					 short globalFunction(int a, int b){};
+					""", //
+			"""
+					 int globalFunction(char a){};
+					""", //
+			"""
+					 inline int globalFunction(char a){};
+					""" };
 
-	// short globalFunction(int a, int b){};
-
-	// int globalFunction(char a){};
-
-	// inline int globalFunction(char a){};
 	public void testCppFunction() throws Exception {
 		setupFile(4, true);
 		checkFunction("globalFunction", new String[] { INT, INT, INT }, new String[] {});
@@ -336,9 +363,14 @@ public class IndexUpdateTests extends IndexTestBase {
 		checkFunction("globalFunction", new String[] { INT, CHAR }, new String[] { INLINE });
 	}
 
-	// struct my_struct {int fField;};
+	private static final String[] testCField_data = new String[] { //
+			"""
+					 struct my_struct {int fField;};
+					""", //
+			"""
+					 struct my_struct {short fField;};
+					""" };
 
-	// struct my_struct {short fField;};
 	public void testCField() throws Exception {
 		setupFile(2, false);
 		checkVariable("my_struct::fField", INT, new String[] {});
@@ -346,19 +378,29 @@ public class IndexUpdateTests extends IndexTestBase {
 		checkVariable("my_struct::fField", SHORT, new String[] {});
 	}
 
-	// class MyClass {int fField;};
+	private static final String[] testCppField_data = new String[] { //
+			"""
+					 class MyClass {int fField;};
+					""", //
+			"""
+					 class MyClass {short fField;};
+					""", //
+			"""
+					 class MyClass {mutable int fField;};
+					""", //
+			"""
+					 class MyClass {public: int fField;};
+					""", //
+			"""
+					 class MyClass {protected: int fField;};
+					""", //
+			"""
+					 class MyClass {private: int fField;};
+					""", //
+			"""
+					 class MyClass {private: static int fField;};
+					""" };
 
-	// class MyClass {short fField;};
-
-	// class MyClass {mutable int fField;};
-
-	// class MyClass {public: int fField;};
-
-	// class MyClass {protected: int fField;};
-
-	// class MyClass {private: int fField;};
-
-	// class MyClass {private: static int fField;};
 	public void testCppField() throws Exception {
 		setupFile(7, true);
 		checkCppField("MyClass::fField", INT, new String[] { PRIVATE });
@@ -394,25 +436,38 @@ public class IndexUpdateTests extends IndexTestBase {
 		checkModifier(modifiers, PRIVATE, visibility == ICPPMember.v_private);
 	}
 
-	// class MyClass {int method(int a, int b);};
+	private static final String[] testCppMethod_data = new String[] { //
+			"""
+					 class MyClass {int method(int a, int b);};
+					""", //
+			"""
+					 class MyClass {short method(int a, int b);};
+					""", //
+			"""
+					 class MyClass {int method(char a);};
+					""", //
+			"""
+					 class MyClass {inline int method(char a);};
+					""", //
+			"""
+					 class MyClass {virtual int method(char a);};
+					""", //
+			"""
+					 class MyClass {public: int method(char a);};
+					""", //
+			"""
+					 class MyClass {protected: int method(char a);};
+					""", //
+			"""
+					 class MyClass {private: int method(char a);};
+					""", //
+			"""
+					 class MyClass {int method(char a){};};
+					""", //
+			"""
+					 class MyClass {virtual int method(char a) = 0;};
+					""" };
 
-	// class MyClass {short method(int a, int b);};
-
-	// class MyClass {int method(char a);};
-
-	// class MyClass {inline int method(char a);};
-
-	// class MyClass {virtual int method(char a);};
-
-	// class MyClass {public: int method(char a);};
-
-	// class MyClass {protected: int method(char a);};
-
-	// class MyClass {private: int method(char a);};
-
-	// class MyClass {int method(char a){};};
-
-	// class MyClass {virtual int method(char a) = 0;};
 	public void testCppMethod() throws Exception {
 		setupFile(10, true);
 		checkCppMethod("MyClass::method", new String[] { INT, INT, INT }, new String[] { PRIVATE });
@@ -436,13 +491,19 @@ public class IndexUpdateTests extends IndexTestBase {
 		checkCppMethod("MyClass::method", new String[] { INT, CHAR }, new String[] { PRIVATE, VIRTUAL, PURE_VIRTUAL });
 	}
 
-	// class MyClass {protected: int method(int a, int b);};
+	private static final String[] testFixedCppMethod_data = new String[] { //
+			"""
+					 class MyClass {protected: int method(int a, int b);};
+					""", //
+			"""
+					 #include "header.h"
+					 int MyClass::method(int a, int b);
+					""", //
+			"""
+					 #include "header.h"
+					 char MyClass::method(int a, int b);
+					""" };
 
-	// #include "header.h"
-	// int MyClass::method(int a, int b);
-
-	// #include "header.h"
-	// char MyClass::method(int a, int b);
 	public void testFixedCppMethod() throws Exception {
 		setupHeader(3, true);
 		checkCppMethod("MyClass::method", new String[] { INT, INT, INT }, new String[] { PROTECTED });
@@ -470,21 +531,32 @@ public class IndexUpdateTests extends IndexTestBase {
 		checkModifier(modifiers, IMPLICIT, method.isImplicit());
 	}
 
-	// class MyClass {MyClass(int a, int b);};
+	private static final String[] testCppConstructor_data = new String[] { //
+			"""
+					 class MyClass {MyClass(int a, int b);};
+					""", //
+			"""
+					 class MyClass {MyClass(char a, int b);};
+					""", //
+			"""
+					 class MyClass {explicit MyClass(char a, int b);};
+					""", //
+			"""
+					 class MyClass {explicit(true) MyClass(char a, int b);};
+					""", //
+			"""
+					 class MyClass {explicit(false) MyClass(char a, int b);};
+					""", //
+			"""
+					 class MyClass {public: MyClass(char a, int b);};
+					""", //
+			"""
+					 class MyClass {protected: MyClass(char a, int b);};
+					""", //
+			"""
+					 class MyClass {private: MyClass(char a, int b);};
+					""" };
 
-	// class MyClass {MyClass(char a, int b);};
-
-	// class MyClass {explicit MyClass(char a, int b);};
-
-	// class MyClass {explicit(true) MyClass(char a, int b);};
-
-	// class MyClass {explicit(false) MyClass(char a, int b);};
-
-	// class MyClass {public: MyClass(char a, int b);};
-
-	// class MyClass {protected: MyClass(char a, int b);};
-
-	// class MyClass {private: MyClass(char a, int b);};
 	public void testCppConstructor() throws Exception {
 		setupFile(8, true);
 		checkCppConstructor("MyClass::MyClass", new String[] { "", INT, INT }, new String[] { PRIVATE });
@@ -520,15 +592,23 @@ public class IndexUpdateTests extends IndexTestBase {
 		checkModifier(modifiers, EXPLICIT, ctor.isExplicit());
 	}
 
-	// class MyClass {};
+	private static final String[] testImplicitMethods_data = new String[] { //
+			"""
+					 class MyClass {};
+					""", //
+			"""
+					 class MyClass {protected: MyClass(void);};
+					""", //
+			"""
+					 class MyClass {explicit MyClass(const MyClass& rhs);};
+					""", //
+			"""
+					 class MyClass {public: MyClass& operator=(const MyClass& rhs) {}};
+					""", //
+			"""
+					 class MyClass {};
+					""" };
 
-	// class MyClass {protected: MyClass(void);};
-
-	// class MyClass {explicit MyClass(const MyClass& rhs);};
-
-	// class MyClass {public: MyClass& operator=(const MyClass& rhs) {}};
-
-	// class MyClass {};
 	public void testImplicitMethods() throws Exception {
 		setupFile(5, true);
 		checkImplicitMethods("MyClass", new String[] { IMPLICIT, PUBLIC }, new String[] { IMPLICIT, PUBLIC },
@@ -591,9 +671,14 @@ public class IndexUpdateTests extends IndexTestBase {
 		}
 	}
 
-	// typedef int myType;
+	private static final String[] testCTypedef_data = new String[] { //
+			"""
+					 typedef int myType;
+					""", //
+			"""
+					 typedef short myType;
+					""" };
 
-	// typedef short myType;
 	public void testCTypedef() throws Exception {
 		setupFile(2, false);
 		checkTypedef("myType", INT);
@@ -615,9 +700,14 @@ public class IndexUpdateTests extends IndexTestBase {
 		assertEquals(msg(), type, ASTTypeUtil.getType(var.getType()));
 	}
 
-	// typedef int myType;
+	private static final String[] testCppTypedef_data = new String[] { //
+			"""
+					 typedef int myType;
+					""", //
+			"""
+					 typedef short myType;
+					""" };
 
-	// typedef short myType;
 	public void testCppTypedef() throws Exception {
 		setupFile(2, true);
 		checkTypedef("myType", INT);
@@ -625,13 +715,18 @@ public class IndexUpdateTests extends IndexTestBase {
 		checkTypedef("myType", SHORT);
 	}
 
-	// namespace aNs {
-	// }
-	// namespace nsAlias= aNs;
+	private static final String[] testNamespaceAlias_data = new String[] { //
+			"""
+					 namespace aNs {
+					 }
+					 namespace nsAlias= aNs;
+					""", //
+			"""
+					 namespace bNs {
+					 }
+					 namespace nsAlias= bNs;
+					""" };
 
-	// namespace bNs {
-	// }
-	// namespace nsAlias= bNs;
 	public void testNamespaceAlias() throws Exception {
 		setupFile(2, true);
 		checkNamespaceAlias("nsAlias", "aNs");
@@ -649,17 +744,24 @@ public class IndexUpdateTests extends IndexTestBase {
 		}
 	}
 
-	// struct myType {
-	//    int a;
-	// };
+	private static final String[] testChangingTypePlainC_data = new String[] { //
+			"""
+					 struct myType {
+					    int a;
+					 };
+					""", //
+			"""
+					 union myType {
+					    int a;
+					 };
+					""", //
+			"""
+					 typedef int myType;
+					""", //
+			"""
+					 enum myType {};
+					""" };
 
-	// union myType {
-	//    int a;
-	// };
-
-	// typedef int myType;
-
-	// enum myType {};
 	public void testChangingTypePlainC() throws Exception {
 		setupFile(4, false);
 		IBinding binding;
@@ -706,21 +808,29 @@ public class IndexUpdateTests extends IndexTestBase {
 		}
 	}
 
-	// class myType {
-	//    int a;
-	// };
+	private static final String[] testChangingTypeCPP_data = new String[] { //
+			"""
+					 class myType {
+					    int a;
+					 };
+					""", //
+			"""
+					 struct myType {
+					    int a;
+					 };
+					""", //
+			"""
+					 union myType {
+					    int a;
+					 };
+					""", //
+			"""
+					 typedef int myType;
+					""", //
+			"""
+					 enum myType {};
+					""" };
 
-	// struct myType {
-	//    int a;
-	// };
-
-	// union myType {
-	//    int a;
-	// };
-
-	// typedef int myType;
-
-	// enum myType {};
 	public void testChangingTypeCPP() throws Exception {
 		setupFile(4, true);
 		IBinding binding;
@@ -767,19 +877,29 @@ public class IndexUpdateTests extends IndexTestBase {
 		}
 	}
 
-	// template<typename T> class CT {};
+	private static final String[] testClassTemplates_data = new String[] { //
+			"""
+					 template<typename T> class CT {};
+					""", //
+			"""
+					 template<typename T=int> class CT {};
+					""", //
+			"""
+					 template<typename T=char> class CT {};
+					""", //
+			"""
+					 template<int U, typename T> struct CT {};
+					""", //
+			"""
+					 template<template<typename T> class V> class CT {};
+					""", //
+			"""
+					 template<template<template<typename I> class T> class V> class CT {};
+					""", //
+			"""
+					 template<typename U> class CT {};
+					""" };
 
-	// template<typename T=int> class CT {};
-
-	// template<typename T=char> class CT {};
-
-	// template<int U, typename T> struct CT {};
-
-	// template<template<typename T> class V> class CT {};
-
-	// template<template<template<typename I> class T> class V> class CT {};
-
-	// template<typename U> class CT {};
 	public void testClassTemplates() throws Exception {
 		setupFile(7, true);
 		ICPPClassTemplate binding;
@@ -901,12 +1021,17 @@ public class IndexUpdateTests extends IndexTestBase {
 		}
 	}
 
-	// int globalVar;
+	private static final String[] testChangingSourceBeforeHeader_Bug171834_data = new String[] { //
+			"""
+					 int globalVar;
+					""", //
+			"""
+					 #include "header.h"
+					 void test() {
+					    globalVar= 1;
+					 }
+					""" };
 
-	// #include "header.h"
-	// void test() {
-	//    globalVar= 1;
-	// }
 	public void testChangingSourceBeforeHeader_Bug171834() throws Exception {
 		CModelListener.sSuppressUpdateOfLastRecentlyUsed = false;
 		setupHeader(2, true);
@@ -949,22 +1074,30 @@ public class IndexUpdateTests extends IndexTestBase {
 		}
 	}
 
-	// int globalVar;
-	// void func();
+	private static final String[] testExternC_data = new String[] { //
+			"""
+					 int globalVar;
+					 void func();
+					""", //
+			"""
+					 extern "C" {
+					    int globalVar;
+					    void func();
+					 }
+					""", //
+			"""
+					 int globalVar;
+					 void func();
+					""", //
+			"""
+					 extern "C" int globalVar;
+					 extern "C" void func();
+					""", //
+			"""
+					 int globalVar;
+					 void func();
+					""" };
 
-	// extern "C" {
-	//    int globalVar;
-	//    void func();
-	// }
-
-	// int globalVar;
-	// void func();
-
-	// extern "C" int globalVar;
-	// extern "C" void func();
-
-	// int globalVar;
-	// void func();
 	public void testExternC() throws Exception {
 		setupFile(5, true);
 		checkExternC(false);
@@ -990,17 +1123,23 @@ public class IndexUpdateTests extends IndexTestBase {
 		}
 	}
 
-	// int global;
-	// struct C {int mem;};
-	// enum E {e0};
+	private static final String[] testValuesC_data = new String[] { //
+			"""
+					 int global;
+					 struct C {int mem;};
+					 enum E {e0};
+					""", //
+			"""
+					 int global=1;
+					 struct C {int mem=1;};
+					 enum E {e0=1};
+					""", //
+			"""
+					 int global;
+					 struct C {int mem;};
+					 enum E {e0};
+					""" };
 
-	// int global=1;
-	// struct C {int mem=1;};
-	// enum E {e0=1};
-
-	// int global;
-	// struct C {int mem;};
-	// enum E {e0};
 	public void testValuesC() throws Exception {
 		setupFile(3, false);
 		checkValue("global", null);
@@ -1016,25 +1155,33 @@ public class IndexUpdateTests extends IndexTestBase {
 		checkValue("e0", 0L);
 	}
 
-	// class A {
-	//    public: void foo();
-	// };
+	private static final String[] testExceptionSpecification_data = new String[] { //
+			"""
+					 class A {
+					    public: void foo();
+					 };
+					""", //
+			"""
+					 class A {
+					    public: void foo() throw();
+					 };
+					""", //
+			"""
+					 class A {
+					    public: void foo() throw(int, double);
+					 };
+					""", //
+			"""
+					 class A {
+					    public: void foo() throw();
+					 };
+					""", //
+			"""
+					 class A {
+					    public: void foo();
+					 };
+					""" };
 
-	// class A {
-	//    public: void foo() throw();
-	// };
-
-	// class A {
-	//    public: void foo() throw(int, double);
-	// };
-
-	// class A {
-	//    public: void foo() throw();
-	// };
-
-	// class A {
-	//    public: void foo();
-	// };
 	public void testExceptionSpecification() throws Exception {
 		ICPPMethod method;
 		IType[] exceptionSpec;
@@ -1092,17 +1239,23 @@ public class IndexUpdateTests extends IndexTestBase {
 		}
 	}
 
-	// int global;
-	// struct C {int mem;};
-	// enum E {e0};
+	private static final String[] testValuesCPP_data = new String[] { //
+			"""
+					 int global;
+					 struct C {int mem;};
+					 enum E {e0};
+					""", //
+			"""
+					 int global=1;
+					 struct C {int mem=1;};
+					 enum E {e0=1};
+					""", //
+			"""
+					 int global;
+					 struct C {int mem;};
+					 enum E {e0};
+					""" };
 
-	// int global=1;
-	// struct C {int mem=1;};
-	// enum E {e0=1};
-
-	// int global;
-	// struct C {int mem;};
-	// enum E {e0};
 	public void testValuesCPP() throws Exception {
 		setupFile(3, true);
 		checkValue("global", null);
@@ -1118,28 +1271,43 @@ public class IndexUpdateTests extends IndexTestBase {
 		checkValue("e0", 0L);
 	}
 
-	//class A {};
-	//class B {friend class A;};
+	private static final String[] testFriendClass_data = new String[] { //
+			"""
+					class A {};
+					class B {friend class A;};
+					""", //
+			"""
+					class B {};
+					""" };
 
-	//class B {};
 	public void testFriendClass() throws Exception {
 		setupFile(2, true);
 		assertFriendRemoval("B", "A");
 	}
 
-	// class X {public: char* foo(int);};
-	// class Y {friend char* X::foo(int);};
+	private static final String[] testFriendMethod_data = new String[] { //
+			"""
+					 class X {public: char* foo(int);};
+					 class Y {friend char* X::foo(int);};
+					""", //
+			"""
+					 class Y {};
+					""" };
 
-	// class Y {};
 	public void testFriendMethod() throws Exception {
 		setupFile(2, true);
 		assertFriendRemoval("Y", "X::foo");
 	}
 
-	// class X {friend void friend_set(X*, int);};
-	// void friend_set(X* p, int i) {}
+	private static final String[] testFriendFunction_data = new String[] { //
+			"""
+					 class X {friend void friend_set(X*, int);};
+					 void friend_set(X* p, int i) {}
+					""", //
+			"""
+					 class X {};
+					""" };
 
-	// class X {};
 	public void testFriendFunction() throws Exception {
 		setupFile(2, true);
 		assertFriendRemoval("X", "friend_set");
@@ -1174,12 +1342,17 @@ public class IndexUpdateTests extends IndexTestBase {
 		}
 	}
 
-	// void funcTypeDeletion(int);
+	private static final String[] testTypedeletion_Bug294306_data = new String[] { //
+			"""
+					 void funcTypeDeletion(int);
+					""", //
+			"""
+					 #include "header.h"
+					 typeof(funcTypeDeletion) storeRef;
+					 char funcTypeDeletion(int);		// delete type
+					 typeof(storeRef) useRef;         // use reference
+					""" };
 
-	// #include "header.h"
-	// typeof(funcTypeDeletion) storeRef;
-	// char funcTypeDeletion(int);		// delete type
-	// typeof(storeRef) useRef;         // use reference
 	public void testTypedeletion_Bug294306() throws Exception {
 		setupHeader(2, true);
 		setupFile(2, true);
@@ -1189,19 +1362,25 @@ public class IndexUpdateTests extends IndexTestBase {
 		checkFunction("useRef", new String[] { "char", "int" }, new String[] {});
 	}
 
-	// void f(int a, int b=0);
+	private static final String[] testDefaultParam_Bug297438_data = new String[] { //
+			"""
+					 void f(int a, int b=0);
+					""", //
+			"""
+					 #include "header.h"
+					 void f(int a, int b) {}
+					 void ref() {
+					   f(1);
+					 }
+					""", //
+			"""
+					 #include "header.h"
+					 void f(int a, int b) {}
+					 void ref() {
+					   f(1);
+					 }
+					""" };
 
-	// #include "header.h"
-	// void f(int a, int b) {}
-	// void ref() {
-	//   f(1);
-	// }
-
-	// #include "header.h"
-	// void f(int a, int b) {}
-	// void ref() {
-	//   f(1);
-	// }
 	public void testDefaultParam_Bug297438() throws Exception {
 		setupHeader(3, true);
 		setupFile(3, true);
@@ -1220,17 +1399,26 @@ public class IndexUpdateTests extends IndexTestBase {
 		}
 	}
 
-	// enum E {e0};
+	private static final String[] testEnumCPP_data = new String[] { //
+			"""
+					 enum E {e0};
+					""", //
+			"""
+					 enum class E;
+					""", //
+			"""
+					 enum E : short {e1};
+					""", //
+			"""
+					 enum class E {e2};
+					""", //
+			"""
+					 enum class E : short {e1};
+					""", //
+			"""
+					 enum E : int;
+					""" };
 
-	// enum class E;
-
-	// enum E : short {e1};
-
-	// enum class E {e2};
-
-	// enum class E : short {e1};
-
-	// enum E : int;
 	public void testEnumCPP() throws Exception {
 		setupFile(6, true);
 		checkEnum(false, null, "e0");
@@ -1268,9 +1456,14 @@ public class IndexUpdateTests extends IndexTestBase {
 		}
 	}
 
-	// class X {};
+	private static final String[] testFileLocalBinding_data = new String[] { //
+			"""
+					 class X {};
+					""", //
+			"""
+					 class X {};
+					""" };
 
-	// class X {};
 	public void testFileLocalBinding() throws Exception {
 		setupFile(2, true);
 		long id1, id2;
@@ -1293,17 +1486,23 @@ public class IndexUpdateTests extends IndexTestBase {
 		assertEquals(id1, id2);
 	}
 
-	// namespace ns {
-	//    namespace m {}
-	// }
+	private static final String[] testInlineNamespaces_305980_data = new String[] { //
+			"""
+					 namespace ns {
+					    namespace m {}
+					 }
+					""", //
+			"""
+					 inline namespace ns {
+					    inline namespace m {}
+					 }
+					""", //
+			"""
+					 namespace ns {
+					    namespace m {}
+					 }
+					""" };
 
-	// inline namespace ns {
-	//    inline namespace m {}
-	// }
-
-	// namespace ns {
-	//    namespace m {}
-	// }
 	public void testInlineNamespaces_305980() throws Exception {
 		setupFile(3, true);
 		fIndex.acquireReadLock();
@@ -1339,25 +1538,31 @@ public class IndexUpdateTests extends IndexTestBase {
 		}
 	}
 
-	//	typedef enum {
-	//		AE_ON = 0
-	//	} Adaptiv_T;
-	//	struct mystruct {
-	//		Adaptiv_T       eAdapt;
-	//	};
+	private static final String[] testAnonymousEnum_Bug356057cpp_data = new String[] { //
+			"""
+						typedef enum {
+							AE_ON = 0
+						} Adaptiv_T;
+						struct mystruct {
+							Adaptiv_T       eAdapt;
+						};
+					""", //
+			"""
+					 int main() {
+					    mystruct ms;
+					    ms.eAdapt = AE_ON;
+					 }
+					""", //
+			"""
+					  // insert line
+						typedef enum {
+							AE_ON = 0
+						} Adaptiv_T;
+						struct mystruct {
+							Adaptiv_T       eAdapt;
+						};
+					""" };
 
-	// int main() {
-	//    mystruct ms;
-	//    ms.eAdapt = AE_ON;
-	// }
-
-	//  // insert line
-	//	typedef enum {
-	//		AE_ON = 0
-	//	} Adaptiv_T;
-	//	struct mystruct {
-	//		Adaptiv_T       eAdapt;
-	//	};
 	public void testAnonymousEnum_Bug356057cpp() throws Exception {
 		setupHeader(3, true);
 		setupFile(3, true);
@@ -1381,25 +1586,31 @@ public class IndexUpdateTests extends IndexTestBase {
 		}
 	}
 
-	//	typedef enum {
-	//		AE_ON = 0
-	//	} Adaptiv_T;
-	//	struct mystruct {
-	//		Adaptiv_T       eAdapt;
-	//	};
+	private static final String[] testAnonymousEnum_Bug356057c_data = new String[] { //
+			"""
+						typedef enum {
+							AE_ON = 0
+						} Adaptiv_T;
+						struct mystruct {
+							Adaptiv_T       eAdapt;
+						};
+					""", //
+			"""
+					 int main() {
+					    mystruct ms;
+					    ms.eAdapt = AE_ON;
+					 }
+					""", //
+			"""
+					  // insert line
+						typedef enum {
+							AE_ON = 0
+						} Adaptiv_T;
+						struct mystruct {
+							Adaptiv_T       eAdapt;
+						};
+					""" };
 
-	// int main() {
-	//    mystruct ms;
-	//    ms.eAdapt = AE_ON;
-	// }
-
-	//  // insert line
-	//	typedef enum {
-	//		AE_ON = 0
-	//	} Adaptiv_T;
-	//	struct mystruct {
-	//		Adaptiv_T       eAdapt;
-	//	};
 	public void testAnonymousEnum_Bug356057c() throws Exception {
 		setupHeader(3, false);
 		setupFile(3, false);
@@ -1423,9 +1634,14 @@ public class IndexUpdateTests extends IndexTestBase {
 		}
 	}
 
-	// struct S {};
+	private static final String[] testImplicitDefaultCtor_Bug359376_data = new String[] { //
+			"""
+					 struct S {};
+					""", //
+			"""
+					 struct S {S(int){}};
+					""" };
 
-	// struct S {S(int){}};
 	public void testImplicitDefaultCtor_Bug359376() throws Exception {
 		setupFile(2, true);
 		fIndex.acquireReadLock();
@@ -1453,19 +1669,24 @@ public class IndexUpdateTests extends IndexTestBase {
 		}
 	}
 
-	//	struct Base {
-	//	    void foo() {}
-	//	};
-	//	struct Derived: Base {
-	//		Derived();
-	//	};
+	private static final String[] testBaseClass_Bug391284_data = new String[] { //
+			"""
+						struct Base {
+						    void foo() {}
+						};
+						struct Derived: Base {
+							Derived();
+						};
+					""", //
+			"""
+						struct Base {
+						    void foo() {}
+						};
+						struct Derived: Base {
+							Derived();
+						};
+					""" };
 
-	//	struct Base {
-	//	    void foo() {}
-	//	};
-	//	struct Derived: Base {
-	//		Derived();
-	//	};
 	public void testBaseClass_Bug391284() throws Exception {
 		setupFile(2, true);
 		fIndex.acquireReadLock();
@@ -1492,12 +1713,17 @@ public class IndexUpdateTests extends IndexTestBase {
 		}
 	}
 
-	// int dummy;
+	private static final String[] testDependentProjectGetsUpdated_Bug310837_data = new String[] { //
+			"""
+					 int dummy;
+					""", //
+			"""
+					#include "A.h"
+					void foo() {
+					  bar();
+					}
+					""" };
 
-	//#include "A.h"
-	//void foo() {
-	//  bar();
-	//}
 	public void testDependentProjectGetsUpdated_Bug310837() throws Exception {
 		CharSequence[] contents = getContentsForTest(2);
 		List<ICProject> projects = new ArrayList<>();

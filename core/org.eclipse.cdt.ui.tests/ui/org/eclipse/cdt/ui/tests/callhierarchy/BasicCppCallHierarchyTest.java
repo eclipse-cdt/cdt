@@ -29,26 +29,28 @@ public class BasicCppCallHierarchyTest extends CallHierarchyBaseTest {
 		return suite(BasicCppCallHierarchyTest.class);
 	}
 
-	// {testMethods}
-	// class MyClass {
-	// public:
-	//    void method();
-	//    void inline_method() {
-	//        method(); // r1
-	//        inline_method(); // r1
-	//    }
-	// };
-	//
-	// void MyClass::method() {
-	//    method(); // r2
-	//    inline_method(); // r2
-	// }
-	//
-	// void func() {
-	//	   MyClass m, *n;
-	//	   m.method(); // r3
-	//	   n->inline_method(); // r3
-	// }
+	private static final String testMethods = """
+			 class MyClass {
+			 public:
+			    void method();
+			    void inline_method() {
+			        method(); // r1
+			        inline_method(); // r1
+			    }
+			 };
+
+			 void MyClass::method() {
+			    method(); // r2
+			    inline_method(); // r2
+			 }
+
+			 void func() {
+				   MyClass m, *n;
+				   m.method(); // r3
+				   n->inline_method(); // r3
+			 }
+			""";
+
 	public void testMethods() throws Exception {
 		String content = readTaggedComment("testMethods");
 		IFile file = createFile(getProject(), "testMethods.cpp", content);
@@ -113,25 +115,27 @@ public class BasicCppCallHierarchyTest extends CallHierarchyBaseTest {
 		checkTreeNode(tree, 0, 2, "MyClass::method() : void");
 	}
 
-	// {testStaticMethods}
-	// class MyClass {
-	// public:
-	//    static void method();
-	//    static void inline_method() {
-	//        method(); // r1
-	//        inline_method(); // r1
-	//    }
-	// };
-	//
-	// void MyClass::method() {
-	//    method(); // r2
-	//    inline_method(); // r2
-	// }
-	//
-	// void func() {
-	//	   MyClass::method(); // r3
-	//	   MyClass::inline_method(); // r3
-	// }
+	private static final String testStaticMethods = """
+			 class MyClass {
+			 public:
+			    static void method();
+			    static void inline_method() {
+			        method(); // r1
+			        inline_method(); // r1
+			    }
+			 };
+
+			 void MyClass::method() {
+			    method(); // r2
+			    inline_method(); // r2
+			 }
+
+			 void func() {
+				   MyClass::method(); // r3
+				   MyClass::inline_method(); // r3
+			 }
+			""";
+
 	public void testStaticMethods() throws Exception {
 		String content = readTaggedComment("testStaticMethods");
 		IFile file = createFile(getProject(), "testStaticMethods.cpp", content);
@@ -196,28 +200,29 @@ public class BasicCppCallHierarchyTest extends CallHierarchyBaseTest {
 		checkTreeNode(tree, 0, 2, "MyClass::method() : void");
 	}
 
-	// {testFields}
-	// class MyClass {
-	// public:
-	//    int field;
-	//    int static_field;
-	//    void method();
-	//    void inline_method() {
-	//       int i= field; // r1
-	//		 i= static_field; // r1
-	//    }
-	// };
-	//
-	// void MyClass::method() {
-	//    int i= field; // r2
-	//    i= static_field; // r2
-	// }
-	//
-	// void func() {
-	//	   MyClass m;
-	//	   int i= m.field; // r3
-	//	   i= MyClass::static_field; // r3
-	// }
+	private static final String testFields = """
+			 class MyClass {
+			 public:
+			    int field;
+			    int static_field;
+			    void method();
+			    void inline_method() {
+			       int i= field; // r1
+					 i= static_field; // r1
+			    }
+			 };
+
+			 void MyClass::method() {
+			    int i= field; // r2
+			    i= static_field; // r2
+			 }
+
+			 void func() {
+				   MyClass m;
+				   int i= m.field; // r3
+				   i= MyClass::static_field; // r3
+			 }
+			""";
 
 	public void testFields() throws Exception {
 		String content = readTaggedComment("testFields");
@@ -283,16 +288,18 @@ public class BasicCppCallHierarchyTest extends CallHierarchyBaseTest {
 		checkTreeNode(tree, 0, 2, "MyClass::method() : void");
 	}
 
-	// 	{testAutomaticConstructor}
-	//  class MyClass {
-	// 	public:
-	//		MyClass();
-	//		virtual ~MyClass();
-	//	};
-	//
-	//  void automatic() {
-	//    MyClass m;
-	//  }
+	private static final String testAutomaticConstructor = """
+			  class MyClass {
+			 	public:
+					MyClass();
+					virtual ~MyClass();
+				};
+
+			  void automatic() {
+			    MyClass m;
+			  }
+			""";
+
 	public void testAutomaticConstructor_156668() throws Exception {
 		String content = readTaggedComment("testAutomaticConstructor");
 		IFile file = createFile(getProject(), "testConstructor.cpp", content);
@@ -320,17 +327,19 @@ public class BasicCppCallHierarchyTest extends CallHierarchyBaseTest {
 		checkTreeNode(tree, 0, 0, "automatic() : void");
 	}
 
-	// 	{testConstructor}
-	//  class MyClass {
-	// 	public:
-	//		MyClass();
-	//		virtual ~MyClass();
-	//	};
-	//
-	//  void heap() {
-	//    MyClass* m= new MyClass();
-	//    delete m;
-	//  }
+	private static final String testConstructor = """
+			  class MyClass {
+			 	public:
+					MyClass();
+					virtual ~MyClass();
+				};
+
+			  void heap() {
+			    MyClass* m= new MyClass();
+			    delete m;
+			  }
+			""";
+
 	public void testConstructor() throws Exception {
 		String content = readTaggedComment("testConstructor");
 		IFile file = createFile(getProject(), "testConstructor.cpp", content);
@@ -357,27 +366,29 @@ public class BasicCppCallHierarchyTest extends CallHierarchyBaseTest {
 		checkTreeNode(tree, 0, 0, "heap() : void");
 	}
 
-	// {testNamespace}
-	// namespace ns {
-	//    int var;
-	//    void func();
-	// };
-	//
-	// void ns::func() {
-	//    --var; // r1
-	//    func(); // r1
-	// }
-	//
-	// void gfunc1() {
-	//    int i= ns::var; // r2
-	//    ns::func(); // r2
-	// }
-	//
-	// using namespace ns;
-	// void gfunc2() {
-	//    int i= var; // r3
-	//    func(); // r3
-	// }
+	private static final String testNamespace = """
+			 namespace ns {
+			    int var;
+			    void func();
+			 };
+
+			 void ns::func() {
+			    --var; // r1
+			    func(); // r1
+			 }
+
+			 void gfunc1() {
+			    int i= ns::var; // r2
+			    ns::func(); // r2
+			 }
+
+			 using namespace ns;
+			 void gfunc2() {
+			    int i= var; // r3
+			    func(); // r3
+			 }
+			""";
+
 	public void testNamespace() throws Exception {
 		String content = readTaggedComment("testNamespace");
 		IFile file = createFile(getProject(), "testNamespace.cpp", content);

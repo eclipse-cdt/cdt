@@ -45,13 +45,18 @@ public class HelpProposalTests extends CompletionTestBase {
 		super.tearDown();
 	}
 
-	// Note: The help proposal completions for C library functions that are proposed
-	//       in this test are defined in the CHelpProposalTester.CHelpBook constructor.
-	//       When writing a new test case, add any necessary new functions there.
+	private static final String[] testHelpProposalClobberingTokens_391439_data = new String[] { //
+			"""
+					 Note: The help proposal completions for C library functions that are proposed
+					       in this test are defined in the CHelpProposalTester.CHelpBook constructor.
+					       When writing a new test case, add any necessary new functions there.
+					""", //
+			"""
+						int main() {
+						    setvbuf(file, NULL, _IOLBF, /*cursor*/);
+						}
+					""" };
 
-	//	int main() {
-	//	    setvbuf(file, NULL, _IOLBF, /*cursor*/);
-	//	}
 	public void testHelpProposalClobberingTokens_391439() throws Exception {
 		Object[] results = invokeContentAssist(fCursorOffset, 0, true, false, true).results;
 		assertEquals(1, results.length);
@@ -62,22 +67,28 @@ public class HelpProposalTests extends CompletionTestBase {
 		assertNotNull(proposal.getContextInformation());
 	}
 
-	//	struct Waldo {
-	//		Waldo(int, int);
-	//	};
-	//	int main() {
-	//		Waldo w(/*cursor*/
-	//	}
+	private static final String testHelpProposalInInappropriateContext_509186_data = """
+				struct Waldo {
+					Waldo(int, int);
+				};
+				int main() {
+					Waldo w(/*cursor*/
+				}
+			""";
+
 	public void testHelpProposalInInappropriateContext_509186() throws Exception {
 		String[] expected = new String[] { "Waldo(const Waldo &)", "Waldo(int, int)" };
 		assertCompletionResults(fCursorOffset, expected, ID);
 	}
 
-	//	void foo() {
-	//	#ifdef MYMACRO
-	//		setv/*cursor*/
-	//	#endif
-	//	}
+	private static final String testInactiveCodeBlock_72809_data = """
+				void foo() {
+				#ifdef MYMACRO
+					setv/*cursor*/
+				#endif
+				}
+			""";
+
 	public void testInactiveCodeBlock_72809() throws Exception {
 		assertCompletionResults(new String[] { "setvbuf()" });
 	}

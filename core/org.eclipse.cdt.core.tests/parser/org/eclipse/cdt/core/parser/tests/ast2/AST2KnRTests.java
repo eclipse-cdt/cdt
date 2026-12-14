@@ -745,22 +745,25 @@ public class AST2KnRTests extends AST2TestBase {
 		assertTrue(stmts[3] instanceof IASTNullStatement);
 	}
 
-	//  typedef long time_t;
-	//
-	//  void (foo)(timep)
-	//  	const time_t * const timep;
-	//  {
-	//  	struct tm tmp;
-	//
-	//  	bar(timep, &tmp);
-	//  }
-	//
-	//  int (bar)(timep, tmp)
-	//  	const time_t * const	timep;
-	//  	struct tm * tmp;
-	//  {
-	//  	return 0;
-	//  }
+	private static final String testBug203050_data = """
+			  typedef long time_t;
+
+			  void (foo)(timep)
+			  	const time_t * const timep;
+			  {
+			  	struct tm tmp;
+
+			  	bar(timep, &tmp);
+			  }
+
+			  int (bar)(timep, tmp)
+			  	const time_t * const	timep;
+			  	struct tm * tmp;
+			  {
+			  	return 0;
+			  }
+			""";
+
 	@Test
 	public void testBug203050() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), ParserLanguage.C, ScannerKind.GNU, true);
@@ -784,10 +787,13 @@ public class AST2KnRTests extends AST2TestBase {
 		}
 	}
 
-	//    void push_constant (in_char, conv_base)
-	//    char (*in_char)(void);
-	//    int conv_base;
-	//    {}
+	private static final String testFunctionPtrParameter_378614_data = """
+			    void push_constant (in_char, conv_base)
+			    char (*in_char)(void);
+			    int conv_base;
+			    {}
+			""";
+
 	@Test
 	public void testFunctionPtrParameter_378614() throws Exception {
 		String code = getAboveComment();

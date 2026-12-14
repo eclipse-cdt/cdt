@@ -81,42 +81,52 @@ public abstract class IndexGPPBindingResolutionTest extends IndexBindingResoluti
 		}
 	}
 
-	//	struct B {
-	//	  float f;
-	//	};
+	private static final String[] testDesignatedInitializer_data = new String[] { //
+			"""
+						struct B {
+						  float f;
+						};
+					""", //
+			"""
+						struct B b = {
+						  .f = 3.1
+						};
+					""" };
 
-	//	struct B b = {
-	//	  .f = 3.1
-	//	};
 	@Test
 	public void testDesignatedInitializer() throws Exception {
 		IField f = getBindingFromASTName("f", 0);
 	}
 
-	//	template <typename T>
-	//	struct underlying_type {
-	//	    typedef __underlying_type(T) type;
-	//	};
-	//
-	//	enum class e_fixed_short1 : short;
-	//	enum class e_fixed_short2 : short { a = 1, b = 2 };
-	//
-	//	enum class e_scoped { a = 1, b = 2 };
-	//
-	//	enum e_unsigned { a1 = 1, b1 = 2 };
-	//	enum e_int { a2 = -1, b2 = 1 };
-	//	enum e_ulong { a3 = 5000000000, b3 };
-	//	enum e_long { a4 = -5000000000, b4 = 5000000000 };
+	private static final String[] testUnderlyingTypeBuiltin_bug411196_data = new String[] { //
+			"""
+						template <typename T>
+						struct underlying_type {
+						    typedef __underlying_type(T) type;
+						};
 
-	//	typedef underlying_type<e_fixed_short1>::type short1_type;
-	//	typedef underlying_type<e_fixed_short2>::type short2_type;
-	//
-	//	typedef underlying_type<e_scoped>::type scoped_type;
-	//
-	//	typedef underlying_type<e_unsigned>::type unsigned_type;
-	//	typedef underlying_type<e_int>::type int_type;
-	//	typedef underlying_type<e_ulong>::type ulong_type;
-	//	typedef underlying_type<e_long>::type loong_type;
+						enum class e_fixed_short1 : short;
+						enum class e_fixed_short2 : short { a = 1, b = 2 };
+
+						enum class e_scoped { a = 1, b = 2 };
+
+						enum e_unsigned { a1 = 1, b1 = 2 };
+						enum e_int { a2 = -1, b2 = 1 };
+						enum e_ulong { a3 = 5000000000, b3 };
+						enum e_long { a4 = -5000000000, b4 = 5000000000 };
+					""", //
+			"""
+						typedef underlying_type<e_fixed_short1>::type short1_type;
+						typedef underlying_type<e_fixed_short2>::type short2_type;
+
+						typedef underlying_type<e_scoped>::type scoped_type;
+
+						typedef underlying_type<e_unsigned>::type unsigned_type;
+						typedef underlying_type<e_int>::type int_type;
+						typedef underlying_type<e_ulong>::type ulong_type;
+						typedef underlying_type<e_long>::type loong_type;
+					""" };
+
 	@Test
 	public void testUnderlyingTypeBuiltin_bug411196() throws Exception {
 		assertSameType((ITypedef) getBindingFromASTName("short1_type", 0), CPPBasicType.SHORT);

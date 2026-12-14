@@ -217,34 +217,36 @@ public class BasicCEditorTest extends BaseUITestCase {
 		assertEquals(3, children.length);
 	}
 
-	//{Point.cpp}
-	//#include <math.h>
-	//class Point {
-	//public:
-	//	Point(double xc, double yc) :
-	//		x(xc), y(yc) {}
-	//	double distance(const Point& other) const;
-	//	int compareX(const Point& other) const;
-	//	double x;
-	//	double y;
-	//};
-	//double Point::distance(const Point& other) const {
-	//	double dx = x - other.x;
-	//	double dy = y - other.y;
-	//	return sqrt(dx * dx + dy * dy);
-	//}
-	//int Point::compareX(const Point& other) const {
-	//	if (x < other.x) {
-	//		return -1;
-	//	}
-	//	else if (x > other.x) {
-	//		return 1;
-	//	}
-	//	else {
-	//		return 0;
-	//	}
-	//}
-	//
+	private static final String Point_cpp = """
+			#include <math.h>
+			class Point {
+			public:
+				Point(double xc, double yc) :
+					x(xc), y(yc) {}
+				double distance(const Point& other) const;
+				int compareX(const Point& other) const;
+				double x;
+				double y;
+			};
+			double Point::distance(const Point& other) const {
+				double dx = x - other.x;
+				double dy = y - other.y;
+				return sqrt(dx * dx + dy * dy);
+			}
+			int Point::compareX(const Point& other) const {
+				if (x < other.x) {
+					return -1;
+				}
+				else if (x > other.x) {
+					return 1;
+				}
+				else {
+					return 0;
+				}
+			}
+
+			""";
+
 	public void testEditNewTranslationUnit() throws Exception {
 		fCProject = EditorTestHelper.createCProject("ceditor", "resources/ceditor", false, false);
 		IFile newFile = createFile(fCProject.getProject(), "Point.cpp", "");

@@ -61,16 +61,19 @@ public class CPPClassTemplateTests extends PDOMInlineCodeTestBase {
 
 	/*************************************************************************/
 
-	//	template<typename T>
-	//	class Foo {};
-	//
-	//	class A{}; class B{};
-	//
-	//	template<>
-	//	class Foo<A> {};
-	//
-	//	Foo<A> a;
-	//	Foo<B> b;
+	private static final String testSpecializations_data = """
+				template<typename T>
+				class Foo {};
+
+				class A{}; class B{};
+
+				template<>
+				class Foo<A> {};
+
+				Foo<A> a;
+				Foo<B> b;
+			""";
+
 	@Test
 	public void testSpecializations() throws Exception {
 		IBinding[] as = pdom.findBindings(new char[][] { { 'a' } }, IndexFilter.ALL, npm());
@@ -105,11 +108,14 @@ public class CPPClassTemplateTests extends PDOMInlineCodeTestBase {
 		assertDeclarationCount(pdom, "b", 1);
 	}
 
-	// template<typename C>
-	// class D {
-	// public:
-	// int foo(C c) {return 1};
-	// };
+	private static final String testSimpleDefinition_data = """
+			 template<typename C>
+			 class D {
+			 public:
+			 int foo(C c) {return 1};
+			 };
+			""";
+
 	@Test
 	public void testSimpleDefinition() throws Exception {
 		assertDeclarationCount(pdom, "D", 1);
@@ -125,11 +131,14 @@ public class CPPClassTemplateTests extends PDOMInlineCodeTestBase {
 		assertEquals(0, ct.getPartialSpecializations().length);
 	}
 
-	// template<class C=char> /* typename and class are equivalent in template parameter context */
-	// class D {
-	// public:
-	// int foo(C c) {return 1};
-	// };
+	private static final String testDefinition_data = """
+			 template<class C=char> /* typename and class are equivalent in template parameter context */
+			 class D {
+			 public:
+			 int foo(C c) {return 1};
+			 };
+			""";
+
 	@Test
 	public void testDefinition() throws Exception {
 		assertDeclarationCount(pdom, "D", 1);
@@ -149,14 +158,17 @@ public class CPPClassTemplateTests extends PDOMInlineCodeTestBase {
 		assertEquals(0, ct.getPartialSpecializations().length);
 	}
 
-	// class TA {};
-	// class TC {};
-	//
-	// template<typename A= TA, typename B, typename C=TC>
-	// class E {
-	// public:
-	// int foo(C c, B b, A a) {return 1};
-	// };
+	private static final String testDefinition2_data = """
+			 class TA {};
+			 class TC {};
+
+			 template<typename A= TA, typename B, typename C=TC>
+			 class E {
+			 public:
+			 int foo(C c, B b, A a) {return 1};
+			 };
+			""";
+
 	@Test
 	public void testDefinition2() throws Exception {
 		assertDeclarationCount(pdom, "E", 1);
@@ -198,17 +210,20 @@ public class CPPClassTemplateTests extends PDOMInlineCodeTestBase {
 		assertEquals(0, ct.getPartialSpecializations().length);
 	}
 
-	// template<typename T>
-	// class Foo {
-	//    public:
-	//    T (*f)(T);
-	// };
-	//
-	// class A {};
-	// Foo<A> foo = *new Foo<A>();
-	// void bar() {
-	//    foo->f(*new A());
-	// }
+	private static final String testFunctionPointer_data = """
+			 template<typename T>
+			 class Foo {
+			    public:
+			    T (*f)(T);
+			 };
+
+			 class A {};
+			 Foo<A> foo = *new Foo<A>();
+			 void bar() {
+			    foo->f(*new A());
+			 }
+			""";
+
 	@Test
 	public void testFunctionPointer() throws Exception {
 		IIndexFragmentBinding[] bs = pdom.findBindings(new char[][] { "foo".toCharArray() }, IndexFilter.ALL, npm());
@@ -228,22 +243,25 @@ public class CPPClassTemplateTests extends PDOMInlineCodeTestBase {
 		assertInstanceOf(ICPPClassType.class, ft.getParameterTypes()[0]);
 	}
 
-	// template<typename C>
-	// class D {
-	// public:
-	// int foo(C c) {return 1};
-	// };
-	//
-	// class N {};
-	//
-	// template<>
-	// class D<N> {
-	// public:
-	// int foo(N n) {return 2;}
-	// };
-	//
-	// D<N> dn;
-	// D<int> dint;
+	private static final String testExplicitInstantiation_data = """
+			 template<typename C>
+			 class D {
+			 public:
+			 int foo(C c) {return 1};
+			 };
+
+			 class N {};
+
+			 template<>
+			 class D<N> {
+			 public:
+			 int foo(N n) {return 2;}
+			 };
+
+			 D<N> dn;
+			 D<int> dint;
+			""";
+
 	@Test
 	public void testExplicitInstantiation() throws Exception {
 		{
@@ -296,12 +314,15 @@ public class CPPClassTemplateTests extends PDOMInlineCodeTestBase {
 		}
 	}
 
-	// template<typename xT>
-	// struct S {
-	//     xT x;
-	// };
-	// template<typename aT>
-	// using A = S<aT>;
+	private static final String testSimpleAliasDefinition_data = """
+			 template<typename xT>
+			 struct S {
+			     xT x;
+			 };
+			 template<typename aT>
+			 using A = S<aT>;
+			""";
+
 	@Test
 	public void testSimpleAliasDefinition() throws Exception {
 		assertDeclarationCount(pdom, "A", 1);
@@ -327,14 +348,17 @@ public class CPPClassTemplateTests extends PDOMInlineCodeTestBase {
 		assertEquals(bindingS[0], deferredClassInstanceS.getSpecializedBinding());
 	}
 
-	// struct D {
-	// };
-	// template<typename sT1, typename sT2>
-	// struct S {
-	//     xT x;
-	// };
-	// template<typename aT1, typename aT2 = D>
-	// using A = S<aT1, aT2>;
+	private static final String testSimpleAliasDefinitionDefaultTemplateArgument_data = """
+			 struct D {
+			 };
+			 template<typename sT1, typename sT2>
+			 struct S {
+			     xT x;
+			 };
+			 template<typename aT1, typename aT2 = D>
+			 using A = S<aT1, aT2>;
+			""";
+
 	@Test
 	public void testSimpleAliasDefinitionDefaultTemplateArgument() throws Exception {
 		assertDeclarationCount(pdom, "A", 1);
@@ -372,12 +396,15 @@ public class CPPClassTemplateTests extends PDOMInlineCodeTestBase {
 		assertEquals(bindingS[0], deferredClassInstanceS.getSpecializedBinding());
 	}
 
-	// template<boolean sT1, int sT2>
-	// struct S {
-	//     xT x;
-	// };
-	// template<boolean aT1, int aT2 = 5>
-	// using A = S<aT1, aT2>;
+	private static final String testSimpleAliasDefinitionValueTemplateArguments_data = """
+			 template<boolean sT1, int sT2>
+			 struct S {
+			     xT x;
+			 };
+			 template<boolean aT1, int aT2 = 5>
+			 using A = S<aT1, aT2>;
+			""";
+
 	@Test
 	public void testSimpleAliasDefinitionValueTemplateArguments() throws Exception {
 		assertDeclarationCount(pdom, "A", 1);
@@ -412,12 +439,15 @@ public class CPPClassTemplateTests extends PDOMInlineCodeTestBase {
 		assertEquals(bindingS[0], deferredClassInstanceS.getSpecializedBinding());
 	}
 
-	// template<typename T>
-	// struct S {
-	//     T t;
-	// };
-	// template<template<typename> class TT>
-	// using A = S<TT>;
+	private static final String testSimpleAliasTemplateParameter_data = """
+			 template<typename T>
+			 struct S {
+			     T t;
+			 };
+			 template<template<typename> class TT>
+			 using A = S<TT>;
+			""";
+
 	@Test
 	public void testSimpleAliasTemplateParameter() throws Exception {
 		assertDeclarationCount(pdom, "A", 1);
@@ -435,15 +465,18 @@ public class CPPClassTemplateTests extends PDOMInlineCodeTestBase {
 		assertEquals(0, templateParameterTT.getTemplateNestingLevel());
 	}
 
-	// struct B{};
-	// template<typename xT>
-	// struct S {
-	//     xT x;
-	// };
-	// template<typename aT>
-	// using A = S<aT>;
-	// A<B> aB;
-	// S<B> sB;
+	private static final String testSimpleAliasReference_data = """
+			 struct B{};
+			 template<typename xT>
+			 struct S {
+			     xT x;
+			 };
+			 template<typename aT>
+			 using A = S<aT>;
+			 A<B> aB;
+			 S<B> sB;
+			""";
+
 	@Test
 	public void testSimpleAliasReference() throws Exception {
 		assertDeclarationCount(pdom, "A", 1);
@@ -490,10 +523,13 @@ public class CPPClassTemplateTests extends PDOMInlineCodeTestBase {
 		assertTrue(((ICPPClassType) bindingB[0]).isSameType(args[0].getTypeValue()));
 	}
 
-	// template<typename T> class CT {
-	//     template<typename T> using A= T;   // nesting level 1
-	//     A<int> x;
-	// };
+	private static final String testPDOMNestedAliasDeclarationNestingLevel_data = """
+			 template<typename T> class CT {
+			     template<typename T> using A= T;   // nesting level 1
+			     A<int> x;
+			 };
+			""";
+
 	@Test
 	public void testPDOMNestedAliasDeclarationNestingLevel() throws Exception {
 		IIndexFragmentBinding[] bindingCT = pdom.findBindings(new char[][] { "CT".toCharArray() },
@@ -516,11 +552,14 @@ public class CPPClassTemplateTests extends PDOMInlineCodeTestBase {
 		assertEquals(1, aliasParameterT.getTemplateNestingLevel());
 	}
 
-	// template<typename T> class CT;
-	// template<typename T> using A= CT<T>;  	// nesting level 0
-	// template<typename T> class CT {           // nesting level 0
-	//     typedef Alias<T> TYPE;
-	// };
+	private static final String testPDOMAliasDeclarationNestingLevel_data = """
+			 template<typename T> class CT;
+			 template<typename T> using A= CT<T>;  	// nesting level 0
+			 template<typename T> class CT {           // nesting level 0
+			     typedef Alias<T> TYPE;
+			 };
+			""";
+
 	@Test
 	public void testPDOMAliasDeclarationNestingLevel() throws Exception {
 		assertDeclarationCount(pdom, "A", 1);

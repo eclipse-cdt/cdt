@@ -34,7 +34,10 @@ public class ImageLocationTests extends AST2TestBase {
 	private static final int MACRO = IASTImageLocation.MACRO_DEFINITION;
 	private static final int MACRO_ARG = IASTImageLocation.ARGUMENT_TO_MACRO_EXPANSION;
 
-	// int a;
+	private static final String testFileLocation_data = """
+			 int a;
+			""";
+
 	@Test
 	public void testFileLocation() throws Exception {
 		String code = getContents(1)[0].toString();
@@ -46,10 +49,13 @@ public class ImageLocationTests extends AST2TestBase {
 		assertLocation(CODE, code, "a", 0, loc);
 	}
 
-	// #define M result1
-	// #define F() result2
-	// int M;
-	// int F();
+	private static final String testMacroLocation_data = """
+			 #define M result1
+			 #define F() result2
+			 int M;
+			 int F();
+			""";
+
 	@Test
 	public void testMacroLocation() throws Exception {
 		String code = getContents(1)[0].toString();
@@ -66,9 +72,12 @@ public class ImageLocationTests extends AST2TestBase {
 		assertLocation(MACRO, code, "result2", 0, loc);
 	}
 
-	// #define M result
-	// #define F() M
-	// int F();
+	private static final String testIndirectMacroLocation_data = """
+			 #define M result
+			 #define F() M
+			 int F();
+			""";
+
 	@Test
 	public void testIndirectMacroLocation() throws Exception {
 		String code = getContents(1)[0].toString();
@@ -80,10 +89,13 @@ public class ImageLocationTests extends AST2TestBase {
 		assertLocation(MACRO, code, "result", 0, loc);
 	}
 
-	// #define M result1
-	// #define F(x) x
-	// int F(result2);
-	// int F(M);
+	private static final String testMacroArgumentLocation_data = """
+			 #define M result1
+			 #define F(x) x
+			 int F(result2);
+			 int F(M);
+			""";
+
 	@Test
 	public void testMacroArgumentLocation() throws Exception {
 		String code = getContents(1)[0].toString();

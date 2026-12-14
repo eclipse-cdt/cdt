@@ -26,135 +26,190 @@ public abstract class UnaryExpressionTests extends TestBase {
 		}
 	}
 
-	// constexpr int doubleIncrement(int n) {
-	//   ++n;
-	//   ++n;
-	//   return n;
-	// }
+	private static final String[] testSimpleSequence_data = new String[] { //
+			"""
+					 constexpr int doubleIncrement(int n) {
+					   ++n;
+					   ++n;
+					   return n;
+					 }
+					""", //
+			"""
+					 constexpr int x = doubleIncrement(0);
+					""" };
 
-	// constexpr int x = doubleIncrement(0);
 	@Test
 	public void testSimpleSequence() throws Exception {
 		assertEvaluationEquals(2);
 	}
 
-	// constexpr int function() {
-	//   int n { 0 };
-	//   int m { n++ };
-	//   int o { n++ };
-	//   return n;
-	// }
+	private static final String[] testAssignmentWithPostfixIncrSideEffects_data = new String[] { //
+			"""
+					 constexpr int function() {
+					   int n { 0 };
+					   int m { n++ };
+					   int o { n++ };
+					   return n;
+					 }
+					""", //
+			"""
+					 constexpr int x = function();
+					""" };
 
-	// constexpr int x = function();
 	@Test
 	public void testAssignmentWithPostfixIncrSideEffects() throws Exception {
 		assertEvaluationEquals(2);
 	}
 
-	// constexpr int function() {
-	//   int n { 0 };
-	//   int m { n-- };
-	//   int o { n-- };
-	//   return n;
-	// }
+	private static final String[] testAssignmentWithPostfixDecrSideEffects_data = new String[] { //
+			"""
+					 constexpr int function() {
+					   int n { 0 };
+					   int m { n-- };
+					   int o { n-- };
+					   return n;
+					 }
+					""", //
+			"""
+					 constexpr int x = function();
+					""" };
 
-	// constexpr int x = function();
 	@Test
 	public void testAssignmentWithPostfixDecrSideEffects() throws Exception {
 		assertEvaluationEquals(-2);
 	}
 
-	// constexpr int function() {
-	//   int n { 0 };
-	//   int m { --n };
-	//   int o { --n };
-	//   return n;
-	// }
+	private static final String[] testAssignmentWithPrefixDecrSideEffects_data = new String[] { //
+			"""
+					 constexpr int function() {
+					   int n { 0 };
+					   int m { --n };
+					   int o { --n };
+					   return n;
+					 }
+					""", //
+			"""
+					 constexpr int x = function();
+					""" };
 
-	// constexpr int x = function();
 	@Test
 	public void testAssignmentWithPrefixDecrSideEffects() throws Exception {
 		assertEvaluationEquals(-2);
 	}
 
-	// constexpr int function() {
-	//   int n { 0 };
-	//   int m { ++n };
-	//   int o { ++n };
-	//   return n;
-	// }
+	private static final String[] testAssignmentWithPrefixIncrSideEffects_data = new String[] { //
+			"""
+					 constexpr int function() {
+					   int n { 0 };
+					   int m { ++n };
+					   int o { ++n };
+					   return n;
+					 }
+					""", //
+			"""
+					 constexpr int x = function();
+					""" };
 
-	// constexpr int x = function();
 	@Test
 	public void testAssignmentWithPrefixIncrSideEffects() throws Exception {
 		assertEvaluationEquals(2);
 	}
 
-	// constexpr int function() {
-	//   int n { 0 };
-	//   return n++;
-	// }
+	private static final String[] testPostfixIncrSemantics_data = new String[] { //
+			"""
+					 constexpr int function() {
+					   int n { 0 };
+					   return n++;
+					 }
+					""", //
+			"""
+					 constexpr int x = function();
+					""" };
 
-	// constexpr int x = function();
 	@Test
 	public void testPostfixIncrSemantics() throws Exception {
 		assertEvaluationEquals(0);
 	}
 
-	// constexpr int function() {
-	//   int n { 0 };
-	//   return n++;
-	// }
+	private static final String[] testPostfixDecrSemantics_data = new String[] { //
+			"""
+					 constexpr int function() {
+					   int n { 0 };
+					   return n++;
+					 }
+					""", //
+			"""
+					 constexpr int x = function();
+					""" };
 
-	// constexpr int x = function();
 	@Test
 	public void testPostfixDecrSemantics() throws Exception {
 		assertEvaluationEquals(0);
 	}
 
-	// constexpr int function() {
-	//   int n { 0 };
-	//   return ++n;
-	// }
+	private static final String[] testPrefixIncrSemantics_data = new String[] { //
+			"""
+					 constexpr int function() {
+					   int n { 0 };
+					   return ++n;
+					 }
+					""", //
+			"""
+					 constexpr int x = function();
+					""" };
 
-	// constexpr int x = function();
 	@Test
 	public void testPrefixIncrSemantics() throws Exception {
 		assertEvaluationEquals(1);
 	}
 
-	// constexpr int function() {
-	//   int n { 0 };
-	//   return --n;
-	// }
+	private static final String[] testPrefixDecrSemantics_data = new String[] { //
+			"""
+					 constexpr int function() {
+					   int n { 0 };
+					   return --n;
+					 }
+					""", //
+			"""
+					 constexpr int x = function();
+					""" };
 
-	// constexpr int x = function();
 	@Test
 	public void testPrefixDecrSemantics() throws Exception {
 		assertEvaluationEquals(-1);
 	}
 
-	//	constexpr int f() {
-	//	  int x = 2;
-	//	  ++(++x);
-	//	  return x;
-	//	}
+	private static final String[] testPrefixIncrementReturnsLvalue_data = new String[] { //
+			"""
+						constexpr int f() {
+						  int x = 2;
+						  ++(++x);
+						  return x;
+						}
+					""", //
+			"""
+						constexpr int x = f();
+					""" };
 
-	//	constexpr int x = f();
 	@Test
 	public void testPrefixIncrementReturnsLvalue() throws Exception {
 		assertEvaluationEquals(4);
 	}
 
-	//	struct BooleanConvertible {
-	//		bool value;
-	//		constexpr explicit operator bool() const {
-	//			return value;
-	//		}
-	//	};
-	//	constexpr BooleanConvertible variable{true};
+	private static final String[] testContextualConversionInNot_506972_data = new String[] { //
+			"""
+						struct BooleanConvertible {
+							bool value;
+							constexpr explicit operator bool() const {
+								return value;
+							}
+						};
+						constexpr BooleanConvertible variable{true};
+					""", //
+			"""
+						constexpr bool actual = !variable;
+					""" };
 
-	//	constexpr bool actual = !variable;
 	@Test
 	public void testContextualConversionInNot_506972() throws Exception {
 		assertEvaluationEquals(false);

@@ -26,53 +26,63 @@ public abstract class UnaryOperatorOverloadingTests extends TestBase {
 		}
 	}
 
-	//	class Point {
-	//		int x, y;
-	//	public:
-	//		constexpr Point(int x, int y):x{x}, y{y} {}
-	//		constexpr Point& operator++() {
-	//			++x;
-	//	  		++y;
-	//	  		return *this;
-	//		}
-	//		constexpr int getY() const { return y; }
-	//	};
-	//
-	//	constexpr int f() {
-	//	  Point p{4,5};
-	//	  ++p;
-	//	  return p.getY();
-	//	}
+	private static final String[] testPrefixIncrementAsMemberFunction_data = new String[] { //
+			"""
+						class Point {
+							int x, y;
+						public:
+							constexpr Point(int x, int y):x{x}, y{y} {}
+							constexpr Point& operator++() {
+								++x;
+						  		++y;
+						  		return *this;
+							}
+							constexpr int getY() const { return y; }
+						};
 
-	//	constexpr int x = f();
+						constexpr int f() {
+						  Point p{4,5};
+						  ++p;
+						  return p.getY();
+						}
+					""", //
+			"""
+						constexpr int x = f();
+					""" };
+
 	@Test
 	public void testPrefixIncrementAsMemberFunction() throws Exception {
 		assertEvaluationEquals(6);
 	}
 
-	//	class Point {
-	//	  int x, y;
-	//	  friend constexpr Point& operator++(Point&);
-	//	public:
-	//	  constexpr Point(int x, int y):x{x}, y{y} {}
-	//	  constexpr int getY() const {
-	//	    return y;
-	//	  }
-	//	};
-	//
-	//	constexpr Point& operator++(Point& p) {
-	//	  ++p.x;
-	//	  ++p.y;
-	//	  return p;
-	//	}
-	//
-	//	constexpr int f() {
-	//	  Point p{4,5};
-	//	  ++p;
-	//	  return p.getY();
-	//	}
+	private static final String[] testPrefixIncrementAsNonMemberFunction_data = new String[] { //
+			"""
+						class Point {
+						  int x, y;
+						  friend constexpr Point& operator++(Point&);
+						public:
+						  constexpr Point(int x, int y):x{x}, y{y} {}
+						  constexpr int getY() const {
+						    return y;
+						  }
+						};
 
-	//	constexpr int x = f();
+						constexpr Point& operator++(Point& p) {
+						  ++p.x;
+						  ++p.y;
+						  return p;
+						}
+
+						constexpr int f() {
+						  Point p{4,5};
+						  ++p;
+						  return p.getY();
+						}
+					""", //
+			"""
+						constexpr int x = f();
+					""" };
+
 	@Test
 	public void testPrefixIncrementAsNonMemberFunction() throws Exception {
 		assertEvaluationEquals(6);

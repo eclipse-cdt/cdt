@@ -32,44 +32,56 @@ public class ASTCPPSpecDefectTests extends AST2TestBase {
 		return parseAndCheckBindings(code);
 	}
 
-	//  // C++ defect #33
-	//	namespace ns {
-	//		struct S {};
-	//		void fp(void (*)(int));
-	//	}
-	//	void f0(ns::S);
-	//	void f0(int);
-	//
-	//	void test() {
-	//		fp(f0);
-	//	}
+	private static final String test33_ADLForOverloadSet_324842_data = """
+			  // C++ defect #33
+				namespace ns {
+					struct S {};
+					void fp(void (*)(int));
+				}
+				void f0(ns::S);
+				void f0(int);
+
+				void test() {
+					fp(f0);
+				}
+			""";
+
 	@Test
 	public void test33_ADLForOverloadSet_324842() throws Exception {
 		parseAndCheckBindings();
 	}
 
-	//  // C++ defect #38
-	//	template<typename T> T operator+(T&);
-	//	struct A {
-	//	  friend A operator + <>(A&);
-	//	};
+	private static final String test38_templateArgForOperator_data = """
+			  // C++ defect #38
+				template<typename T> T operator+(T&);
+				struct A {
+				  friend A operator + <>(A&);
+				};
+			""";
+
 	@Test
 	public void test38_templateArgForOperator() throws Exception {
 		parseAndCheckBindings();
 	}
 
-	//	template <class T1, class ...Z> class S; // #1
-	//	template <class T1, class ...Z> class S<T1, const Z&...> {}; // #2
-	//	template <class T1, class T2> class S<T1, const T2&> {};; // #3
-	//	S<int, const int&> s; // both #2 and #3 match; #3 is more specialized
+	private static final String test692_partialOrdering_data = """
+				template <class T1, class ...Z> class S; // #1
+				template <class T1, class ...Z> class S<T1, const Z&...> {}; // #2
+				template <class T1, class T2> class S<T1, const T2&> {};; // #3
+				S<int, const int&> s; // both #2 and #3 match; #3 is more specialized
+			""";
+
 	@Test
 	public void test692_partialOrdering() throws Exception {
 		parseAndCheckBindings();
 	}
 
-	//	auto f(int x, int y) -> decltype(x < y ? x : y) {
-	//		return x < y ? x : y;
-	//	}
+	private static final String testUnparenthesizedConditionalExpressionInTrailingReturnType_544818_data = """
+				auto f(int x, int y) -> decltype(x < y ? x : y) {
+					return x < y ? x : y;
+				}
+			""";
+
 	@Test
 	public void testUnparenthesizedConditionalExpressionInTrailingReturnType_544818() throws Exception {
 		parseAndCheckBindings();

@@ -36,184 +36,232 @@ public class FloatCompareCheckerTest extends CheckerTestCase {
 		return true;
 	}
 
-	//int main() {
-	//	float a;
-	//	float b;
-	//	if (a == b)
-	//		return 1;
-	//	return 0;
-	//}
+	private static final String testEqualWithFloat_data = """
+			int main() {
+				float a;
+				float b;
+				if (a == b)
+					return 1;
+				return 0;
+			}
+			""";
+
 	public void testEqualWithFloat() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(4, ERR_ID);
 	}
 
-	//int main() {
-	//	float a;
-	//	float b;
-	//	if (a != b)
-	//		return 1;
-	//	return 0;
-	//}
+	private static final String testDifferentWithFloat_data = """
+			int main() {
+				float a;
+				float b;
+				if (a != b)
+					return 1;
+				return 0;
+			}
+			""";
+
 	public void testDifferentWithFloat() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(4, ERR_ID);
 	}
 
-	//int main() {
-	//	double a;
-	//	double b;
-	//	if (a == b)
-	//		return 1;
-	//	return 0;
-	//}
+	private static final String testWithDouble_data = """
+			int main() {
+				double a;
+				double b;
+				if (a == b)
+					return 1;
+				return 0;
+			}
+			""";
+
 	public void testWithDouble() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(4, ERR_ID);
 	}
 
-	//int main() {
-	//	double a;
-	//	float b;
-	//	if (a == b)
-	//		return 1;
-	//	return 0;
-	//}
+	private static final String testWithMixedTypes_data = """
+			int main() {
+				double a;
+				float b;
+				if (a == b)
+					return 1;
+				return 0;
+			}
+			""";
+
 	public void testWithMixedTypes() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(4, ERR_ID);
 	}
 
-	//typedef float myType;
-	//int main() {
-	//	myType a;
-	//	myType b;
-	//	if (a == b)
-	//		return 1;
-	//	return 0;
-	//}
+	private static final String testWithTypedef_data = """
+			typedef float myType;
+			int main() {
+				myType a;
+				myType b;
+				if (a == b)
+					return 1;
+				return 0;
+			}
+			""";
+
 	public void testWithTypedef() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(5, ERR_ID);
 	}
 
-	//int main() {
-	//	float a1;
-	//	float b1;
-	//	const float& a = a1;
-	//	const float& b = b1;
-	//	if (a == b)
-	//		return 1;
-	//	return 0;
-	//}
+	private static final String testWithQualififedTypes_data = """
+			int main() {
+				float a1;
+				float b1;
+				const float& a = a1;
+				const float& b = b1;
+				if (a == b)
+					return 1;
+				return 0;
+			}
+			""";
+
 	public void testWithQualififedTypes() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(6, ERR_ID);
 	}
 
-	//int main() {
-	//	float a1;
-	//	float b1;
-	//	float* a = &a1;
-	//	float* b = &b1;
-	//	if (*a == *b)
-	//		return 1;
-	//	return 0;
-	//}
+	private static final String testWithDerefPointers_data = """
+			int main() {
+				float a1;
+				float b1;
+				float* a = &a1;
+				float* b = &b1;
+				if (*a == *b)
+					return 1;
+				return 0;
+			}
+			""";
+
 	public void testWithDerefPointers() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(6, ERR_ID);
 	}
 
-	//int main() {
-	//	float a1;
-	//	float b1;
-	//	float* a = &a1;
-	//	float* b = &b1;
-	//	if (a == b)
-	//		return 1;
-	//	return 0;
-	//}
+	private static final String testWithPointers_data = """
+			int main() {
+				float a1;
+				float b1;
+				float* a = &a1;
+				float* b = &b1;
+				if (a == b)
+					return 1;
+				return 0;
+			}
+			""";
+
 	public void testWithPointers() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrorsOfKind(ERR_ID);
 	}
 
-	//int foo() {
-	//	float a1;
-	//	float b1;
-	//	return a1 == b1 ? 0 : 1;
-	//}
+	private static final String testWithTernaryOperator_data = """
+			int foo() {
+				float a1;
+				float b1;
+				return a1 == b1 ? 0 : 1;
+			}
+			""";
+
 	public void testWithTernaryOperator() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(4, ERR_ID);
 	}
 
-	//int foo() {
-	//	float a1;
-	//	if (a1 <= 3.14 && a1 >= 3.14)
-	//		a1++;
-	//}
+	private static final String testWithIndirectEqual1_data = """
+			int foo() {
+				float a1;
+				if (a1 <= 3.14 && a1 >= 3.14)
+					a1++;
+			}
+			""";
+
 	public void testWithIndirectEqual1() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(3, ERR_ID);
 	}
 
-	//int foo() {
-	//	float a1;
-	//	if (a1 >= 3.14 && a1 <= 3.14)
-	//		a1++;
-	//}
+	private static final String testWithIndirectEqual2_data = """
+			int foo() {
+				float a1;
+				if (a1 >= 3.14 && a1 <= 3.14)
+					a1++;
+			}
+			""";
+
 	public void testWithIndirectEqual2() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(3, ERR_ID);
 	}
 
-	//int foo() {
-	//	float a1;
-	//	if (!(a1 != 2))
-	//		a1++;
-	//}
+	private static final String testWithIndirectEqual3_data = """
+			int foo() {
+				float a1;
+				if (!(a1 != 2))
+					a1++;
+			}
+			""";
+
 	public void testWithIndirectEqual3() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(3, ERR_ID);
 	}
 
-	//int foo() {
-	//	float a1;
-	//	if (!(a1 < 3.14 || a1 > 3.14))
-	//		a1++;
-	//}
+	private static final String testWithIndirectEqual4_data = """
+			int foo() {
+				float a1;
+				if (!(a1 < 3.14 || a1 > 3.14))
+					a1++;
+			}
+			""";
+
 	public void testWithIndirectEqual4() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(3, ERR_ID);
 	}
 
-	//int foo() {
-	//	float a1;
-	//	if (a1 < 3.14 || a1 > 3.14)
-	//		a1++;
-	//}
+	private static final String testWithIndirectNotEqual1_data = """
+			int foo() {
+				float a1;
+				if (a1 < 3.14 || a1 > 3.14)
+					a1++;
+			}
+			""";
+
 	public void testWithIndirectNotEqual1() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(3, ERR_ID);
 	}
 
-	//int foo() {
-	//	float a1;
-	//	if (a1 > 3.14 || a1 < 3.14)
-	//		a1++;
-	//}
+	private static final String testWithIndirectNotEqual2_data = """
+			int foo() {
+				float a1;
+				if (a1 > 3.14 || a1 < 3.14)
+					a1++;
+			}
+			""";
+
 	public void testWithIndirectNotEqual2() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(3, ERR_ID);
 	}
 
-	//int foo() {
-	//	float a1;
-	//	if (a1 < 3.14 || a1 > 3.15)
-	//		a1++;
-	//}
+	private static final String testWithUpperLowerBounds_data = """
+			int foo() {
+				float a1;
+				if (a1 < 3.14 || a1 > 3.15)
+					a1++;
+			}
+			""";
+
 	public void testWithUpperLowerBounds() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrorsOfKind(ERR_ID);

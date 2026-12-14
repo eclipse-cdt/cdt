@@ -45,37 +45,47 @@ public class ToggleRefactoringCTest extends RefactoringTestBase {
 		refactoring.getContext().setDefaultAnswer(true);
 	}
 
-	//A.h
-	//void /*$*/freefunction/*$$*/() {
-	//	return;
-	//}
-	//====================
-	//void freefunction();
+	private static final String[] testFileFromHeaderToImpl_data = new String[] { //
+			"""
+					A.h
+					void /*$*/freefunction/*$$*/() {
+						return;
+					}
+					====================
+					void freefunction();
+					""", //
+			"""
+					A.c
+					====================
+					#include "A.h"
 
-	//A.c
-	//====================
-	//#include "A.h"
-	//
-	//void freefunction() {
-	//	return;
-	//}
+					void freefunction() {
+						return;
+					}
+					""" };
+
 	public void testFileFromHeaderToImpl() throws Exception {
 		assertRefactoringSuccess();
 	}
 
-	//A.c
-	//#include "A.h"
-	//
-	//void /*$*/test/*$$*/() {
-	//}
-	//====================
-	//#include "A.h"
+	private static final String[] testToggleCFunction_data = new String[] { //
+			"""
+					A.c
+					#include "A.h"
 
-	//A.h
-	//void test();
-	//====================
-	//void test() {
-	//}
+					void /*$*/test/*$$*/() {
+					}
+					====================
+					#include "A.h"
+					""", //
+			"""
+					A.h
+					void test();
+					====================
+					void test() {
+					}
+					""" };
+
 	public void testToggleCFunction() throws Exception {
 		assertRefactoringSuccess();
 	}

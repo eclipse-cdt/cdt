@@ -55,188 +55,203 @@ public class InactiveCodeTests extends PreprocessorTestsBase {
 		}
 	}
 
-	// #define D
-	// #ifdef D
-	//   a
-	// #elif 1
-	//   i
-	// #elif 0
-	//   i
-	// #else
-	//   i
-	// #endif
-	// a
-	// #ifdef UD
-	//   i
-	// #elif 1
-	//   a
-	// #elif 0
-	//   i
-	// #else
-	//   i
-	// #endif
-	// a
-	// #ifdef UD
-	//   i
-	// #elif 0
-	//   i
-	// #elif 1
-	//   a
-	// #else
-	//   i
-	// #endif
-	// a
-	// #ifdef UD
-	//   i
-	// #elif 0
-	//   i
-	// #else
-	//   a
-	// #endif
+	private static final String testIfDef_data = """
+			 #define D
+			 #ifdef D
+			   a
+			 #elif 1
+			   i
+			 #elif 0
+			   i
+			 #else
+			   i
+			 #endif
+			 a
+			 #ifdef UD
+			   i
+			 #elif 1
+			   a
+			 #elif 0
+			   i
+			 #else
+			   i
+			 #endif
+			 a
+			 #ifdef UD
+			   i
+			 #elif 0
+			   i
+			 #elif 1
+			   a
+			 #else
+			   i
+			 #endif
+			 a
+			 #ifdef UD
+			   i
+			 #elif 0
+			   i
+			 #else
+			   a
+			 #endif
+			""";
+
 	public void testIfDef() throws Exception {
 		initializeScanner();
 		validate("aiiiaiaiiaiiaiaiia".toCharArray());
 		validateEOF();
 	}
 
-	// #define D
-	// #ifndef UD
-	//   a
-	// #elif 1
-	//   i
-	// #elif 0
-	//   i
-	// #else
-	//   i
-	// #endif
-	// a
-	// #ifndef D
-	//   i
-	// #elif 1
-	//   a
-	// #elif 0
-	//   i
-	// #else
-	//   i
-	// #endif
-	// a
-	// #ifndef D
-	//   i
-	// #elif 0
-	//   i
-	// #elif 1
-	//   a
-	// #else
-	//   i
-	// #endif
-	// a
-	// #ifndef D
-	//   i
-	// #elif 0
-	//   i
-	// #else
-	//   a
-	// #endif
+	private static final String testIfnDef_data = """
+			 #define D
+			 #ifndef UD
+			   a
+			 #elif 1
+			   i
+			 #elif 0
+			   i
+			 #else
+			   i
+			 #endif
+			 a
+			 #ifndef D
+			   i
+			 #elif 1
+			   a
+			 #elif 0
+			   i
+			 #else
+			   i
+			 #endif
+			 a
+			 #ifndef D
+			   i
+			 #elif 0
+			   i
+			 #elif 1
+			   a
+			 #else
+			   i
+			 #endif
+			 a
+			 #ifndef D
+			   i
+			 #elif 0
+			   i
+			 #else
+			   a
+			 #endif
+			""";
+
 	public void testIfnDef() throws Exception {
 		initializeScanner();
 		validate("aiiiaiaiiaiiaiaiia".toCharArray());
 		validateEOF();
 	}
 
-	// #if 1
-	//   a
-	// #elif 1
-	//   i
-	// #elif 0
-	//   i
-	// #else
-	//   i
-	// #endif
-	// a
-	// #if 0
-	//   i
-	// #elif 1
-	//   a
-	// #elif 0
-	//   i
-	// #else
-	//   i
-	// #endif
-	// a
-	// #if 0
-	//   i
-	// #elif 0
-	//   i
-	// #elif 1
-	//   a
-	// #else
-	//   i
-	// #endif
-	// a
-	// #if 0
-	//   i
-	// #elif 0
-	//   i
-	// #else
-	//   a
-	// #endif
+	private static final String testIf_data = """
+			 #if 1
+			   a
+			 #elif 1
+			   i
+			 #elif 0
+			   i
+			 #else
+			   i
+			 #endif
+			 a
+			 #if 0
+			   i
+			 #elif 1
+			   a
+			 #elif 0
+			   i
+			 #else
+			   i
+			 #endif
+			 a
+			 #if 0
+			   i
+			 #elif 0
+			   i
+			 #elif 1
+			   a
+			 #else
+			   i
+			 #endif
+			 a
+			 #if 0
+			   i
+			 #elif 0
+			   i
+			 #else
+			   a
+			 #endif
+			""";
+
 	public void testIf() throws Exception {
 		initializeScanner();
 		validate("aiiiaiaiiaiiaiaiia".toCharArray());
 		validateEOF();
 	}
 
-	// #if 0
-	//   i
-	//   #if 1
-	//     i
-	//   #elif 0
-	//     i
-	//   #else
-	//     i
-	//   #endif
-	//   i
-	// #endif
-	// a
-	// #if 0
-	//   i
-	//   #if 0
-	//     i
-	//   #elif 1
-	//     i
-	//   #else
-	//     i
-	//   #endif
-	//   i
-	// #endif
-	// a
-	// #if 0
-	//   i
-	//   #if 0
-	//     i
-	//   #elif 0
-	//     i
-	//   #else
-	//     i
-	//   #endif
-	//   i
-	// #endif
-	// a
+	private static final String testNestedInInactive_data = """
+			 #if 0
+			   i
+			   #if 1
+			     i
+			   #elif 0
+			     i
+			   #else
+			     i
+			   #endif
+			   i
+			 #endif
+			 a
+			 #if 0
+			   i
+			   #if 0
+			     i
+			   #elif 1
+			     i
+			   #else
+			     i
+			   #endif
+			   i
+			 #endif
+			 a
+			 #if 0
+			   i
+			   #if 0
+			     i
+			   #elif 0
+			     i
+			   #else
+			     i
+			   #endif
+			   i
+			 #endif
+			 a
+			""";
+
 	public void testNestedInInactive() throws Exception {
 		initializeScanner();
 		validate("iiiiiaiiiiiaiiiiia".toCharArray());
 		validateEOF();
 	}
 
-	// #if 0
-	//    i
-	//    #define M
-	// #endif
-	// a
-	// #ifdef M
-	//    i
-	// #endif
-	// a
+	private static final String testInactiveMacroDefinition_data = """
+			 #if 0
+			    i
+			    #define M
+			 #endif
+			 a
+			 #ifdef M
+			    i
+			 #endif
+			 a
+			""";
+
 	public void testInactiveMacroDefinition() throws Exception {
 		initializeScanner();
 		validate("iaia".toCharArray());
@@ -244,11 +259,14 @@ public class InactiveCodeTests extends PreprocessorTestsBase {
 		assertNull(fScanner.getMacroDefinitions().get("M"));
 	}
 
-	//	#ifdef X
-	//	# if 0
-	//	# endif
-	//	#elif defined (Y)
-	//	#endif
+	private static final String testDefinedSyntax_data = """
+				#ifdef X
+				# if 0
+				# endif
+				#elif defined (Y)
+				#endif
+			""";
+
 	public void testDefinedSyntax() throws Exception {
 		initializeScanner();
 		validateToken(IToken.tINACTIVE_CODE_START);
@@ -257,19 +275,22 @@ public class InactiveCodeTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	//	"part1"
-	//	#ifdef SOME_OPTION
-	//	   "part2"
-	//	#else
-	//	   "part3"
-	//	#endif
-	//
-	//	"part4"
-	//	#ifndef SOME_OPTION
-	//	   "part5"
-	//	#else
-	//	   "part6"
-	//	#endif
+	private static final String testStringLiteralConcatenation_281745_data = """
+				"part1"
+				#ifdef SOME_OPTION
+				   "part2"
+				#else
+				   "part3"
+				#endif
+
+				"part4"
+				#ifndef SOME_OPTION
+				   "part5"
+				#else
+				   "part6"
+				#endif
+			""";
+
 	public void testStringLiteralConcatenation_281745() throws Exception {
 		initializeScanner();
 		validateString("part1part3part4part5");
@@ -277,10 +298,13 @@ public class InactiveCodeTests extends PreprocessorTestsBase {
 		validateProblemCount(0);
 	}
 
-	//	#undef __INCLUDE_C_STD_LIB
-	//	#ifdef __INCLUDE_C_STD_LIB
-	//	#include <cstdint>
-	//	#endif
+	private static final String testInactiveInclude_537942_data = """
+				#undef __INCLUDE_C_STD_LIB
+				#ifdef __INCLUDE_C_STD_LIB
+				#include <cstdint>
+				#endif
+			""";
+
 	public void testInactiveInclude_537942() throws Exception {
 		super.initializeScanner();
 		ASTNode include = (ASTNode) parse().getAllPreprocessorStatements()[2];

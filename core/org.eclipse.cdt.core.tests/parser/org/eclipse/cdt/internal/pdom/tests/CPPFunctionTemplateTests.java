@@ -32,25 +32,28 @@ public class CPPFunctionTemplateTests extends PDOMInlineCodeTestBase {
 
 	/*************************************************************************/
 
-	//	template<typename X>
-	//	void foo(X x) {}
-	//
-	//	template<typename A, typename B>
-	//	void foo(A a, B b) {}
-	//
-	//	class C1 {}; class C2 {}; class C3 {};
-	//
-	//	void bar() {
-	//		foo<C1>(*new C1());
-	//		foo<C2>(*new C2());
-	//		foo<C3>(*new C3());
-	//      foo<C1,C2>(*new C1(), *new C2());
-	//      foo<C2,C3>(*new C2(), *new C3());
-	//      foo<C3,C1>(*new C3(), *new C1());
-	//      foo<C2,C1>(*new C2(), *new C1());
-	//      foo<C3,C2>(*new C3(), *new C2());
-	//      foo<C1,C3>(*new C1(), *new C3());
-	//	}
+	private static final String testSimpleInstantiation_data = """
+				template<typename X>
+				void foo(X x) {}
+
+				template<typename A, typename B>
+				void foo(A a, B b) {}
+
+				class C1 {}; class C2 {}; class C3 {};
+
+				void bar() {
+					foo<C1>(*new C1());
+					foo<C2>(*new C2());
+					foo<C3>(*new C3());
+			      foo<C1,C2>(*new C1(), *new C2());
+			      foo<C2,C3>(*new C2(), *new C3());
+			      foo<C3,C1>(*new C3(), *new C1());
+			      foo<C2,C1>(*new C2(), *new C1());
+			      foo<C3,C2>(*new C3(), *new C2());
+			      foo<C1,C3>(*new C1(), *new C3());
+				}
+			""";
+
 	@Test
 	public void testSimpleInstantiation() throws Exception {
 		setUpSections(1);

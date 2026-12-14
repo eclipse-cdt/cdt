@@ -25,27 +25,32 @@ public class TemplateAutoIndexTests extends IndexBindingResolutionTestBase {
 		setStrategy(new SinglePDOMTestStrategy(true));
 	}
 
-	//	template<typename Type, Type v>
-	//	struct helper {
-	//		static Type call() {
-	//			return nullptr;
-	//		}
-	//	};
-	//
-	//	template<auto F>
-	//	class call_helper {
-	//		using functor_t = decltype(F);
-	//
-	//	public:
-	//		using type = helper<functor_t, F>;
-	//	};
+	private static final String[] testTemplateAutoIndex_data = new String[] { //
+			"""
+						template<typename Type, Type v>
+						struct helper {
+							static Type call() {
+								return nullptr;
+							}
+						};
 
-	//	struct Something {
-	//		void foo() {}
-	//	};
-	//
-	//	using A = call_helper<&Something::foo>::type;
-	//	auto waldo = A::call();
+						template<auto F>
+						class call_helper {
+							using functor_t = decltype(F);
+
+						public:
+							using type = helper<functor_t, F>;
+						};
+					""", //
+			"""
+						struct Something {
+							void foo() {}
+						};
+
+						using A = call_helper<&Something::foo>::type;
+						auto waldo = A::call();
+					""" };
+
 	@Test
 	public void testTemplateAutoIndex() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();

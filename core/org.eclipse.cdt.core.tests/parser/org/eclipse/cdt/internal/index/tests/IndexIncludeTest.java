@@ -152,9 +152,11 @@ public class IndexIncludeTest extends IndexTestBase {
 		return files[0];
 	}
 
-	// {source20061107}
-	// #include "user20061107.h"
-	// #include <system20061107.h>
+	private static final String source20061107 = """
+			 #include "user20061107.h"
+			 #include <system20061107.h>
+			""";
+
 	public void testIncludeProperties() throws Exception {
 		waitForIndexer();
 		TestScannerProvider.sIncludes = new String[] { fProject.getProject().getLocation().toOSString() };
@@ -289,15 +291,22 @@ public class IndexIncludeTest extends IndexTestBase {
 		}
 	}
 
-	// #define SOME_MACRO1 ok_1_220358
-	// #define SOME_MACRO2 ok_2_220358
+	private static final String[] testParsingInContext_bug220358_data = new String[] { //
+			"""
+					 #define SOME_MACRO1 ok_1_220358
+					 #define SOME_MACRO2 ok_2_220358
+					""", //
+			"""
+					 int SOME_MACRO1;
+					""", //
+			"""
+					 int SOME_MACRO2;
+					""", //
+			"""
+					 #include "header1.h"
+					 #include "header2.h"
+					""" };
 
-	// int SOME_MACRO1;
-
-	// int SOME_MACRO2;
-
-	// #include "header1.h"
-	// #include "header2.h"
 	public void testParsingInContext_bug220358() throws Exception {
 		CharSequence[] sources = getContentsForTest(4);
 		IFile h1 = TestSourceReader.createFile(fProject.getProject(), "header1.h", sources[0].toString());
@@ -330,7 +339,10 @@ public class IndexIncludeTest extends IndexTestBase {
 		}
 	}
 
-	// #include "resolved20070426.h"
+	private static final String testFixedContext_data = """
+			 #include "resolved20070426.h"
+			""";
+
 	public void testFixedContext() throws Exception {
 		TestScannerProvider.sIncludes = new String[] { fProject.getProject().getLocation().toOSString() };
 		String source = getContentsForTest(1)[0].toString();
@@ -395,24 +407,31 @@ public class IndexIncludeTest extends IndexTestBase {
 		}
 	}
 
-	// #include "resolved20070427.h"
-	// #include "unesolved20070427.h"
-	// #if 0
-	// #include "inactive20070427.h"
-	// #endif
+	private static final String[] testUpdateIncludes_data = new String[] { //
+			"""
+					 #include "resolved20070427.h"
+					 #include "unesolved20070427.h"
+					 #if 0
+					 #include "inactive20070427.h"
+					 #endif
+					""", //
+			"""
+					 #include <unesolved20070427.h>
+					 #if 0
+					 #include <inactive20070427.h>
+					 #endif
+					""", //
+			"""
+					 #include <resolved20070427.h>
+					 #if 0
+					 #include <inactive20070427.h>
+					 #endif
+					""", //
+			"""
+					 #include "resolved20070427.h"
+					 #include "unesolved20070427.h"
+					""" };
 
-	// #include <unesolved20070427.h>
-	// #if 0
-	// #include <inactive20070427.h>
-	// #endif
-
-	// #include <resolved20070427.h>
-	// #if 0
-	// #include <inactive20070427.h>
-	// #endif
-
-	// #include "resolved20070427.h"
-	// #include "unesolved20070427.h"
 	public void testUpdateIncludes() throws Exception {
 		waitForIndexer();
 		TestScannerProvider.sIncludes = new String[] { fProject.getProject().getLocation().toOSString() };
@@ -459,27 +478,34 @@ public class IndexIncludeTest extends IndexTestBase {
 		standardCheckUpdateIncludes(header, s1, "h20070427");
 	}
 
-	// #ifdef A
-	// static const int a = 0;
-	// #endif
-	// #ifdef B
-	// static const int b = 0;
-	// #endif
-	// #ifdef C
-	// static const int c = 0;
-	// #endif
+	private static final String[] testMultiVariantHeaderUpdate_data = new String[] { //
+			"""
+					 #ifdef A
+					 static const int a = 0;
+					 #endif
+					 #ifdef B
+					 static const int b = 0;
+					 #endif
+					 #ifdef C
+					 static const int c = 0;
+					 #endif
+					""", //
+			"""
+					 #define A
+					 #include "h1.h"
+					 #undef A
+					 #define B
+					 #include "h1.h"
+					 #undef B
+					""", //
+			"""
+					 #define C
+					 #include "h1.h"
+					""", //
+			"""
+					 #include "h2.h"
+					""" };
 
-	// #define A
-	// #include "h1.h"
-	// #undef A
-	// #define B
-	// #include "h1.h"
-	// #undef B
-
-	// #define C
-	// #include "h1.h"
-
-	// #include "h2.h"
 	public void testMultiVariantHeaderUpdate() throws Exception {
 		waitForIndexer();
 		TestScannerProvider.sIncludes = new String[] { fProject.getProject().getLocation().toOSString() };
@@ -530,40 +556,48 @@ public class IndexIncludeTest extends IndexTestBase {
 		}
 	}
 
-	// #ifdef A
-	// static const int a = 0;
-	// #endif
-	// #ifdef B
-	// static const int b = 0;
-	// #endif
-	// #ifdef C
-	// static const int c = 0;
-	// #endif
+	private static final String[] testPragmaOnceChange_data = new String[] { //
+			"""
+					 #ifdef A
+					 static const int a = 0;
+					 #endif
+					 #ifdef B
+					 static const int b = 0;
+					 #endif
+					 #ifdef C
+					 static const int c = 0;
+					 #endif
+					""", //
+			"""
+					 #define A
+					 #include "h1.h"
+					 #undef A
+					 #define B
+					 #include "h1.h"
+					 #undef B
+					""", //
+			"""
+					 #define C
+					 #include "h1.h"
+					""", //
+			"""
+					 #include "h2.h"
+					""", //
+			"""
+					 #ifndef H1_H_
+					 #define H1_H_
+					 #ifdef A
+					 static const int a = 0;
+					 #endif
+					 #ifdef B
+					 static const int b = 0;
+					 #endif
+					 #ifdef C
+					 static const int c = 0;
+					 #endif
+					 #endif // H1_H_
+					""" };
 
-	// #define A
-	// #include "h1.h"
-	// #undef A
-	// #define B
-	// #include "h1.h"
-	// #undef B
-
-	// #define C
-	// #include "h1.h"
-
-	// #include "h2.h"
-
-	// #ifndef H1_H_
-	// #define H1_H_
-	// #ifdef A
-	// static const int a = 0;
-	// #endif
-	// #ifdef B
-	// static const int b = 0;
-	// #endif
-	// #ifdef C
-	// static const int c = 0;
-	// #endif
-	// #endif // H1_H_
 	public void testPragmaOnceChange() throws Exception {
 		waitForIndexer();
 		TestScannerProvider.sIncludes = new String[] { fProject.getProject().getLocation().toOSString() };
@@ -642,19 +676,26 @@ public class IndexIncludeTest extends IndexTestBase {
 		}
 	}
 
-	//	#pragma once
-	//	#ifdef ABC
-	//	  int x = 5;
-	//	#endif
+	private static final String[] testSignificantMacrosWithPragmeOnceSemantic_data = new String[] { //
+			"""
+						#pragma once
+						#ifdef ABC
+						  int x = 5;
+						#endif
+					""", //
+			"""
+						#pragma once
+						#include "b.hpp"
+					""", //
+			"""
+						#pragma once
+						#include "b.hpp"
+					""", //
+			"""
+						#include "a1.hpp"
+						#include "a2.hpp"
+					""" };
 
-	//	#pragma once
-	//	#include "b.hpp"
-
-	//	#pragma once
-	//	#include "b.hpp"
-
-	//	#include "a1.hpp"
-	//	#include "a2.hpp"
 	public void testSignificantMacrosWithPragmeOnceSemantic() throws Exception {
 		waitForIndexer();
 		IProject prj = fProject.getProject();
@@ -692,28 +733,38 @@ public class IndexIncludeTest extends IndexTestBase {
 		}
 	}
 
-	//	#pragma once
-	//	#ifdef ABC
-	//	  int x = 5;
-	//	#endif
+	private static final String[] testSignificantMacrosWithPragmeOnceFromIdxSemantic_data = new String[] { //
+			"""
+						#pragma once
+						#ifdef ABC
+						  int x = 5;
+						#endif
+					""", //
+			"""
+						#pragma once
+						#include "b.hpp"
+					""", //
+			"""
+						#pragma once
+						#include "b.hpp"
+					""", //
+			"""
+						#pragma once
+						#include "b.hpp"
+					""", //
+			"""
+						#pragma once
+						#include "b.hpp"
+					""", //
+			"""
+						#include "a1.hpp"
+						#include "a2.hpp"
+					""", //
+			"""
+						#include "a3.hpp"
+						#include "a4.hpp"
+					""" };
 
-	//	#pragma once
-	//	#include "b.hpp"
-
-	//	#pragma once
-	//	#include "b.hpp"
-
-	//	#pragma once
-	//	#include "b.hpp"
-
-	//	#pragma once
-	//	#include "b.hpp"
-
-	//	#include "a1.hpp"
-	//	#include "a2.hpp"
-
-	//	#include "a3.hpp"
-	//	#include "a4.hpp"
 	public void testSignificantMacrosWithPragmeOnceFromIdxSemantic() throws Exception {
 		waitForIndexer();
 		IProject prj = fProject.getProject();

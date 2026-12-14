@@ -128,189 +128,271 @@ public class RemoveBlockCommentTest extends BaseUITestCase {
 		assertEquals(expected, fDocument.get());
 	}
 
-	//int i, /*j,*/ k;
+	private static final String[] testUncommentPlain_data = new String[] { //
+			"""
+					int i, /*j,*/ k;
+					""", //
+			"""
+					int i, j, k;
+					""" };
 
-	//int i, j, k;
 	public void testUncommentPlain() throws Exception {
 		LinePosition startSelection = new LinePosition(1, 10, fDocument);
 		LinePosition endSelection = new LinePosition(1, 11, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//int /*j,*/ k;
+	private static final String[] testRightBorderIn_data = new String[] { //
+			"""
+					int /*j,*/ k;
+					""", //
+			"""
+					int j, k;
+					""" };
 
-	//int j, k;
 	public void testRightBorderIn() throws Exception {
 		LinePosition startSelection = new LinePosition(1, 10, fDocument);
 		LinePosition endSelection = new LinePosition(1, 11, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//int /*j,*/ k;
+	private static final String[] testRightBorderOut_data = new String[] { //
+			"""
+					int /*j,*/ k;
+					""", //
+			"""
+					int /*j,*/ k;
+					""" };
 
-	//int /*j,*/ k;
 	public void testRightBorderOut() throws Exception {
 		LinePosition startSelection = new LinePosition(1, 11, fDocument);
 		LinePosition endSelection = new LinePosition(1, 12, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
-	//123456789-123
 
-	//int /*j,*/ k;
+	private static final String[] testLeftBorderIn_data = new String[] { //
+			"""
+					123456789-123
+					""", //
+			"""
+					int /*j,*/ k;
+					""", //
+			"""
+					int j, k;
+					""" };
 
-	//int j, k;
 	public void testLeftBorderIn() throws Exception {
 		LinePosition startSelection = new LinePosition(1, 5, fDocument);
 		LinePosition endSelection = new LinePosition(1, 6, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//int /*j,*/ k;
+	private static final String[] testLeftBorderOut_data = new String[] { //
+			"""
+					int /*j,*/ k;
+					""", //
+			"""
+					int /*j,*/ k;
+					""" };
 
-	//int /*j,*/ k;
 	public void testLeftBorderOut() throws Exception {
 		LinePosition startSelection = new LinePosition(1, 4, fDocument);
 		LinePosition endSelection = new LinePosition(1, 5, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//int /*i,
-	//    j,*/
-	//    k;
+	private static final String[] testUncommentPartialLines1_data = new String[] { //
+			"""
+					int /*i,
+					    j,*/
+					    k;
+					""", //
+			"""
+					int i,
+					    j,
+					    k;
+					""" };
 
-	//int i,
-	//    j,
-	//    k;
 	public void testUncommentPartialLines1() throws Exception {
 		LinePosition startSelection = new LinePosition(1, 7, fDocument);
 		LinePosition endSelection = new LinePosition(2, 2, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//int i,
-	///*    j,
-	//    k*/;
+	private static final String[] testUncommentPartialLines2_data = new String[] { //
+			"""
+					int i,
+					/*    j,
+					    k*/;
+					""", //
+			"""
+					int i,
+					    j,
+					    k;
+					""" };
 
-	//int i,
-	//    j,
-	//    k;
 	public void testUncommentPartialLines2() throws Exception {
 		LinePosition startSelection = new LinePosition(2, 1, fDocument);
 		LinePosition endSelection = new LinePosition(3, 8, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//int i;
-	///*int j;*/
-	//int k;
+	private static final String[] testUncommentExactlyOneLineNoLoopingPlease_data = new String[] { //
+			"""
+					int i;
+					/*int j;*/
+					int k;
+					""", //
+			"""
+					int i;
+					int j;
+					int k;
+					""" };
 
-	//int i;
-	//int j;
-	//int k;
 	public void testUncommentExactlyOneLineNoLoopingPlease() throws Exception {
 		LinePosition startSelection = new LinePosition(2, 1, fDocument);
 		LinePosition endSelection = new LinePosition(3, 1, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//int i;
-	///*
-	//int j;
-	//int k;
-	//*/
-	//int l;
+	private static final String[] testUncommentTwoOrMoreLines_data = new String[] { //
+			"""
+					int i;
+					/*
+					int j;
+					int k;
+					*/
+					int l;
+					""", //
+			"""
+					int i;
+					int j;
+					int k;
+					int l;
+					""" };
 
-	//int i;
-	//int j;
-	//int k;
-	//int l;
 	public void testUncommentTwoOrMoreLines() throws Exception {
 		LinePosition startSelection = new LinePosition(2, 1, fDocument);
 		LinePosition endSelection = new LinePosition(4, 1, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	///*const*/ int i;
+	private static final String[] testUncommentFirstCharacterInFile_data = new String[] { //
+			"""
+					/*const*/ int i;
+					""", //
+			"""
+					const int i;
+					""" };
 
-	//const int i;
 	public void testUncommentFirstCharacterInFile() throws Exception {
 		LinePosition startSelection = new LinePosition(1, 1, fDocument);
 		LinePosition endSelection = new LinePosition(1, 6, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	///*#include <x>*/
-	//#include <y>
+	private static final String[] testUncommentPreprocessorFirstLine_data = new String[] { //
+			"""
+					/*#include <x>*/
+					#include <y>
+					""", //
+			"""
+					#include <x>
+					#include <y>
+					""" };
 
-	//#include <x>
-	//#include <y>
 	public void testUncommentPreprocessorFirstLine() throws Exception {
 		LinePosition startSelection = new LinePosition(1, 1, fDocument);
 		LinePosition endSelection = new LinePosition(1, 6, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//int i; /*// comment*/
-	//int j;
+	private static final String[] testUncommentCppComment_data = new String[] { //
+			"""
+					int i; /*// comment*/
+					int j;
+					""", //
+			"""
+					int i; // comment
+					int j;
+					""" };
 
-	//int i; // comment
-	//int j;
 	public void testUncommentCppComment() throws Exception {
 		LinePosition startSelection = new LinePosition(1, 10, fDocument);
 		LinePosition endSelection = new LinePosition(1, 12, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//#include <x>
-	///*#include <y>*/
-	//#include <z>
+	private static final String[] testUncommentSpecialPartition_data = new String[] { //
+			"""
+					#include <x>
+					/*#include <y>*/
+					#include <z>
+					""", //
+			"""
+					#include <x>
+					#include <y>
+					#include <z>
+					""" };
 
-	//#include <x>
-	//#include <y>
-	//#include <z>
 	public void testUncommentSpecialPartition() throws Exception {
 		LinePosition startSelection = new LinePosition(2, 1, fDocument);
 		LinePosition endSelection = new LinePosition(3, 1, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//#include <x>
-	///*
-	//   #include \
-	//      <y>
-	//*/
-	//#include <z>
+	private static final String[] testUncommentSpecialPartitionExtra_data = new String[] { //
+			"""
+					#include <x>
+					/*
+					   #include \\
+					      <y>
+					*/
+					#include <z>
+					""", //
+			"""
+					#include <x>
+					   #include \\
+					      <y>
+					#include <z>
+					""" };
 
-	//#include <x>
-	//   #include \
-	//      <y>
-	//#include <z>
 	public void testUncommentSpecialPartitionExtra() throws Exception {
 		LinePosition startSelection = new LinePosition(3, 8, fDocument);
 		LinePosition endSelection = new LinePosition(3, 10, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	///*int i;*/
-	///*int j;*/
-	//int k;
+	private static final String[] testUncommentConnectedComments_data = new String[] { //
+			"""
+					/*int i;*/
+					/*int j;*/
+					int k;
+					""", //
+			"""
+					int i;
+					int j;
+					int k;
+					""" };
 
-	//int i;
-	//int j;
-	//int k;
 	public void testUncommentConnectedComments() throws Exception {
 		LinePosition startSelection = new LinePosition(1, 5, fDocument);
 		LinePosition endSelection = new LinePosition(2, 5, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//
-	///*
-	//
-	//*/
+	private static final String[] testUncommentEndOfFile_data = new String[] { //
+			"""
 
-	//
-	//
+					/*
+
+					*/
+					""", //
+			"""
+
+
+					""" };
+
 	public void testUncommentEndOfFile() throws Exception {
 		LinePosition startSelection = new LinePosition(3, 1, fDocument);
 		LinePosition endSelection = new LinePosition(5, 2, fDocument);

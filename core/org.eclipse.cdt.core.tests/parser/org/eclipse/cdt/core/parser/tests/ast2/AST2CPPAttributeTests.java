@@ -146,21 +146,30 @@ public class AST2CPPAttributeTests extends AST2TestBase {
 		}
 	}
 
-	//	auto t = []() mutable throw(char const *) [[attr]] { throw "exception"; };
+	private static final String testAttributedLambda_data = """
+				auto t = []() mutable throw(char const *) [[attr]] { throw "exception"; };
+			""";
+
 	@Test
 	public void testAttributedLambda() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), IASTFunctionDeclarator.class);
 	}
 
-	//	int * arr = new int[1][[attr]]{2};
+	private static final String testAttributedNewArrayExpression_data = """
+				int * arr = new int[1][[attr]]{2};
+			""";
+
 	@Test
 	public void testAttributedNewArrayExpression() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), IASTArrayModifier.class);
 	}
 
-	//	int (* matrix) = new int[2][[attr1]][2][[attr2]];
+	private static final String testAttributedMultidimensionalNewArrayExpression_data = """
+				int (* matrix) = new int[2][[attr1]][2][[attr2]];
+			""";
+
 	@Test
 	public void testAttributedMultidimensionalNewArrayExpression() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
@@ -173,22 +182,28 @@ public class AST2CPPAttributeTests extends AST2TestBase {
 		assertNotSame(arrayModifier1, arrayModifier2);
 	}
 
-	//	void foo() {
-	//	  [[attr]] label:;
-	//	}
+	private static final String testAttributeInLabeledStatement_data = """
+				void foo() {
+				  [[attr]] label:;
+				}
+			""";
+
 	@Test
 	public void testAttributeInLabeledStatement() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), IASTLabelStatement.class);
 	}
 
-	//	void foo(int i) {
-	//	  switch(i) {
-	//	    [[case_attr]] case 42:
-	//	    [[default_attr]] default:
-	//	    ;
-	//	  }
-	//	}
+	private static final String testAttributedSwitchLabels_data = """
+				void foo(int i) {
+				  switch(i) {
+				    [[case_attr]] case 42:
+				    [[default_attr]] default:
+				    ;
+				  }
+				}
+			""";
+
 	@Test
 	public void testAttributedSwitchLabels() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
@@ -196,177 +211,243 @@ public class AST2CPPAttributeTests extends AST2TestBase {
 		checkAttributeRelations(getAttributeSpecifiers(tu), IASTCaseStatement.class, IASTDefaultStatement.class);
 	}
 
-	//	void foo() {
-	//	  int i{0};
-	//	  [[attr]] i++;
-	//	}
+	private static final String testAttributedExpressionStatement_data = """
+				void foo() {
+				  int i{0};
+				  [[attr]] i++;
+				}
+			""";
+
 	@Test
 	public void testAttributedExpressionStatement() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), IASTExpressionStatement.class);
 	}
 
-	//	void foo() {
-	//	  [[attr]] {}
-	//	}
+	private static final String testAttributedCompoundStatement_data = """
+				void foo() {
+				  [[attr]] {}
+				}
+			""";
+
 	@Test
 	public void testAttributedCompoundStatement() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), IASTCompoundStatement.class);
 	}
 
-	//	void foo() {
-	//	  [[attr]] if(false);
-	//	}
+	private static final String testAttributedSelectionStatement_data = """
+				void foo() {
+				  [[attr]] if(false);
+				}
+			""";
+
 	@Test
 	public void testAttributedSelectionStatement() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTIfStatement.class);
 	}
 
-	//	void foo() {
-	//	  [[attr]] while(false);
-	//	}
+	private static final String testAttributedIterationStatement_data = """
+				void foo() {
+				  [[attr]] while(false);
+				}
+			""";
+
 	@Test
 	public void testAttributedIterationStatement() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTWhileStatement.class);
 	}
 
-	//	void foo() {
-	//	  [[attr]] return;
-	// }
+	private static final String testAttributedJumpStatement_data = """
+				void foo() {
+				  [[attr]] return;
+			 }
+			""";
+
 	@Test
 	public void testAttributedJumpStatement() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), IASTReturnStatement.class);
 	}
 
-	//	void foo() {
-	//	  [[attr]] try{} catch(...) {}
-	//	}
+	private static final String testAttributedTryBlockStatement_data = """
+				void foo() {
+				  [[attr]] try{} catch(...) {}
+				}
+			""";
+
 	@Test
 	public void testAttributedTryBlockStatement() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTTryBlockStatement.class);
 	}
 
-	//	void foo() {
-	//	  if([[attr]]int i{0});
-	//	}
+	private static final String testAttributedConditionWithInitializer_data = """
+				void foo() {
+				  if([[attr]]int i{0});
+				}
+			""";
+
 	@Test
 	public void testAttributedConditionWithInitializer() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), IASTSimpleDeclaration.class);
 	}
 
-	//	void foo() {
-	//	  int a[1]{0};
-	//	  for([[attr]]auto i : a){}
-	//	}
+	private static final String testAttributedForRangeDeclaration_data = """
+				void foo() {
+				  int a[1]{0};
+				  for([[attr]]auto i : a){}
+				}
+			""";
+
 	@Test
 	public void testAttributedForRangeDeclaration() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), IASTSimpleDeclaration.class);
 	}
 
-	//	using number [[attr]] = int;
+	private static final String testAttributedAliasDeclaration_data = """
+				using number [[attr]] = int;
+			""";
+
 	@Test
 	public void testAttributedAliasDeclaration() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTAliasDeclaration.class);
 	}
 
-	//	enum [[attr]] e {};
+	private static final String testAttributedEnumDeclaration_data = """
+				enum [[attr]] e {};
+			""";
+
 	@Test
 	public void testAttributedEnumDeclaration() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTEnumerationSpecifier.class);
 	}
 
-	//	namespace NS{}
-	//	[[attr]] using namespace NS;
+	private static final String testAttributedUsingDirective_data = """
+				namespace NS{}
+				[[attr]] using namespace NS;
+			""";
+
 	@Test
 	public void testAttributedUsingDirective() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTUsingDirective.class);
 	}
 
-	//	void foo() throw(char const *) [[noreturn]] -> void {
-	//	  throw "exception";
-	//	}
+	private static final String testTrailingNoreturnFunctionDefinition_data = """
+				void foo() throw(char const *) [[noreturn]] -> void {
+				  throw "exception";
+				}
+			""";
+
 	@Test
 	public void testTrailingNoreturnFunctionDefinition() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTFunctionDeclarator.class);
 	}
 
-	//	[[noreturn]] void foo() throw(char const *) {
-	//	  throw "exception";
-	//	}
+	private static final String testLeadingNoreturnFunctionDefinition_data = """
+				[[noreturn]] void foo() throw(char const *) {
+				  throw "exception";
+				}
+			""";
+
 	@Test
 	public void testLeadingNoreturnFunctionDefinition() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTFunctionDefinition.class);
 	}
 
-	//	void foo() throw(char const *) [[noreturn]];
+	private static final String testTrailingNoReturnFunctionDeclaration_data = """
+				void foo() throw(char const *) [[noreturn]];
+			""";
+
 	@Test
 	public void testTrailingNoReturnFunctionDeclaration() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTFunctionDeclarator.class);
 	}
 
-	//	[[noreturn]] void foo() throw(char const *);
+	private static final String testLeadingNoReturnFunctionDeclaration_data = """
+				[[noreturn]] void foo() throw(char const *);
+			""";
+
 	@Test
 	public void testLeadingNoReturnFunctionDeclaration() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), IASTSimpleDeclaration.class);
 	}
 
-	//	class [[attr]] C{};
+	private static final String testAttributedClass_data = """
+				class [[attr]] C{};
+			""";
+
 	@Test
 	public void testAttributedClass() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTCompositeTypeSpecifier.class);
 	}
 
-	//	void f() { try { } catch ([[attr]] int& id) {} }
+	private static final String testAttributedExceptionDeclaration_data = """
+				void f() { try { } catch ([[attr]] int& id) {} }
+			""";
+
 	@Test
 	public void testAttributedExceptionDeclaration() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), IASTSimpleDeclaration.class);
 	}
 
-	//	struct [[attr]] S;
+	private static final String testAttributedElaboratedTypeSpecifier_data = """
+				struct [[attr]] S;
+			""";
+
 	@Test
 	public void testAttributedElaboratedTypeSpecifier() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTElaboratedTypeSpecifier.class);
 	}
 
-	//	static int [[int_attr]] v;
+	private static final String testAttributedDeclSpecifier_data = """
+				static int [[int_attr]] v;
+			""";
+
 	@Test
 	public void testAttributedDeclSpecifier() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTSimpleDeclSpecifier.class);
 	}
 
-	//auto [[maybe_unused]] variable;
+	private static final String testAttributeAutoDeclSpecifer_data = """
+			auto [[maybe_unused]] variable;
+			""";
+
 	@Test
 	public void testAttributeAutoDeclSpecifer() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTSimpleDeclSpecifier.class);
 	}
 
-	//	const volatile unsigned long int [[attr]] cvuli;
+	private static final String testAttributedTypeSpecifier_data = """
+				const volatile unsigned long int [[attr]] cvuli;
+			""";
+
 	@Test
 	public void testAttributedTypeSpecifier() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTSimpleDeclSpecifier.class);
 	}
 
-	//	int * [[pointer_attribute]] * [[pointer_attribute]] ipp;
+	private static final String testAttributedPtrOperators_data = """
+				int * [[pointer_attribute]] * [[pointer_attribute]] ipp;
+			""";
+
 	@Test
 	public void testAttributedPtrOperators() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
@@ -379,90 +460,126 @@ public class AST2CPPAttributeTests extends AST2TestBase {
 		assertNotSame(pointer1, pointer2);
 	}
 
-	//	int & [[ref_attribute]] iRef;
+	private static final String testAttributedRefOperator_data = """
+				int & [[ref_attribute]] iRef;
+			""";
+
 	@Test
 	public void testAttributedRefOperator() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTReferenceOperator.class);
 	}
 
-	//	int && [[rvalue_ref_attribute]] iRvalueRef;
+	private static final String testAttributedRvalueRefOperator_data = """
+				int && [[rvalue_ref_attribute]] iRvalueRef;
+			""";
+
 	@Test
 	public void testAttributedRvalueRefOperator() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTReferenceOperator.class);
 	}
 
-	//	void foo() [[function_attr]];
+	private static final String testAttributedFunctionDeclaration_data = """
+				void foo() [[function_attr]];
+			""";
+
 	@Test
 	public void testAttributedFunctionDeclaration() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTFunctionDeclarator.class);
 	}
 
-	//	int ipp [[declarator_attr]];
+	private static final String testAttributedDeclarator_data = """
+				int ipp [[declarator_attr]];
+			""";
+
 	@Test
 	public void testAttributedDeclarator() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTDeclarator.class);
 	}
 
-	//	int iArr[5] [[arr_attr]];
+	private static final String testAttributedArrayDeclarator_data = """
+				int iArr[5] [[arr_attr]];
+			""";
+
 	@Test
 	public void testAttributedArrayDeclarator() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), IASTArrayModifier.class);
 	}
 
-	//	[[attr]] int i;
+	private static final String testAttributedSimpleDeclaration_data = """
+				[[attr]] int i;
+			""";
+
 	@Test
 	public void testAttributedSimpleDeclaration() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), IASTSimpleDeclaration.class);
 	}
 
-	//	[[attr]] void bar(){}
+	private static final String testAttributedFunctionDefinition_data = """
+				[[attr]] void bar(){}
+			""";
+
 	@Test
 	public void testAttributedFunctionDefinition() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTFunctionDefinition.class);
 	}
 
-	//	struct S {
-	//	  [[ctor_attr]] S() = delete;
-	//	};
+	private static final String testDeletedCtor_data = """
+				struct S {
+				  [[ctor_attr]] S() = delete;
+				};
+			""";
+
 	@Test
 	public void testDeletedCtor() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTFunctionDefinition.class);
 	}
 
-	//	struct S {
-	//	  [[dtor_attr]] ~S() = default;
-	//	};
+	private static final String testDefaultedDtor_data = """
+				struct S {
+				  [[dtor_attr]] ~S() = default;
+				};
+			""";
+
 	@Test
 	public void testDefaultedDtor() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTFunctionDefinition.class);
 	}
 
-	//	void bar() {
-	//	  [[attr]] int i;
-	//	}
+	private static final String testAttributedSimpleDeclarationInStatement_data = """
+				void bar() {
+				  [[attr]] int i;
+				}
+			""";
+
 	@Test
 	public void testAttributedSimpleDeclarationInStatement() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
 		checkAttributeRelations(getAttributeSpecifiers(tu), IASTSimpleDeclaration.class);
 	}
 
-	//	[[]] int i;
+	private static final String testEmptyAttributeSpecifier_data = """
+				[[]] int i;
+			""";
+
 	@Test
 	public void testEmptyAttributeSpecifier() throws Exception {
 		IASTAttribute[] attributes = getAttributes();
 		assertEquals(IASTAttribute.EMPTY_ATTRIBUTE_ARRAY, attributes);
 	}
 
-	//	[[attr]] [[attr2]] [[attr3]] int i;
+	private static final String testMultipleSequentialAttributeSpecifiers_data = """
+				[[attr]] [[attr2]] [[attr3]] int i;
+			""";
+
 	@Test
 	public void testMultipleSequentialAttributeSpecifiers() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings();
@@ -481,7 +598,10 @@ public class AST2CPPAttributeTests extends AST2TestBase {
 		assertSame(parent1, parent3);
 	}
 
-	//	[[attr1, attr2]] int i;
+	private static final String testMultipleAttributes_data = """
+				[[attr1, attr2]] int i;
+			""";
+
 	@Test
 	public void testMultipleAttributes() throws Exception {
 		IASTAttribute[] attributes = getAttributes();
@@ -492,7 +612,10 @@ public class AST2CPPAttributeTests extends AST2TestBase {
 		assertEquals("attr2", String.valueOf(attr2.getName()));
 	}
 
-	//	[[attribute ...]] int i;
+	private static final String testPackExpansionAttribute_data = """
+				[[attribute ...]] int i;
+			""";
+
 	@Test
 	public void testPackExpansionAttribute() throws Exception {
 		IASTAttribute[] attributes = getAttributes();
@@ -502,7 +625,10 @@ public class AST2CPPAttributeTests extends AST2TestBase {
 		assertTrue(((ICPPASTAttribute) attribute).hasPackExpansion());
 	}
 
-	//	[[scope::attribute]] int i;
+	private static final String testScopedAttribute_data = """
+				[[scope::attribute]] int i;
+			""";
+
 	@Test
 	public void testScopedAttribute() throws Exception {
 		IASTAttribute[] attributes = getAttributes();
@@ -513,7 +639,10 @@ public class AST2CPPAttributeTests extends AST2TestBase {
 		assertEquals("attribute", String.valueOf(scopedAttribute.getName()));
 	}
 
-	//	[[attr()]] int i;
+	private static final String testAttributeWithEmptyArgument_data = """
+				[[attr()]] int i;
+			""";
+
 	@Test
 	public void testAttributeWithEmptyArgument() throws Exception {
 		IASTAttribute[] attributes = getAttributes();
@@ -524,7 +653,10 @@ public class AST2CPPAttributeTests extends AST2TestBase {
 		assertEquals(IASTToken.EMPTY_TOKEN_ARRAY, tokenList.getTokens());
 	}
 
-	//	[[attr(this(is){[my]}(argument[with]{some},parentheses))]] int i;
+	private static final String testAttributeWithBalancedArgument_data = """
+				[[attr(this(is){[my]}(argument[with]{some},parentheses))]] int i;
+			""";
+
 	@Test
 	public void testAttributeWithBalancedArgument() throws Exception {
 		IASTAttribute[] attributes = getAttributes();
@@ -537,7 +669,10 @@ public class AST2CPPAttributeTests extends AST2TestBase {
 		argumentClause.accept(new TokenPositionCheckVisitor(startOffset, tokenImages));
 	}
 
-	//	[[attr(class)]] int i;
+	private static final String testAttributeWithKeywordArgument_data = """
+				[[attr(class)]] int i;
+			""";
+
 	@Test
 	public void testAttributeWithKeywordArgument() throws Exception {
 		IASTAttribute[] attributes = getAttributes();
@@ -551,47 +686,65 @@ public class AST2CPPAttributeTests extends AST2TestBase {
 		assertEquals("class", String.valueOf(classToken.getTokenCharImage()));
 	}
 
-	//	struct S __attribute__((__packed__)) {};
+	private static final String testGCCAttributedStruct_data = """
+				struct S __attribute__((__packed__)) {};
+			""";
+
 	@Test
 	public void testGCCAttributedStruct() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment(), ParserLanguage.CPP, ScannerKind.GNU);
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTCompositeTypeSpecifier.class);
 	}
 
-	//	int a __attribute__ ((aligned ((64))));
+	private static final String testGCCAttributedVariableDeclarator_bug391572_data = """
+				int a __attribute__ ((aligned ((64))));
+			""";
+
 	@Test
 	public void testGCCAttributedVariableDeclarator_bug391572() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment(), ParserLanguage.CPP, ScannerKind.GNU);
 		checkAttributeRelations(getAttributeSpecifiers(tu), IASTDeclarator.class);
 	}
 
-	//	int a __attribute__ (());
+	private static final String testEmptyGCCAttribute_data = """
+				int a __attribute__ (());
+			""";
+
 	@Test
 	public void testEmptyGCCAttribute() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment(), ParserLanguage.CPP, ScannerKind.GNU);
 		checkAttributeRelations(getAttributeSpecifiers(tu), IASTDeclarator.class);
 	}
 
-	//	struct S {
-	//	  void foo() override __attribute__((attr));
-	//	};
+	private static final String testGCCAttributeAfterOverride_bug413615_data = """
+				struct S {
+				  void foo() override __attribute__((attr));
+				};
+			""";
+
 	@Test
 	public void testGCCAttributeAfterOverride_bug413615() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment(), ParserLanguage.CPP, ScannerKind.GNU);
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTFunctionDeclarator.class);
 	}
 
-	//	enum E {
-	//		value1 [[attr1]], value2 [[attr2]] = 1
-	//	};
+	private static final String testAttributedEnumerator_Bug535269_data = """
+				enum E {
+					value1 [[attr1]], value2 [[attr2]] = 1
+				};
+			""";
+
 	@Test
 	public void testAttributedEnumerator_Bug535269() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment(), ParserLanguage.CPP, ScannerKind.GNU);
 		checkAttributeRelations(getAttributeSpecifiers(tu), IASTEnumerator.class, IASTEnumerator.class);
 	}
 
-	//void f([[attr1]] int [[attr2]] p) {
-	//}
+	private static final String testAttributedFunctionParameter_Bug535275_data = """
+			void f([[attr1]] int [[attr2]] p) {
+			}
+			""";
+
 	@Test
 	public void testAttributedFunctionParameter_Bug535275() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment(), ParserLanguage.CPP, ScannerKind.GNU);
@@ -599,28 +752,40 @@ public class AST2CPPAttributeTests extends AST2TestBase {
 				ICPPASTSimpleDeclSpecifier.class);
 	}
 
-	//namespace [[attr]] NS {}
+	private static final String testAttributedNamedNamespace_Bug535274_data = """
+			namespace [[attr]] NS {}
+			""";
+
 	@Test
 	public void testAttributedNamedNamespace_Bug535274() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment(), ParserLanguage.CPP, ScannerKind.GNU);
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTNamespaceDefinition.class);
 	}
 
-	//namespace [[attr]] {}
+	private static final String testAttributedUnnamedNamespace_Bug535274_data = """
+			namespace [[attr]] {}
+			""";
+
 	@Test
 	public void testAttributedUnnamedNamespace_Bug535274() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment(), ParserLanguage.CPP, ScannerKind.GNU);
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTNamespaceDefinition.class);
 	}
 
-	//namespace NS __attribute__((__visibility__("default"))) {}
+	private static final String testGnuAndCppMixedAttributedNamedNamespace_Bug535274_data = """
+			namespace NS __attribute__((__visibility__("default"))) {}
+			""";
+
 	@Test
 	public void testGnuAndCppMixedAttributedNamedNamespace_Bug535274() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment(), ParserLanguage.CPP, ScannerKind.GNU);
 		checkAttributeRelations(getAttributeSpecifiers(tu), ICPPASTNamespaceDefinition.class);
 	}
 
-	//	[[attr]] __attribute__((__visibility__("default"))) [[attr2]] __attribute__((__section__(".foo"))) int i;
+	private static final String testMixedAttributeSpecifiers_data = """
+				[[attr]] __attribute__((__visibility__("default"))) [[attr2]] __attribute__((__section__(".foo"))) int i;
+			""";
+
 	@Test
 	public void testMixedAttributeSpecifiers() throws Exception {
 		IASTTranslationUnit tu = parseAndCheckBindings(getAboveComment(), ParserLanguage.CPP, ScannerKind.GNU);

@@ -79,32 +79,41 @@ public class ShowCamelCasePreferenceTest extends AbstractContentAssistTest {
 				enabled);
 	}
 
-	// int fbar;
-	// int fooBar;
-	// void something() {
-	//   fB/*cursor*/
-	// }
+	private static final String testDefault_data = """
+			 int fbar;
+			 int fooBar;
+			 void something() {
+			   fB/*cursor*/
+			 }
+			""";
+
 	public void testDefault() throws Exception {
 		final String[] expected = { "fbar", "fooBar" };
 		assertCompletionResults(expected);
 	}
 
-	// int fbar;
-	// int fooBar;
-	// void something() {
-	//   fB/*cursor*/
-	// }
+	private static final String testCamelCaseOff_data = """
+			 int fbar;
+			 int fooBar;
+			 void something() {
+			   fB/*cursor*/
+			 }
+			""";
+
 	public void testCamelCaseOff() throws Exception {
 		setShowCamelCaseMatches(false);
 		final String[] expected = { "fbar" };
 		assertCompletionResults(expected);
 	}
 
-	// int fbar;
-	// int fooBar;
-	// void something() {
-	//   fB/*cursor*/
-	// }
+	private static final String testCamelCaseOn_data = """
+			 int fbar;
+			 int fooBar;
+			 void something() {
+			   fB/*cursor*/
+			 }
+			""";
+
 	public void testCamelCaseOn() throws Exception {
 		setShowCamelCaseMatches(true);
 		final String[] expected = { "fbar", "fooBar" };

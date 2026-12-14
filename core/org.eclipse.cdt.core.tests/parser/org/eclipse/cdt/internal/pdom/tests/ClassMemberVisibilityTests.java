@@ -35,15 +35,18 @@ public class ClassMemberVisibilityTests extends PDOMInlineCodeTestBase {
 		setUpSections(1);
 	}
 
-	// class A {
-	//   void defaultMemFun();
-	// public:
-	//   void publicMemFun();
-	// protected:
-	//   void protectedMemFun();
-	// private:
-	//   void privateMemFun();
-	// };
+	private static final String testVisibilityDefaultMemberFunction_data = """
+			 class A {
+			   void defaultMemFun();
+			 public:
+			   void publicMemFun();
+			 protected:
+			   void protectedMemFun();
+			 private:
+			   void privateMemFun();
+			 };
+			""";
+
 	@Test
 	public void testVisibilityDefaultMemberFunction() throws Exception {
 		IBinding[] defaultFunction = findQualifiedPossiblyImplicit(pdom, "A::defaultMemFun");
@@ -59,15 +62,18 @@ public class ClassMemberVisibilityTests extends PDOMInlineCodeTestBase {
 		assertVisibility(ICPPClassType.v_private, getMemberVisibility(privateFunction[0]));
 	}
 
-	// class A {
-	//   int defaultVariable;
-	// public:
-	//   int publicVariable;
-	// protected:
-	//   int protectedVariable;
-	// private:
-	//   int privateVariable;
-	// };
+	private static final String testVisibilityDefaultMemberVariable_data = """
+			 class A {
+			   int defaultVariable;
+			 public:
+			   int publicVariable;
+			 protected:
+			   int protectedVariable;
+			 private:
+			   int privateVariable;
+			 };
+			""";
+
 	@Test
 	public void testVisibilityDefaultMemberVariable() throws Exception {
 		IBinding[] defaultVariable = findQualifiedPossiblyImplicit(pdom, "A::defaultVariable");
@@ -83,15 +89,18 @@ public class ClassMemberVisibilityTests extends PDOMInlineCodeTestBase {
 		assertVisibility(ICPPClassType.v_private, getMemberVisibility(privateVariable[0]));
 	}
 
-	// class A {
-	//   class DefaultNested {};
-	// public:
-	//   class PublicNested {};
-	// protected:
-	//   class ProtectedNested {};
-	// private:
-	//   class PrivateNested {};
-	// };
+	private static final String testVisibilityDefaultNestedClass_data = """
+			 class A {
+			   class DefaultNested {};
+			 public:
+			   class PublicNested {};
+			 protected:
+			   class ProtectedNested {};
+			 private:
+			   class PrivateNested {};
+			 };
+			""";
+
 	@Test
 	public void testVisibilityDefaultNestedClass() throws Exception {
 		IBinding[] defaultNested = findQualifiedPossiblyImplicit(pdom, "A::DefaultNested");
@@ -107,8 +116,11 @@ public class ClassMemberVisibilityTests extends PDOMInlineCodeTestBase {
 		assertVisibility(ICPPClassType.v_private, getMemberVisibility(privateNested[0]));
 	}
 
-	// class A {
-	// };
+	private static final String testVisibilityImplicitClassMembers_data = """
+			 class A {
+			 };
+			""";
+
 	@Test
 	public void testVisibilityImplicitClassMembers() throws Exception {
 		IBinding[] memberBindings = findQualifiedPossiblyImplicit(pdom, "A::A");
@@ -117,12 +129,15 @@ public class ClassMemberVisibilityTests extends PDOMInlineCodeTestBase {
 		assertVisibility(ICPPClassType.v_public, getMemberVisibility(memberBindings[1]));
 	}
 
-	// template<typename T>
-	// class Tpl {
-	// };
-	// template<>
-	// class Tpl<int> {
-	// };
+	private static final String testVisibilityImplicitTemplateMembers_data = """
+			 template<typename T>
+			 class Tpl {
+			 };
+			 template<>
+			 class Tpl<int> {
+			 };
+			""";
+
 	@Test
 	public void testVisibilityImplicitTemplateMembers() throws Exception {
 		IBinding[] memberBindings = findQualifiedPossiblyImplicit(pdom, "Tpl::Tpl");
@@ -134,55 +149,67 @@ public class ClassMemberVisibilityTests extends PDOMInlineCodeTestBase {
 
 	}
 
-	// template<typename T>
-	// class Tpl {
-	// };
-	// template<>
-	// class Tpl<int> {
-	//   int specializedDefaultVariable;
-	// };
+	private static final String testVisibilitySpecializedDefaultVariable_data = """
+			 template<typename T>
+			 class Tpl {
+			 };
+			 template<>
+			 class Tpl<int> {
+			   int specializedDefaultVariable;
+			 };
+			""";
+
 	@Test
 	public void testVisibilitySpecializedDefaultVariable() throws Exception {
 		IBinding[] memberBindings = findQualifiedPossiblyImplicit(pdom, "Tpl::specializedDefaultVariable");
 		assertVisibility(ICPPClassType.v_private, getMemberVisibility(memberBindings[0]));
 	}
 
-	// template<typename T>
-	// class Tpl {
-	// };
-	// template<>
-	// class Tpl<int> {
-	// public:
-	//   int specializedPublicVariable;
-	// };
+	private static final String testVisibilitySpecializedPublicVariable_data = """
+			 template<typename T>
+			 class Tpl {
+			 };
+			 template<>
+			 class Tpl<int> {
+			 public:
+			   int specializedPublicVariable;
+			 };
+			""";
+
 	@Test
 	public void testVisibilitySpecializedPublicVariable() throws Exception {
 		IBinding[] memberBindings = findQualifiedPossiblyImplicit(pdom, "Tpl::specializedPublicVariable");
 		assertVisibility(ICPPClassType.v_public, getMemberVisibility(memberBindings[0]));
 	}
 
-	// template<typename T>
-	// class Tpl {
-	// };
-	// template<>
-	// class Tpl<int> {
-	// protected:
-	//   int specializedProtectedVariable;
-	// };
+	private static final String testVisibilitySpecializedProtectedVariable_data = """
+			 template<typename T>
+			 class Tpl {
+			 };
+			 template<>
+			 class Tpl<int> {
+			 protected:
+			   int specializedProtectedVariable;
+			 };
+			""";
+
 	@Test
 	public void testVisibilitySpecializedProtectedVariable() throws Exception {
 		IBinding[] memberBindings = findQualifiedPossiblyImplicit(pdom, "Tpl::specializedProtectedVariable");
 		assertVisibility(ICPPClassType.v_protected, getMemberVisibility(memberBindings[0]));
 	}
 
-	// template<typename T>
-	// class Tpl {
-	// };
-	// template<>
-	// class Tpl<int> {
-	// private:
-	//   int specializedPrivateVariable;
-	// };
+	private static final String testVisibilitySpecializedPrivateVariable_data = """
+			 template<typename T>
+			 class Tpl {
+			 };
+			 template<>
+			 class Tpl<int> {
+			 private:
+			   int specializedPrivateVariable;
+			 };
+			""";
+
 	@Test
 	public void testVisibilitySpecializedPrivateVariable() throws Exception {
 		IBinding[] memberBinding = findQualifiedPossiblyImplicit(pdom, "Tpl::specializedPrivateVariable");

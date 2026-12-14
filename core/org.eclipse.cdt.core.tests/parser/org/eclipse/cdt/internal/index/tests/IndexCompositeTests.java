@@ -78,9 +78,14 @@ public class IndexCompositeTests extends BaseTestCase {
 		return project;
 	}
 
-	// class A {};
+	private static final String[] testPairDisjointContent_data = new String[] { //
+			"""
+					 class A {};
+					""", //
+			"""
+					 class B {};
+					""" };
 
-	// class B {};
 	public void testPairDisjointContent() throws Exception {
 		CharSequence[] contents = getContentsForTest(2);
 		List<ICProject> projects = new ArrayList<>();
@@ -120,23 +125,29 @@ public class IndexCompositeTests extends BaseTestCase {
 		}
 	}
 
-	// class C1 {public: int i;};
-	// namespace X { class C2 {}; }
-	// enum E {E1,E2};
-	// void foo(C1 c) {}
+	private static final String[] testTripleLinear_data = new String[] { //
+			"""
+					 class C1 {public: int i;};
+					 namespace X { class C2 {}; }
+					 enum E {E1,E2};
+					 void foo(C1 c) {}
+					""", //
+			"""
+					 #include "h3.h"
+					 class B1 {};
+					 namespace X { class B2 {}; }
+					 C1 c1;
+					 X::C2 c2;
+					 void foo(B1 c) {}
+					 void foo(X::C2 c) {}
+					""", //
+			"""
+					 #include "h2.h"
+					 class A1 {};
+					 void foo(X::B2 c) {}
+					 namespace X { class A2 {}; B2 b; C2 c; }
+					""" };
 
-	// #include "h3.h"
-	// class B1 {};
-	// namespace X { class B2 {}; }
-	// C1 c1;
-	// X::C2 c2;
-	// void foo(B1 c) {}
-	// void foo(X::C2 c) {}
-
-	// #include "h2.h"
-	// class A1 {};
-	// void foo(X::B2 c) {}
-	// namespace X { class A2 {}; B2 b; C2 c; }
 	public void testTripleLinear() throws Exception {
 		CharSequence[] contents = getContentsForTest(3);
 		List<ICProject> projects = new ArrayList<>();
@@ -236,23 +247,29 @@ public class IndexCompositeTests extends BaseTestCase {
 		}
 	}
 
-	// class B1 {};
-	// namespace X { class B2 {}; }
-	// void foo(B1 c) {}
-	// void foo(X::B2 c, B1 c) {}
+	private static final String[] testTripleUpwardV_data = new String[] { //
+			"""
+					 class B1 {};
+					 namespace X { class B2 {}; }
+					 void foo(B1 c) {}
+					 void foo(X::B2 c, B1 c) {}
+					""", //
+			"""
+					 #include "h2.h"
+					 class A1 {};
+					 void foo(X::B2 c) {}
+					 namespace X { class A2 {}; }
+					 B1 ab;
+					""", //
+			"""
+					 #include "h2.h"
+					 class C1 {};
+					 namespace X { class C2 {}; B1 b; }
+					 enum E {E1,E2};
+					 X::B2 cb;
+					 void foo(C1 c) {}
+					""" };
 
-	// #include "h2.h"
-	// class A1 {};
-	// void foo(X::B2 c) {}
-	// namespace X { class A2 {}; }
-	// B1 ab;
-
-	// #include "h2.h"
-	// class C1 {};
-	// namespace X { class C2 {}; B1 b; }
-	// enum E {E1,E2};
-	// X::B2 cb;
-	// void foo(C1 c) {}
 	public void testTripleUpwardV() throws Exception {
 		CharSequence[] contents = getContentsForTest(3);
 		List<ICProject> projects = new ArrayList<>();
@@ -336,21 +353,27 @@ public class IndexCompositeTests extends BaseTestCase {
 		}
 	}
 
-	// class C1 {};
-	// namespace X { class C2 {}; }
-	// enum E {E1,E2};
-	// void foo(C1 c) {}
+	private static final String[] testTripleDownwardV_data = new String[] { //
+			"""
+					 class C1 {};
+					 namespace X { class C2 {}; }
+					 enum E {E1,E2};
+					 void foo(C1 c) {}
+					""", //
+			"""
+					 #include "h3.h"
+					 #include "h1.h"
+					 class B1 {};
+					 namespace X { class B2 {}; C1 c; }
+					 void foo(A1 c) {}
+					 void foo(X::A2 c, B1 c) {}
+					""", //
+			"""
+					 class A1 {};
+					 void foo(A1 a, A1 b) {}
+					 namespace X { class A2 {}; }
+					""" };
 
-	// #include "h3.h"
-	// #include "h1.h"
-	// class B1 {};
-	// namespace X { class B2 {}; C1 c; }
-	// void foo(A1 c) {}
-	// void foo(X::A2 c, B1 c) {}
-
-	// class A1 {};
-	// void foo(A1 a, A1 b) {}
-	// namespace X { class A2 {}; }
 	public void testTripleDownwardV() throws Exception {
 		CharSequence[] contents = getContentsForTest(3);
 		List<ICProject> projects = new ArrayList<>();

@@ -89,11 +89,14 @@ public class BasicOutlineTest extends BaseUITestCase {
 		}
 	}
 
-	//#include "user.h"
-	//#include <system.h>
-	//#define MACRO
-	//#define MACRO2()
-	//int main(int argc, char** argv) {}
+	private static final String testSimpleOutlineContent_data = """
+			#include "user.h"
+			#include <system.h>
+			#define MACRO
+			#define MACRO2()
+			int main(int argc, char** argv) {}
+			""";
+
 	public void testSimpleOutlineContent() throws Exception {
 		StringBuilder[] contents = getContentsForTest(1);
 		IProject project = getProject().getProject();
@@ -110,11 +113,14 @@ public class BasicOutlineTest extends BaseUITestCase {
 		checkTreeNode(tree, 4, "main(int, char**) : int");
 	}
 
-	//#include "user.h"
-	//#include <system.h>
-	//#define MACRO
-	//int main(int argc, char** argv) {}
-	//#define MACRO2()
+	private static final String testOutlineContentOrder_data = """
+			#include "user.h"
+			#include <system.h>
+			#define MACRO
+			int main(int argc, char** argv) {}
+			#define MACRO2()
+			""";
+
 	public void testOutlineContentOrder() throws Exception {
 		StringBuilder[] contents = getContentsForTest(1);
 		IProject project = getProject().getProject();
@@ -131,16 +137,21 @@ public class BasicOutlineTest extends BaseUITestCase {
 		checkTreeNode(tree, 4, "MACRO2()");
 	}
 
-	//class Foo {
-	//	static int field;
-	//	void bar();
-	//	void foo();
-	//};
+	private static final String[] testGroupedMembers_data = new String[] { //
+			"""
+					class Foo {
+						static int field;
+						void bar();
+						void foo();
+					};
+					""", //
+			"""
+					#include "header.h"
+					void Foo::bar() {}
+					int Foo::field = 5;
+					void Foo::foo() {}
+					""" };
 
-	//#include "header.h"
-	//void Foo::bar() {}
-	//int Foo::field = 5;
-	//void Foo::foo() {}
 	public void testGroupedMembers() throws Exception {
 		StringBuilder[] contents = getContentsForTest(2);
 		IProject project = getProject().getProject();
@@ -166,22 +177,27 @@ public class BasicOutlineTest extends BaseUITestCase {
 		checkTreeNode(tree, 1, 2, "foo() : void");
 	}
 
-	//namespace ns {
-	//class Foo {
-	//	static int field;
-	//	void bar();
-	//	void foo();
-	//};
-	//};
+	private static final String[] testGroupedMembersInNamespace_data = new String[] { //
+			"""
+					namespace ns {
+					class Foo {
+						static int field;
+						void bar();
+						void foo();
+					};
+					};
+					""", //
+			"""
+					#include "header.h"
+					namespace ns {
+					void Foo::bar() {}
+					}
+					namespace ns {
+					int Foo::field = 5;
+					void Foo::foo() {}
+					}
+					""" };
 
-	//#include "header.h"
-	//namespace ns {
-	//void Foo::bar() {}
-	//}
-	//namespace ns {
-	//int Foo::field = 5;
-	//void Foo::foo() {}
-	//}
 	public void testGroupedMembersInNamespace() throws Exception {
 		StringBuilder[] contents = getContentsForTest(2);
 		IProject project = getProject().getProject();
@@ -212,22 +228,27 @@ public class BasicOutlineTest extends BaseUITestCase {
 		checkTreeItems(item.getItems(), "field : int", "foo() : void");
 	}
 
-	//namespace ns {
-	//class Foo {
-	//	static int field;
-	//	void bar();
-	//	void foo();
-	//};
-	//};
+	private static final String[] testGroupedNamespaces_data = new String[] { //
+			"""
+					namespace ns {
+					class Foo {
+						static int field;
+						void bar();
+						void foo();
+					};
+					};
+					""", //
+			"""
+					#include "header.h"
+					namespace ns {
+					void Foo::bar() {}
+					}
+					namespace ns {
+					int Foo::field = 5;
+					void Foo::foo() {}
+					}
+					""" };
 
-	//#include "header.h"
-	//namespace ns {
-	//void Foo::bar() {}
-	//}
-	//namespace ns {
-	//int Foo::field = 5;
-	//void Foo::foo() {}
-	//}
 	public void testGroupedNamespaces() throws Exception {
 		StringBuilder[] contents = getContentsForTest(2);
 		IProject project = getProject().getProject();
@@ -256,22 +277,27 @@ public class BasicOutlineTest extends BaseUITestCase {
 		checkTreeNode(tree, 1, 2, "Foo::foo() : void");
 	}
 
-	//namespace ns {
-	//class Foo {
-	//	static int field;
-	//	void bar();
-	//	void foo();
-	//};
-	//};
+	private static final String[] testGroupedMembersInGroupedNamespaces_data = new String[] { //
+			"""
+					namespace ns {
+					class Foo {
+						static int field;
+						void bar();
+						void foo();
+					};
+					};
+					""", //
+			"""
+					#include "header.h"
+					namespace ns {
+					void Foo::bar() {}
+					}
+					namespace ns {
+					int Foo::field = 5;
+					void Foo::foo() {}
+					}
+					""" };
 
-	//#include "header.h"
-	//namespace ns {
-	//void Foo::bar() {}
-	//}
-	//namespace ns {
-	//int Foo::field = 5;
-	//void Foo::foo() {}
-	//}
 	public void testGroupedMembersInGroupedNamespaces() throws Exception {
 		StringBuilder[] contents = getContentsForTest(2);
 		IProject project = getProject().getProject();

@@ -119,9 +119,14 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		addModification(null, ModificationKind.REPLACE, owner, copy);
 	}
 
-	//int *pi[3];
+	private static final String[] testArrayModifier_data = new String[] { //
+			"""
+					int *pi[3];
+					""", //
+			"""
+					int *pi[15];
+					""" };
 
-	//int *pi[15];
 	public void testArrayModifier() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -143,9 +148,14 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//int *values = new int[5][6];
+	private static final String[] testArraySizeExpression_data = new String[] { //
+			"""
+					int *values = new int[5][6];
+					""", //
+			"""
+					int *values = new int[5][7];
+					""" };
 
-	//int *values = new int[5][7];
 	public void testArraySizeExpression() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -169,12 +179,17 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//TestClass::TestClass(int a):beta(b){
-	//}
+	private static final String[] testCtorChainInitializer_data = new String[] { //
+			"""
+					TestClass::TestClass(int a):beta(b){
+					}
+					""", //
+			"""
+					TestClass::TestClass(int a) :
+							alpha(a) {
+					}
+					""" };
 
-	//TestClass::TestClass(int a) :
-	//		alpha(a) {
-	//}
 	public void testCtorChainInitializer() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -204,11 +219,16 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//void foo(int parameter) throw (float) {
-	//}
+	private static final String[] testExceptionTest_data = new String[] { //
+			"""
+					void foo(int parameter) throw (float) {
+					}
+					""", //
+			"""
+					void foo(int parameter) throw (int) {
+					}
+					""" };
 
-	//void foo(int parameter) throw (int) {
-	//}
 	public void testExceptionTest() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -234,15 +254,20 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//void main() {
-	//	int s = 0, c = 0, h = 0;
-	//	s = 3, c = 4, h = 5;
-	//}
+	private static final String[] testExpressionTest_data = new String[] { //
+			"""
+					void main() {
+						int s = 0, c = 0, h = 0;
+						s = 3, c = 4, h = 5;
+					}
+					""", //
+			"""
+					void main() {
+						int s = 0, c = 0, h = 0;
+						s = 3, c = 9, h = 5;
+					}
+					""" };
 
-	//void main() {
-	//	int s = 0, c = 0, h = 0;
-	//	s = 3, c = 9, h = 5;
-	//}
 	public void testExpressionTest() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -267,31 +292,36 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//#ifndef A_H_
-	//#define A_H_
-	//
-	//class A {
-	//
-	//private:
-	//	int c;
-	//};
-	//
-	//#endif /*A_H_*/
-	//
-	//
+	private static final String[] testIdentical_data = new String[] { //
+			"""
+					#ifndef A_H_
+					#define A_H_
 
-	//#ifndef A_H_
-	//#define A_H_
-	//
-	//class A {
-	//
-	//private:
-	//	int c;
-	//};
-	//
-	//#endif /*A_H_*/
-	//
-	//
+					class A {
+
+					private:
+						int c;
+					};
+
+					#endif /*A_H_*/
+
+
+					""", //
+			"""
+					#ifndef A_H_
+					#define A_H_
+
+					class A {
+
+					private:
+						int c;
+					};
+
+					#endif /*A_H_*/
+
+
+					""" };
+
 	public void testIdentical() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -307,9 +337,14 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//int hs = 5;
+	private static final String[] testInitializer_data = new String[] { //
+			"""
+					int hs = 5;
+					""", //
+			"""
+					int hs = 999;
+					""" };
 
-	//int hs = 999;
 	public void testInitializer() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -329,29 +364,34 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//#ifndef A_H_
-	//#define A_H_
-	//
-	//class A {
-	//
-	//private:
-	//	int b;
-	//	int a;
-	//};
-	//
-	//#endif /*A_H_*/
+	private static final String[] testMoveRename_data = new String[] { //
+			"""
+					#ifndef A_H_
+					#define A_H_
 
-	//#ifndef A_H_
-	//#define A_H_
-	//
-	//class A {
-	//
-	//private:
-	//	int d;
-	//	int b;
-	//};
-	//
-	//#endif /*A_H_*/
+					class A {
+
+					private:
+						int b;
+						int a;
+					};
+
+					#endif /*A_H_*/
+					""", //
+			"""
+					#ifndef A_H_
+					#define A_H_
+
+					class A {
+
+					private:
+						int d;
+						int b;
+					};
+
+					#endif /*A_H_*/
+					""" };
+
 	public void testMoveRename() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -373,33 +413,38 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//#ifndef A_H_
-	//#define A_H_
-	//
-	//class A {
-	//
-	//private:
-	//	int b;
-	//	int a;
-	//};
-	//
-	//#endif /*A_H_*/
-	//
-	//
+	private static final String[] testMove_data = new String[] { //
+			"""
+					#ifndef A_H_
+					#define A_H_
 
-	//#ifndef A_H_
-	//#define A_H_
-	//
-	//class A {
-	//
-	//private:
-	//	int a;
-	//	int b;
-	//};
-	//
-	//#endif /*A_H_*/
-	//
-	//
+					class A {
+
+					private:
+						int b;
+						int a;
+					};
+
+					#endif /*A_H_*/
+
+
+					""", //
+			"""
+					#ifndef A_H_
+					#define A_H_
+
+					class A {
+
+					private:
+						int a;
+						int b;
+					};
+
+					#endif /*A_H_*/
+
+
+					""" };
+
 	public void testMove() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -419,31 +464,36 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//#ifndef A_H_
-	//#define A_H_
-	//
-	//class A {
-	//
-	//private:
-	//	int c;
-	//};
-	//
-	//#endif /*A_H_*/
-	//
-	//
+	private static final String[] testName_data = new String[] { //
+			"""
+					#ifndef A_H_
+					#define A_H_
 
-	//#ifndef A_H_
-	//#define A_H_
-	//
-	//class A {
-	//
-	//private:
-	//	int b;
-	//};
-	//
-	//#endif /*A_H_*/
-	//
-	//
+					class A {
+
+					private:
+						int c;
+					};
+
+					#endif /*A_H_*/
+
+
+					""", //
+			"""
+					#ifndef A_H_
+					#define A_H_
+
+					class A {
+
+					private:
+						int b;
+					};
+
+					#endif /*A_H_*/
+
+
+					""" };
+
 	public void testName() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -460,13 +510,18 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//void foo(int x) {
-	//	x += 1;
-	//}
+	private static final String[] testNestedReplace_data = new String[] { //
+			"""
+					void foo(int x) {
+						x += 1;
+					}
+					""", //
+			"""
+					void foo(int x) {
+						x++;
+					}
+					""" };
 
-	//void foo(int x) {
-	//	x++;
-	//}
 	public void testNestedReplace() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -503,9 +558,14 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//int *value = new int(5);
+	private static final String[] testNewInitializerExpression_data = new String[] { //
+			"""
+					int *value = new int(5);
+					""", //
+			"""
+					int *value = new int(6);
+					""" };
 
-	//int *value = new int(6);
 	public void testNewInitializerExpression() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -526,11 +586,16 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//void foo(int &parameter) {
-	//}
+	private static final String[] testPointerInParameter_data = new String[] { //
+			"""
+					void foo(int &parameter) {
+					}
+					""", //
+			"""
+					void foo(int *parameter) {
+					}
+					""" };
 
-	//void foo(int *parameter) {
-	//}
 	public void testPointerInParameter() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -557,29 +622,34 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//void foo() {
-	//
-	//  for(int i = 0; i < 10; i++){
-	//
-	//  }
-	//
-	//  for(int j = 0; j < 10; j++){
-	//
-	//  }
-	//
-	//}
+	private static final String[] testReplaceForLoopBody_data = new String[] { //
+			"""
+					void foo() {
 
-	//void foo() {
-	//
-	//	for (;;)
-	//		;
-	//
-	//
-	//  for(int j = 0; j < 10; j++){
-	//
-	//  }
-	//
-	//}
+					  for(int i = 0; i < 10; i++){
+
+					  }
+
+					  for(int j = 0; j < 10; j++){
+
+					  }
+
+					}
+					""", //
+			"""
+					void foo() {
+
+						for (;;)
+							;
+
+
+					  for(int j = 0; j < 10; j++){
+
+					  }
+
+					}
+					""" };
+
 	public void testReplaceForLoopBody() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -600,16 +670,21 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//void main() {
-	//	int i = 0;
-	//	++i;
-	//}
+	private static final String[] testReplaceInsertStatement_data = new String[] { //
+			"""
+					void main() {
+						int i = 0;
+						++i;
+					}
+					""", //
+			"""
+					void main() {
+						int i = 0;
+						i = 42;
+						i++;
+					}
+					""" };
 
-	//void main() {
-	//	int i = 0;
-	//	i = 42;
-	//	i++;
-	//}
 	public void testReplaceInsertStatement() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -642,11 +717,16 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//void foo() {
-	//}
+	private static final String[] testReplaceReplacedNode_data = new String[] { //
+			"""
+					void foo() {
+					}
+					""", //
+			"""
+					void bar() {
+					}
+					""" };
 
-	//void bar() {
-	//}
 	public void testReplaceReplacedNode() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -666,31 +746,36 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//#ifndef A_H_
-	//#define A_H_
-	//
-	//class A {
-	//
-	//private:
-	//	int c;
-	//};
-	//
-	//#endif /*A_H_*/
-	//
-	//
+	private static final String[] testSameName_data = new String[] { //
+			"""
+					#ifndef A_H_
+					#define A_H_
 
-	//#ifndef A_H_
-	//#define A_H_
-	//
-	//class A {
-	//
-	//private:
-	//	int c;
-	//};
-	//
-	//#endif /*A_H_*/
-	//
-	//
+					class A {
+
+					private:
+						int c;
+					};
+
+					#endif /*A_H_*/
+
+
+					""", //
+			"""
+					#ifndef A_H_
+					#define A_H_
+
+					class A {
+
+					private:
+						int c;
+					};
+
+					#endif /*A_H_*/
+
+
+					""" };
+
 	public void testSameName() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -706,21 +791,26 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//int f()
-	//{
-	//	int i = 0;
-	//	if (i < 1) {
-	//		++i;
-	//	}
-	//}
+	private static final String[] testStatement_data = new String[] { //
+			"""
+					int f()
+					{
+						int i = 0;
+						if (i < 1) {
+							++i;
+						}
+					}
+					""", //
+			"""
+					int f()
+					{
+						int i = 0;
+						if (i < 1) {
+							i++;
+						}
+					}
+					""" };
 
-	//int f()
-	//{
-	//	int i = 0;
-	//	if (i < 1) {
-	//		i++;
-	//	}
-	//}
 	public void testStatement() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -747,29 +837,34 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//void foo() {
-	//
-	//  for(int i = 0; i < 10; i++){
-	//
-	//  }
-	//
-	//  for(int j = 0; j < 10; j++){
-	//
-	//  }
-	//
-	//}
+	private static final String[] testWhitespaceHandling_data = new String[] { //
+			"""
+					void foo() {
 
-	//void foo() {
-	//
-	//	for (int i = 0; i < 10; i++)
-	//		;
-	//
-	//
-	//  for(int j = 0; j < 10; j++){
-	//
-	//  }
-	//
-	//}
+					  for(int i = 0; i < 10; i++){
+
+					  }
+
+					  for(int j = 0; j < 10; j++){
+
+					  }
+
+					}
+					""", //
+			"""
+					void foo() {
+
+						for (int i = 0; i < 10; i++)
+							;
+
+
+					  for(int j = 0; j < 10; j++){
+
+					  }
+
+					}
+					""" };
+
 	public void testWhitespaceHandling() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -792,25 +887,30 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//#define ONE 1
-	//void foo() {
-	//	if (true) {
-	//		int one = ONE;
-	//		int three = 2;
-	//	}
-	//}
+	private static final String[] testNestedReplacementInIfStatementWithMacroInSibling_474020_data = new String[] { //
+			"""
+					#define ONE 1
+					void foo() {
+						if (true) {
+							int one = ONE;
+							int three = 2;
+						}
+					}
+					""", //
+			"""
+					#define ONE 1
+					void foo() {
+						if (true) {
+							int one = ONE;
+							int three = 2;
+						}
+						if (true) {
+							int one = ONE;
+							int two = 2;
+						}
+					}
+					""" };
 
-	//#define ONE 1
-	//void foo() {
-	//	if (true) {
-	//		int one = ONE;
-	//		int three = 2;
-	//	}
-	//	if (true) {
-	//		int one = ONE;
-	//		int two = 2;
-	//	}
-	//}
 	public void testNestedReplacementInIfStatementWithMacroInSibling_474020() throws Exception {
 		compareResult(new ASTVisitor() {
 			private ASTModification parentModification;
@@ -842,25 +942,30 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//#define TRUE true
-	//void foo() {
-	//	if (TRUE) {
-	//		int one = 1;
-	//		int three = 2;
-	//	}
-	//}
+	private static final String[] testNestedReplacementInIfStatementWithMacroInCondition_474020_data = new String[] { //
+			"""
+					#define TRUE true
+					void foo() {
+						if (TRUE) {
+							int one = 1;
+							int three = 2;
+						}
+					}
+					""", //
+			"""
+					#define TRUE true
+					void foo() {
+						if (TRUE) {
+							int one = 1;
+							int three = 2;
+						}
+						if (TRUE) {
+							int one = 1;
+							int two = 2;
+						}
+					}
+					""" };
 
-	//#define TRUE true
-	//void foo() {
-	//	if (TRUE) {
-	//		int one = 1;
-	//		int three = 2;
-	//	}
-	//	if (TRUE) {
-	//		int one = 1;
-	//		int two = 2;
-	//	}
-	//}
 	public void testNestedReplacementInIfStatementWithMacroInCondition_474020() throws Exception {
 		compareResult(new ASTVisitor() {
 			private ASTModification parentModification;
@@ -892,25 +997,30 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//#define ONE 1
-	//void foo() {
-	//	if (ONE == 1) {
-	//		int one = 1;
-	//		int three = 2;
-	//	}
-	//}
+	private static final String[] testNestedReplacementInIfStatementWithMacroAsFirstPartOfCondition_474020_data = new String[] { //
+			"""
+					#define ONE 1
+					void foo() {
+						if (ONE == 1) {
+							int one = 1;
+							int three = 2;
+						}
+					}
+					""", //
+			"""
+					#define ONE 1
+					void foo() {
+						if (ONE == 1) {
+							int one = 1;
+							int three = 2;
+						}
+						if (ONE == 1) {
+							int one = 1;
+							int two = 2;
+						}
+					}
+					""" };
 
-	//#define ONE 1
-	//void foo() {
-	//	if (ONE == 1) {
-	//		int one = 1;
-	//		int three = 2;
-	//	}
-	//	if (ONE == 1) {
-	//		int one = 1;
-	//		int two = 2;
-	//	}
-	//}
 	public void testNestedReplacementInIfStatementWithMacroAsFirstPartOfCondition_474020() throws Exception {
 		compareResult(new ASTVisitor() {
 			private ASTModification parentModification;
@@ -942,25 +1052,30 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//#define ONE 1
-	//void foo() {
-	//	if (0 + ONE == 1) {
-	//		int one = 1;
-	//		int three = 2;
-	//	}
-	//}
+	private static final String[] testNestedReplacementInIfStatementWithMacroAsInnerPartOfCondition_474020_data = new String[] { //
+			"""
+					#define ONE 1
+					void foo() {
+						if (0 + ONE == 1) {
+							int one = 1;
+							int three = 2;
+						}
+					}
+					""", //
+			"""
+					#define ONE 1
+					void foo() {
+						if (0 + ONE == 1) {
+							int one = 1;
+							int three = 2;
+						}
+						if (0 + ONE == 1) {
+							int one = 1;
+							int two = 2;
+						}
+					}
+					""" };
 
-	//#define ONE 1
-	//void foo() {
-	//	if (0 + ONE == 1) {
-	//		int one = 1;
-	//		int three = 2;
-	//	}
-	//	if (0 + ONE == 1) {
-	//		int one = 1;
-	//		int two = 2;
-	//	}
-	//}
 	public void testNestedReplacementInIfStatementWithMacroAsInnerPartOfCondition_474020() throws Exception {
 		compareResult(new ASTVisitor() {
 			private ASTModification parentModification;
@@ -992,25 +1107,30 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//#define TRUE true
-	//void foo() {
-	//	if (!TRUE) {
-	//		int one = 1;
-	//		int three = 2;
-	//	}
-	//}
+	private static final String[] testNestedReplacementInIfStatementWithMacroAsLastPartOfCondition_474020_data = new String[] { //
+			"""
+					#define TRUE true
+					void foo() {
+						if (!TRUE) {
+							int one = 1;
+							int three = 2;
+						}
+					}
+					""", //
+			"""
+					#define TRUE true
+					void foo() {
+						if (!TRUE) {
+							int one = 1;
+							int three = 2;
+						}
+						if (!TRUE) {
+							int one = 1;
+							int two = 2;
+						}
+					}
+					""" };
 
-	//#define TRUE true
-	//void foo() {
-	//	if (!TRUE) {
-	//		int one = 1;
-	//		int three = 2;
-	//	}
-	//	if (!TRUE) {
-	//		int one = 1;
-	//		int two = 2;
-	//	}
-	//}
 	public void testNestedReplacementInIfStatementWithMacroAsLastPartOfCondition_474020() throws Exception {
 		compareResult(new ASTVisitor() {
 			private ASTModification parentModification;
@@ -1042,31 +1162,36 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//struct B {
-	//	virtual void func1();
-	//	virtual void func2();
-	//	virtual void func3();
-	//	virtual void func4();
-	//};
-	//struct S : B{
-	//	void func1() final;
-	//	void func2() override;
-	//	void func3() override final;
-	//	void func4() final override;
-	//};
+	private static final String[] testReplaceFunctionDeclaratorWithVirtualSpecifier_Bug518628_data = new String[] { //
+			"""
+					struct B {
+						virtual void func1();
+						virtual void func2();
+						virtual void func3();
+						virtual void func4();
+					};
+					struct S : B{
+						void func1() final;
+						void func2() override;
+						void func3() override final;
+						void func4() final override;
+					};
+					""", //
+			"""
+					struct B {
+						virtual void func1();
+						virtual void func2();
+						virtual void func3();
+						virtual void func4();
+					};
+					struct S : B{
+						void func1() final;
+						void func2() override;
+						void func3() override final;
+						void func4() final override;
+					};
+					""" };
 
-	//struct B {
-	//	virtual void func1();
-	//	virtual void func2();
-	//	virtual void func3();
-	//	virtual void func4();
-	//};
-	//struct S : B{
-	//	void func1() final;
-	//	void func2() override;
-	//	void func3() override final;
-	//	void func4() final override;
-	//};
 	public void testReplaceFunctionDeclaratorWithVirtualSpecifier_Bug518628() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -1081,15 +1206,20 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//struct FooInterface
-	//{
-	//	virtual void foo() throw (int);
-	//};
+	private static final String[] testPureVirtualFunction_data = new String[] { //
+			"""
+					struct FooInterface
+					{
+						virtual void foo() throw (int);
+					};
+					""", //
+			"""
+					struct FooInterface
+					{
+						virtual void foo() throw (int) = 0;
+					};
+					""" };
 
-	//struct FooInterface
-	//{
-	//	virtual void foo() throw (int) = 0;
-	//};
 	public void testPureVirtualFunction() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -1109,34 +1239,54 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//[[foo]] int hs = 5;
+	private static final String testCopyReplaceAttribute_Bug533552_1a_data = """
+			[[foo]] int hs = 5;
+			""";
+
 	public void testCopyReplaceAttribute_Bug533552_1a() throws Exception {
 		compareCopyResult(new CopyReplaceVisitor(this, IASTDeclaration.class::isInstance));
 	}
 
-	//[[foo, bar]][[foobar]] int hs = 5;
+	private static final String testCopyReplaceAttribute_Bug533552_1b_data = """
+			[[foo, bar]][[foobar]] int hs = 5;
+			""";
+
 	public void testCopyReplaceAttribute_Bug533552_1b() throws Exception {
 		compareCopyResult(new CopyReplaceVisitor(this, IASTDeclaration.class::isInstance));
 	}
 
-	//[[foo, bar]][[foobar]] int [[asdf]] hs = 5;
+	private static final String testCopyReplaceAttribute_Bug533552_1c_data = """
+			[[foo, bar]][[foobar]] int [[asdf]] hs = 5;
+			""";
+
 	public void testCopyReplaceAttribute_Bug533552_1c() throws Exception {
 		compareCopyResult(new CopyReplaceVisitor(this, IASTDeclaration.class::isInstance));
 	}
 
-	//using I [[attribute]] = int;
+	private static final String testCopyReplaceAliasDeclarationWithAttributes_Bug533552_1d_data = """
+			using I [[attribute]] = int;
+			""";
+
 	public void testCopyReplaceAliasDeclarationWithAttributes_Bug533552_1d() throws Exception {
 		compareCopyResult(new CopyReplaceVisitor(this, ICPPASTAliasDeclaration.class::isInstance));
 	}
 
-	//int i [[attribute]];
+	private static final String testCopyReplaceDeclaratorWithAttributes_Bug533552_1e_data = """
+			int i [[attribute]];
+			""";
+
 	public void testCopyReplaceDeclaratorWithAttributes_Bug533552_1e() throws Exception {
 		compareCopyResult(new CopyReplaceVisitor(this, IASTDeclarator.class::isInstance));
 	}
 
-	//[[foo]] int hs = 5;
+	private static final String[] testAddAttribute_Bug533552_2a_data = new String[] { //
+			"""
+					[[foo]] int hs = 5;
+					""", //
+			"""
+					[[foo, bar]] int hs = 5;
+					""" };
 
-	//[[foo, bar]] int hs = 5;
 	public void testAddAttribute_Bug533552_2a() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -1154,9 +1304,14 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//[[foo]] int hs = 5;
+	private static final String[] testAddAttribute_Bug533552_2b_data = new String[] { //
+			"""
+					[[foo]] int hs = 5;
+					""", //
+			"""
+					[[foo]][[bar]] int hs = 5;
+					""" };
 
-	//[[foo]][[bar]] int hs = 5;
 	public void testAddAttribute_Bug533552_2b() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -1174,27 +1329,35 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//void f() {
-	//	switch (1) {
-	//	case 1:
-	//		[[fallthrough]];
-	//	case 2:
-	//		break;
-	//	}
-	//}
+	private static final String testCopyReplaceAttribute_Bug535265_1_data = """
+			void f() {
+				switch (1) {
+				case 1:
+					[[fallthrough]];
+				case 2:
+					break;
+				}
+			}
+			""";
+
 	public void testCopyReplaceAttribute_Bug535265_1() throws Exception {
 		compareCopyResult(new CopyReplaceVisitor(this, IASTSwitchStatement.class::isInstance));
 	}
 
-	//void f() {
-	//	[[foo]] switch (true) {
-	//	}
-	//}
+	private static final String[] testCopyReplaceAttributeOnSwitchStatement_Bug535263_1_data = new String[] { //
+			"""
+					void f() {
+						[[foo]] switch (true) {
+						}
+					}
+					""", //
+			"""
+					void f() {
+						[[foo]][[bar]] switch (true) {
+						}
+					}
+					""" };
 
-	//void f() {
-	//	[[foo]][[bar]] switch (true) {
-	//	}
-	//}
 	public void testCopyReplaceAttributeOnSwitchStatement_Bug535263_1() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -1212,15 +1375,20 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//void f() {
-	//	[[foo]] switch (true) [[bar]] {
-	//	}
-	//}
+	private static final String[] testCopyReplaceAttributeOnSwitchCompoundStatement_Bug535263_2_data = new String[] { //
+			"""
+					void f() {
+						[[foo]] switch (true) [[bar]] {
+						}
+					}
+					""", //
+			"""
+					void f() {
+						[[foo]] switch (true) [[bar]][[foobar]] {
+						}
+					}
+					""" };
 
-	//void f() {
-	//	[[foo]] switch (true) [[bar]][[foobar]] {
-	//	}
-	//}
 	public void testCopyReplaceAttributeOnSwitchCompoundStatement_Bug535263_2() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -1239,22 +1407,31 @@ public class ReplaceTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//void f([[attr1]] int p1, int [[attr2]] p2, [[attr3]] int p3) {
-	//}
+	private static final String testCopyReplaceAttribute_Bug535275_data = """
+			void f([[attr1]] int p1, int [[attr2]] p2, [[attr3]] int p3) {
+			}
+			""";
+
 	public void testCopyReplaceAttribute_Bug535275() throws Exception {
 		compareCopyResult(new CopyReplaceVisitor(this, ICPPASTFunctionDeclarator.class::isInstance));
 	}
 
-	//enum [[foo]] X : int [[bar]] {
-	//};
+	private static final String testEnumReplacementRetainsAttributes_Bug535256_1_data = """
+			enum [[foo]] X : int [[bar]] {
+			};
+			""";
+
 	public void testEnumReplacementRetainsAttributes_Bug535256_1() throws Exception {
 		compareCopyResult(new CopyReplaceVisitor(this, ICPPASTEnumerationSpecifier.class::isInstance));
 	}
 
-	//enum class EC {
-	//};
-	//enum struct ES {
-	//};
+	private static final String testScopedEnumReplacementRetains_Bug535256_2_data = """
+			enum class EC {
+			};
+			enum struct ES {
+			};
+			""";
+
 	public void testScopedEnumReplacementRetains_Bug535256_2() throws Exception {
 		compareCopyResult(new CopyReplaceVisitor(this, ICPPASTEnumerationSpecifier.class::isInstance));
 	}

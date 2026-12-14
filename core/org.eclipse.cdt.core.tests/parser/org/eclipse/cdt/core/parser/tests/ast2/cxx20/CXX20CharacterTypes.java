@@ -19,14 +19,20 @@ import org.junit.jupiter.api.Test;
 
 public class CXX20CharacterTypes extends AST2CPPTestBase {
 
-	//	char  test_char;
-	//	char8_t  test_char8_t;
+	private static final String testCxx20CharacterTypes_data = """
+				char  test_char;
+				char8_t  test_char8_t;
+			""";
+
 	@Test
 	public void testCxx20CharacterTypes() throws Exception {
 		parseAndCheckBindings(ScannerKind.STDCPP20);
 	}
 
-	// auto u8 = u8"";
+	private static final String testStringLiteralPrefixChar8t_data = """
+			 auto u8 = u8"";
+			""";
+
 	@Test
 	public void testStringLiteralPrefixChar8t() throws Exception {
 		IType eChar8 = createStringType(Kind.eChar8);

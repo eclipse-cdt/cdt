@@ -125,327 +125,451 @@ public class DefaultCCommentAutoEditStrategyTest extends AbstractAutoEditTest {
 		assertFalse(ds.shouldCloseMultiline(doc, 8));
 	}
 
-	// /*X
+	private static final String[] testInsertNewLine1_data = new String[] { //
+			"""
+					 /*X
+					""", //
+			"""
+					 /*
+					  * X
+					  */
+					""" };
 
-	// /*
-	//  * X
-	//  */
 	public void testInsertNewLine1() {
 		assertNewLineBehaviour();
 	}
 
-	//   /*X
+	private static final String[] testInsertNewLine2_data = new String[] { //
+			"""
+					   /*X
+					""", //
+			"""
+					   /*
+					    * X
+					    */
+					""" };
 
-	//   /*
-	//    * X
-	//    */
 	public void testInsertNewLine2() {
 		assertNewLineBehaviour();
 	}
 
-	// class A {};  /*X
+	private static final String[] testInsertNewLine3_data = new String[] { //
+			"""
+					 class A {};  /*X
+					""", //
+			"""
+					 class A {};  /*
+					 X
+					""" };
 
-	// class A {};  /*
-	// X
 	public void testInsertNewLine3() {
 		assertNewLineBehaviour();
 	}
 
-	// class A {
-	// /*X
-	// };
+	private static final String[] testInsertNewLine4_data = new String[] { //
+			"""
+					 class A {
+					 /*X
+					 };
+					""", //
+			"""
+					 class A {
+					 /*
+					  * X
+					  */
+					 };
+					""" };
 
-	// class A {
-	// /*
-	//  * X
-	//  */
-	// };
 	public void testInsertNewLine4() {
 		assertNewLineBehaviour();
 	}
 
-	// class A {
-	// /* X
-	// };  ${whitespace_eol}
+	private static final String[] testInsertNewLine5_data = new String[] { //
+			"""
+					 class A {
+					 /* X
+					 }; \s
+					""", //
+			"""
+					 class A {
+					 /*\s
+					  * X
+					  */
+					 }; \s
+					""" };
 
-	// class A {
-	// /* ${whitespace_eol}
-	//  * X
-	//  */
-	// };  ${whitespace_eol}
 	public void testInsertNewLine5() {
 		assertNewLineBehaviour();
 	}
 
-	// class A {
-	// /*X
-	//  *
-	//  */
-	// };
+	private static final String[] testInsertNewLine6_data = new String[] { //
+			"""
+					 class A {
+					 /*X
+					  *
+					  */
+					 };
+					""", //
+			"""
+					 class A {
+					 /*
+					  * X
+					  *
+					  */
+					 };
+					""" };
 
-	// class A {
-	// /*
-	//  * X
-	//  *
-	//  */
-	// };
 	public void testInsertNewLine6() {
 		assertNewLineBehaviour();
 	}
 
-	// class A {
-	// /*
-	//  *X
-	//  */
-	// };
+	private static final String[] testInsertNewLine7_data = new String[] { //
+			"""
+					 class A {
+					 /*
+					  *X
+					  */
+					 };
+					""", //
+			"""
+					 class A {
+					 /*
+					  *
+					  *X
+					  */
+					 };
+					""" };
 
-	// class A {
-	// /*
-	//  *
-	//  *X
-	//  */
-	// };
 	public void testInsertNewLine7() {
 		assertNewLineBehaviour();
 	}
 
-	// class A {
-	// /*
-	//  *X
-	//  */
-	// };
+	private static final String[] testInsertNewLine8_data = new String[] { //
+			"""
+					 class A {
+					 /*
+					  *X
+					  */
+					 };
+					""", //
+			"""
+					 class A {
+					 /*
+					  *
+					  *X
+					  */
+					 };
+					""" };
 
-	// class A {
-	// /*
-	//  *
-	//  *X
-	//  */
-	// };
 	public void testInsertNewLine8() {
 		assertNewLineBehaviour();
 	}
 
-	// class A {
-	// /*
-	//  * abcd def ghiX
-	//  */
-	// };
+	private static final String[] testInsertNewLine9_data = new String[] { //
+			"""
+					 class A {
+					 /*
+					  * abcd def ghiX
+					  */
+					 };
+					""", //
+			"""
+					 class A {
+					 /*
+					  * abcd def ghi
+					  * X
+					  */
+					 };
+					""" };
 
-	// class A {
-	// /*
-	//  * abcd def ghi
-	//  * X
-	//  */
-	// };
 	public void testInsertNewLine9() {
 		assertNewLineBehaviour();
 	}
 
-	// class A {
-	// /*
-	//  * abcd deXf ghi
-	//  */
-	// };
+	private static final String[] testInsertNewLine10_data = new String[] { //
+			"""
+					 class A {
+					 /*
+					  * abcd deXf ghi
+					  */
+					 };
+					""", //
+			"""
+					 class A {
+					 /*
+					  * abcd de
+					  * Xf ghi
+					  */
+					 };
+					""" };
 
-	// class A {
-	// /*
-	//  * abcd de
-	//  * Xf ghi
-	//  */
-	// };
 	public void testInsertNewLine10() {
 		assertNewLineBehaviour();
 	}
 
-	// class A {
-	// /*
-	//  *
-	//  */X
-	// };
+	private static final String[] _testInsertNewLine11_data = new String[] { //
+			"""
+					 class A {
+					 /*
+					  *
+					  */X
+					 };
+					""", //
+			"""
+					 class A {
+					 /*
+					  *
+					  */
+					 X
+					 };
+					""" };
 
-	// class A {
-	// /*
-	//  *
-	//  */
-	// X
-	// };
 	public void _testInsertNewLine11() { // this is correct - we're not in a dccaes partition
 		assertNewLineBehaviour();
 	}
 
-	// /*X*/
+	private static final String[] _testInsertNewLine12_data = new String[] { //
+			"""
+					 /*X*/
+					""", //
+			"""
+					 /*
+					  * X
+					  */
+					""" };
 
-	// /*
-	//  * X
-	//  */
 	public void _testInsertNewLine12() {
 		assertNewLineBehaviour();
 	}
 
-	// class A {
-	// /*Xfoo
-	// };
+	private static final String[] testInsertNewLine13_data = new String[] { //
+			"""
+					 class A {
+					 /*Xfoo
+					 };
+					""", //
+			"""
+					 class A {
+					 /*
+					  * X
+					  */foo
+					 };
+					""" };
 
-	// class A {
-	// /*
-	//  * X
-	//  */foo
-	// };
 	public void testInsertNewLine13() {
 		assertNewLineBehaviour();
 	}
 
-	// class A {
-	// /*fooX
-	// };
+	private static final String[] testInsertNewLine14_data = new String[] { //
+			"""
+					 class A {
+					 /*fooX
+					 };
+					""", //
+			"""
+					 class A {
+					 /*foo
+					  * X
+					  */
+					 };
+					""" };
 
-	// class A {
-	// /*foo
-	//  * X
-	//  */
-	// };
 	public void testInsertNewLine14() {
 		assertNewLineBehaviour();
 	}
 
-	// /*
-	//  *
-	//  *X
+	private static final String[] testInsertNewLine15_data = new String[] { //
+			"""
+					 /*
+					  *
+					  *X
+					""", //
+			"""
+					 /*
+					  *
+					  *
+					  *X
+					""" };
 
-	// /*
-	//  *
-	//  *
-	//  *X
 	public void testInsertNewLine15() {
 		assertNewLineBehaviour();
 	}
 
-	// /*
-	//  *
-	//  *Xxx
+	private static final String[] testInsertNewLine16_data = new String[] { //
+			"""
+					 /*
+					  *
+					  *Xxx
+					""", //
+			"""
+					 /*
+					  *
+					  *
+					  *Xxx
+					""" };
 
-	// /*
-	//  *
-	//  *
-	//  *Xxx
 	public void testInsertNewLine16() {
 		assertNewLineBehaviour();
 	}
 
-	// /*
-	//   X
+	private static final String[] testInsertNewLine17_data = new String[] { //
+			"""
+					 /*
+					   X
+					""", //
+			"""
+					 /*
+					  \s
+					   X
+					""" };
 
-	// /*
-	//   ${whitespace_eol}
-	//   X
 	public void testInsertNewLine17() {
 		assertNewLineBehaviour();
 	}
 
-	// /*
-	//   X
-	//  */
+	private static final String[] testInsertNewLine18_data = new String[] { //
+			"""
+					 /*
+					   X
+					  */
+					""", //
+			"""
+					 /*
+					  \s
+					   X
+					  */
+					""" };
 
-	// /*
-	//   ${whitespace_eol}
-	//   X
-	//  */
 	public void testInsertNewLine18() {
 		assertNewLineBehaviour();
 	}
 
-	//        /*
-	//         *
-	//         */   /*X
+	private static final String[] _testInsertNewLine19_data = new String[] { //
+			"""
+					        /*
+					         *
+					         */   /*X
+					""", //
+			"""
+					        /*
+					         *
+					         */   /*
+					               * X
+					               */
+					""" };
 
-	//        /*
-	//         *
-	//         */   /*
-	//               * X
-	//               */
 	public void _testInsertNewLine19() {
 		assertNewLineBehaviour();
 	}
 
-	//        /*
-	//        /*X
-	//         *
-	//         */
+	private static final String[] testInsertNewLine20_data = new String[] { //
+			"""
+					        /*
+					        /*X
+					         *
+					         */
+					""", //
+			"""
+					        /*
+					        /*
+					         * X
+					         *
+					         */
+					""" };
 
-	//        /*
-	//        /*
-	//         * X
-	//         *
-	//         */
 	public void testInsertNewLine20() {
 		assertNewLineBehaviour();
 	}
 
-	//
-	//  X
-	//
-	//  void foo() {}
+	private static final String testFollowingDeclaration1_data = """
+
+			  X
+
+			  void foo() {}
+			""";
+
 	public void testFollowingDeclaration1() {
 		assertDeclarationFollowingX("void foo() {}");
 	}
 
-	//  X
-	//
-	//  void foo() {}
-	//  void bar() {}
+	private static final String testFollowingDeclaration1b_data = """
+			  X
+
+			  void foo() {}
+			  void bar() {}
+			""";
+
 	public void testFollowingDeclaration1b() {
 		assertDeclarationFollowingX("void foo() {}");
 	}
 
-	//
-	//  X
-	//  class C {
-	//  void foo() {}
-	//  };
+	private static final String testFollowingDeclaration2_data = """
+
+			  X
+			  class C {
+			  void foo() {}
+			  };
+			""";
+
 	public void testFollowingDeclaration2() {
 		assertDeclarationFollowingX("class C {\n  void foo() {}\n  };");
 	}
 
-	//  class C {
-	//  X
-	//  void foo() {}
-	//  };
+	private static final String testFollowingDeclaration3_data = """
+			  class C {
+			  X
+			  void foo() {}
+			  };
+			""";
+
 	public void testFollowingDeclaration3() {
 		assertDeclarationFollowingX("void foo() {}");
 	}
 
-	//  class C {
-	//  void foo() {X}
-	//  void bar(int x);
-	//  };
+	private static final String testFollowingDeclaration4_data = """
+			  class C {
+			  void foo() {X}
+			  void bar(int x);
+			  };
+			""";
+
 	public void testFollowingDeclaration4() {
 		assertDeclarationFollowingX(null);
 	}
 
-	//  class C {
-	//  void foo() {} X
-	//  void bar(int x);
-	//  };
+	private static final String testFollowingDeclaration4a_data = """
+			  class C {
+			  void foo() {} X
+			  void bar(int x);
+			  };
+			""";
+
 	public void testFollowingDeclaration4a() {
 		assertDeclarationFollowingX("void bar(int x);");
 	}
 
-	//  class C {
-	//  void foo()X{}
-	//  void bar(int x);
-	//  };
+	private static final String _testFollowingDeclaration4b_data = """
+			  class C {
+			  void foo()X{}
+			  void bar(int x);
+			  };
+			""";
+
 	public void _testFollowingDeclaration4b() { // TODO - this is likely invalid anyhow
 		assertDeclarationFollowingX("void foo(){}"); // (X is just the cursor position)
 	}
 
-	//  class C {
-	//  void foo()
-	//  X
-	//  {
-	//     int x;
-	//  }
-	//  void bar(int x);
-	//  };
+	private static final String _testFollowingDeclaration4c_data = """
+			  class C {
+			  void foo()
+			  X
+			  {
+			     int x;
+			  }
+			  void bar(int x);
+			  };
+			""";
+
 	public void _testFollowingDeclaration4c() { // TODO - this is likely invalid anyhow
 		assertDeclarationFollowingX("void foo()\n  {\n     int x;\n  }\n"); // (X is just the cursor position)
 	}
@@ -468,95 +592,119 @@ public class DefaultCCommentAutoEditStrategyTest extends AbstractAutoEditTest {
 				"namespace n2 {\n  		void foo() {}\n  		void bar(int x) {}\n          class C {\n              int y;\n              void baz(int x) {}\n          };\n		}");
 	}
 
-	//  namespace n1 {
-	//		namespace n2 {X
-	//  		void foo() {}
-	//  		void bar(int x) {}
-	//          class C {
-	//              int y;
-	//              void baz(int x) {}
-	//          };
-	//		}
-	//  }
+	private static final String testFollowingDeclaration6_data = """
+			  namespace n1 {
+					namespace n2 {X
+			  		void foo() {}
+			  		void bar(int x) {}
+			          class C {
+			              int y;
+			              void baz(int x) {}
+			          };
+					}
+			  }
+			""";
+
 	public void testFollowingDeclaration6() {
 		assertDeclarationFollowingX("void foo() {}");
 	}
 
-	//  namespace n1 {
-	//		namespace n2 {
-	//  		void foo() {}X
-	//  		void bar(int x) {}
-	//          class C {
-	//              int y;
-	//              void baz(int x) {}
-	//          };
-	//		}
-	//  }
+	private static final String testFollowingDeclaration7_data = """
+			  namespace n1 {
+					namespace n2 {
+			  		void foo() {}X
+			  		void bar(int x) {}
+			          class C {
+			              int y;
+			              void baz(int x) {}
+			          };
+					}
+			  }
+			""";
+
 	public void testFollowingDeclaration7() {
 		assertDeclarationFollowingX("void bar(int x) {}");
 	}
 
-	//  namespace n1 {
-	//		namespace n2 {
-	//  		void foo() {}
-	//  		void bar(int x) {}
-	//          class C {X
-	//              int y;
-	//              void baz(int x) {}
-	//          };
-	//		}
-	//  }
+	private static final String testFollowingDeclaration8_data = """
+			  namespace n1 {
+					namespace n2 {
+			  		void foo() {}
+			  		void bar(int x) {}
+			          class C {X
+			              int y;
+			              void baz(int x) {}
+			          };
+					}
+			  }
+			""";
+
 	public void testFollowingDeclaration8() {
 		assertDeclarationFollowingX("int y;");
 	}
 
-	//  namespace n1 {
-	//		namespace n2 {
-	//  		void foo() {}
-	//  		void bar(int x) {}
-	//          class C {
-	//              int y;X
-	//              void baz(int x) {}
-	//          };
-	//		}
-	//  }
+	private static final String testFollowingDeclaration9_data = """
+			  namespace n1 {
+					namespace n2 {
+			  		void foo() {}
+			  		void bar(int x) {}
+			          class C {
+			              int y;X
+			              void baz(int x) {}
+			          };
+					}
+			  }
+			""";
+
 	public void testFollowingDeclaration9() {
 		assertDeclarationFollowingX("void baz(int x) {}");
 	}
 
-	//	#define STATIC static
-	//
-	//	class D {
-	//	public:
-	//		X
-	//		STATIC void D::foo(int x) {
-	//			${whitespace_eol}
-	//		}
-	//	};
+	private static final String testFollowingDeclaration13_data = """
+				#define STATIC static
+
+				class D {
+				public:
+					X
+					STATIC void D::foo(int x) {
+					\t
+					}
+				};
+			""";
+
 	public void testFollowingDeclaration13() throws CoreException {
 		assertDeclarationFollowingX("STATIC void D::foo(int x) {\n			\n		}");
 	}
 
-	//  #define MM void foo()
-	//  X
-	//  MM {}
+	private static final String testFollowingDeclaration10_data = """
+			  #define MM void foo()
+			  X
+			  MM {}
+			""";
+
 	public void testFollowingDeclaration10() {
 		assertDeclarationFollowingX("MM {}");
 	}
 
-	//  #define NAME foo
-	//  #define MM(V) void V(int y)
-	//  X
-	//  MM(NAME) {}
+	private static final String testFollowingDeclaration11_data = """
+			  #define NAME foo
+			  #define MM(V) void V(int y)
+			  X
+			  MM(NAME) {}
+			""";
+
 	public void testFollowingDeclaration11() {
 		assertDeclarationFollowingX("MM(NAME) {}");
 	}
 
-	//  #define MAKEFUNC(V) void V()
-	//  #define B(V) V
-	//  #define C(V) foo ## x
-	//  X
-	//  MAKEFUNC(B(C(y))) {}
+	private static final String testFollowingDeclaration12_data = """
+			  #define MAKEFUNC(V) void V()
+			  #define B(V) V
+			  #define C(V) foo ## x
+			  X
+			  MAKEFUNC(B(C(y))) {}
+			""";
+
 	public void testFollowingDeclaration12() {
 		assertDeclarationFollowingX("MAKEFUNC(B(C(y))) {}");
 	}

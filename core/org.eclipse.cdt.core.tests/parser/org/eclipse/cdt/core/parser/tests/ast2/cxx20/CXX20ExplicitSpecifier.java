@@ -21,26 +21,29 @@ import org.junit.jupiter.api.Test;
  */
 public class CXX20ExplicitSpecifier extends AST2CPPTestBase {
 
-	//	class Test
-	//	{
-	//	public:
-	//		explicit Test() {}
-	//
-	//	};
-	//
-	//	class Test2
-	//	{
-	//	public:
-	//		explicit(false) Test2() {}
-	//
-	//	};
-	//
-	//	class Test3
-	//	{
-	//	public:
-	//		explicit(true) Test3() {}
-	//
-	//	};
+	private static final String testSimpleExplicitSpecifier_data = """
+				class Test
+				{
+				public:
+					explicit Test() {}
+
+				};
+
+				class Test2
+				{
+				public:
+					explicit(false) Test2() {}
+
+				};
+
+				class Test3
+				{
+				public:
+					explicit(true) Test3() {}
+
+				};
+			""";
+
 	@Test
 	public void testSimpleExplicitSpecifier() throws Exception {
 		parseAndCheckBindings(ScannerKind.STDCPP20);

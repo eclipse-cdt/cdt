@@ -34,7 +34,7 @@
           <useUIThread>false</useUIThread>
           <product>org.eclipse.cdt.debug.application.product</product>
           <application>org.eclipse.cdt.debug.application.app</application>
-          <argLine>${tycho.testArgLine} ${base.ui.test.vmargs}</argLine>
+          <argLine>${base.ui.test.vmargs}</argLine>
 					<appArgLine>-pluginCustomization ${basedir}/../../releng/disable_intro_in_tests.ini</appArgLine>
           <dependencies>
             <dependency>

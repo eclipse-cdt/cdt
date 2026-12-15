@@ -24,13 +24,9 @@
 		<required-maven-version>3.9.9</required-maven-version>
 		<tycho-version>5.0.4</tycho-version>
 		<cbi-plugins.version>1.5.2</cbi-plugins.version>
-		<sonar.core.codeCoveragePlugin>jacoco</sonar.core.codeCoveragePlugin>
 		<cdt-site>https://ci.eclipse.org/cdt/job/cdt/job/main/lastSuccessfulBuild/artifact/releng/org.eclipse.cdt.repo/target/repository</cdt-site>
 		<simrel-site>https://download.eclipse.org/staging/2027-03/</simrel-site>
 		<repo-path>tools/cdt/builds/master/nightly</repo-path>
-		<sonar.dynamicAnalysis>reuseReports</sonar.dynamicAnalysis>
-		<sonar.jacoco.reportPath>${project.basedir}/../../target/jacoco.exec</sonar.jacoco.reportPath>
-		<sonar.java.source>11</sonar.java.source>
 		<target-platform>cdt</target-platform>
 
 		<!-- When changing this value, consider also bumping the version numbers of all the docs plug-ins (those with build-doc profile in pom.xml)
@@ -450,7 +446,7 @@
 					<configuration>
 						<useUIHarness>true</useUIHarness>
 						<useUIThread>true</useUIThread>
-						<argLine>${tycho.testArgLine} ${base.ui.test.vmargs}</argLine>
+						<argLine>${base.ui.test.vmargs}</argLine>
 						<appArgLine>-pluginCustomization ${basedir}/../../releng/disable_intro_in_tests.ini</appArgLine>
 						<!-- using tags can cause all tests to be excluded, which is ok and should not fail the build -->
 						<failIfNoTests>false</failIfNoTests>
@@ -475,7 +471,7 @@
 					<configuration>
 						<useUIHarness>true</useUIHarness>
 						<useUIThread>false</useUIThread>
-						<argLine>${tycho.testArgLine} ${base.ui.test.vmargs}</argLine>
+						<argLine>${base.ui.test.vmargs}</argLine>
 						<appArgLine>-pluginCustomization ${basedir}/../../releng/disable_intro_in_tests.ini</appArgLine>
 						<!-- using tags can cause all tests to be excluded, which is ok and should not fail the build -->
 						<failIfNoTests>false</failIfNoTests>
@@ -653,11 +649,6 @@
 				</executions>
 			</plugin>
 			<plugin>
-				<groupId>org.codehaus.mojo</groupId>
-				<artifactId>sonar-maven-plugin</artifactId>
-				<version>3.10.0.2594</version>
-			</plugin>
-			<plugin>
 				<groupId>org.eclipse.tycho</groupId>
 				<artifactId>tycho-maven-plugin</artifactId>
 				<version>${tycho-version}</version>
@@ -778,27 +769,6 @@
 				</executions>
 			</plugin>
 			<plugin>
-				<groupId>org.jacoco</groupId>
-				<artifactId>jacoco-maven-plugin</artifactId>
-				<version>0.8.12</version>
-				<executions>
-					<execution>
-						<id>pre-test</id>
-						<goals>
-							<goal>prepare-agent</goal>
-						</goals>
-						<configuration>
-						<!-- Where to put jacoco coverage report -->
-							<destFile>${sonar.jacoco.reportPath}</destFile>
-							<includes>
-								<include>org.eclipse.cdt.*</include>
-							</includes>
-							<append>true</append>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
 				<groupId>org.eclipse.tycho.extras</groupId>
 				<artifactId>tycho-p2-extras-plugin</artifactId>
 				<version>${tycho-version}</version>
@@ -906,7 +876,7 @@
 							</dependency>
 						</dependencies>
 						<product>org.eclipse.platform.ide</product>
-						<argLine>${tycho.testArgLine} ${base.test.vmargs}</argLine>
+						<argLine>${base.test.vmargs}</argLine>
 						<appArgLine>-pluginCustomization ${basedir}/../../releng/disable_intro_in_tests.ini</appArgLine>
 						<!-- using tags can cause all tests to be excluded, which is ok and should not fail the build -->
 						<failIfNoTests>false</failIfNoTests>

@@ -17,6 +17,6 @@ Require-Bundle: org.eclipse.swtbot.go;bundle-version="[4.3.0,5.0.0)",
  org.eclipse.ui;bundle-version="[3.207.200,4)"
 Automatic-Module-Name: org.eclipse.cdt.cmake.ui.tests
 Bundle-Localization: plugin
-Import-Package: org.junit.jupiter.api;version="5.8.1",
- org.junit.jupiter.api.function;version="5.8.1",
- org.junit.jupiter.api.io;version="5.8.1"
+Import-Package: org.junit.jupiter.api;version="[5.14.4,6.0.0)",
+ org.junit.jupiter.api.function;version="[5.14.4,6.0.0)",
+ org.junit.jupiter.api.io;version="[5.14.4,6.0.0)"

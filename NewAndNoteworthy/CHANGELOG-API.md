@@ -10,6 +10,11 @@ Below is the detailed descriptions of API changes and mitigation efforts API con
 
 ## API Changes in CDT 13.0.
 
+### Eclipse CDT requires Java 25 as a minimum to build and run.
+
+Java 25 or greater is required for CDT. This means that the BREE for all CDT bundles is now Java 25.
+See [Issue 1535](https://github.com/eclipse-cdt/cdt/issues/1535).
+
 ### DSF UI no longer uses ICU4J for message formatting
 
 `org.eclipse.cdt.dsf.ui` no longer depends on ICU4J (`com.ibm.icu`).

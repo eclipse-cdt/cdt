@@ -20,11 +20,51 @@ jobs:
           path: test-results
           workflow: ${{ github.event.workflow.id }}
           run_id: ${{ github.event.workflow_run.id }}
-      - name: Publish Test Report as GitHub PR Comment
+      - name: Read test selection
+        id: test-selection
+        run: |
+          case "$(cat test-results/test-selection.txt)" in
+            skip_dsf=true) echo "skip_dsf=true" >> "$GITHUB_OUTPUT" ;;
+            skip_dsf=false) echo "skip_dsf=false" >> "$GITHUB_OUTPUT" ;;
+            *) echo "Invalid test selection" >&2; exit 1 ;;
+          esac
+      - name: Publish Non-DSF-GDB Test Report
         uses: EnricoMi/publish-unit-test-result-action@v2
-        if: always()
         with:
+          check_name: Test Results (Non-DSF-GDB)
           commit: ${{ github.event.workflow_run.head_sha }}
-          junit_files: "test-results/**/*.xml"
+          # the bundles listed here are the ones with <skipTests>${dsf-gdb.skip.tests}</skipTests>
+          files: |
+            test-results/**/*.xml
+            !test-results/dsf-gdb/org.eclipse.cdt.tests.dsf.gdb/target/surefire-reports/*.xml
+            !test-results/jtag/org.eclipse.cdt.debug.gdbjtag.core.tests/target/surefire-reports/*.xml
+          action_fail_on_inconclusive: true
+          event_file: test-results/event.json
+          event_name: ${{ github.event.workflow_run.event }}
+      - name: Validate DSF-GDB Test Results
+        id: validate-dsf
+        if: always() && steps.test-selection.outputs.skip_dsf == 'false'
+        # the bundles listed here are the ones with <skipTests>${dsf-gdb.skip.tests}</skipTests>
+        run: |
+          for dir in \
+            test-results/dsf-gdb/org.eclipse.cdt.tests.dsf.gdb/target/surefire-reports \
+            test-results/jtag/org.eclipse.cdt.debug.gdbjtag.core.tests/target/surefire-reports
+          do
+            if ! compgen -G "$dir/*.xml" > /dev/null; then
+              echo "Missing test results in $dir" >&2
+              exit 1
+            fi
+          done
+      - name: Publish DSF-GDB Test Report
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        if: always() && steps.validate-dsf.outcome == 'success'
+        with:
+          check_name: Test Results (DSF-GDB)
+          commit: ${{ github.event.workflow_run.head_sha }}
+          # the bundles listed here are the ones with <skipTests>${dsf-gdb.skip.tests}</skipTests>
+          files: |
+            test-results/dsf-gdb/org.eclipse.cdt.tests.dsf.gdb/target/surefire-reports/*.xml
+            test-results/jtag/org.eclipse.cdt.debug.gdbjtag.core.tests/target/surefire-reports/*.xml
+          action_fail_on_inconclusive: true
           event_file: test-results/event.json
           event_name: ${{ github.event.workflow_run.event }}

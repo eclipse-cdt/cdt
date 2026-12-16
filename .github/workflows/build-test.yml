@@ -59,6 +59,10 @@ jobs:
         gdb --version
         gcc --version
         gdbserver --version
+    - name: Select tests
+      id: test-selection
+      run: |
+        echo "skip_dsf=${{ github.event_name == 'pull_request' && steps.filter.outputs.dsf == 'false' }}" | tee test-selection.txt >> "$GITHUB_OUTPUT"
     - name: Build and Test
       run: |
         export DISPLAY=:99
@@ -69,7 +73,7 @@ jobs:
           -Dmaven.test.failure.ignore=true \
           -DexcludedGroups=flakyTest,slowTest,jdt-ui-bug \
           -Ddsf.gdb.tests.timeout.multiplier=50 \
-          -Ddsf-gdb.skip.tests=$(test ${{ steps.filter.outputs.dsf }} == 'false' && echo 'true' || echo 'false') \
+          -Ddsf-gdb.skip.tests=${{ steps.test-selection.outputs.skip_dsf }} \
           -Dindexer.timeout=300 \
           -Dsurefire.rerunFailingTestsCount=3
     - name: Upload Logs
@@ -89,6 +93,7 @@ jobs:
         name: test-results
         path: |
           event.json
+          test-selection.txt
           */*/target/surefire-reports/*.xml
     - name: Prepare Docs for upload
       if: (success() || failure()) && steps.filter.outputs.docs

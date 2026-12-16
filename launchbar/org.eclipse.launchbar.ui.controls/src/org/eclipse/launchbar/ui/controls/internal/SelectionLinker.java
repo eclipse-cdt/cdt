@@ -10,10 +10,15 @@
  *******************************************************************************/
 package org.eclipse.launchbar.ui.controls.internal;
 
+import java.util.Arrays;
+import java.util.List;
+
 import org.eclipse.cdt.core.model.IArchive;
 import org.eclipse.cdt.core.model.IArchiveContainer;
 import org.eclipse.cdt.core.model.IBinary;
 import org.eclipse.cdt.core.model.IBinaryContainer;
+import org.eclipse.cdt.core.model.ICElement;
+import org.eclipse.cdt.core.model.ICProject;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
 import org.eclipse.core.runtime.Adapters;
@@ -29,9 +34,7 @@ import org.eclipse.jface.viewers.TreePath;
 import org.eclipse.launchbar.core.ILaunchBarManager;
 import org.eclipse.launchbar.core.ILaunchDescriptor;
 import org.eclipse.swt.widgets.Display;
-import org.eclipse.ui.IPageLayout;
-import org.eclipse.ui.IPartListener;
-import org.eclipse.ui.IPartService;
+import org.eclipse.ui.IEditorPart;
 import org.eclipse.ui.ISelectionListener;
 import org.eclipse.ui.ISelectionService;
 import org.eclipse.ui.IWorkbenchPart;
@@ -39,76 +42,44 @@ import org.eclipse.ui.IWorkingSet;
 import org.eclipse.ui.PlatformUI;
 
 /**
- * Keeps the Launch Bar in step with the Project Explorer selection while the
- * {@link Activator#PREF_LINK_PROJECT_EXPLORER} preference is enabled.
+ * Keeps the Launch Bar in step with the selection in the workbench window while
+ * the {@link Activator#PREF_LINK_WITH_SELECTION} preference is enabled.
  * <p>
- * Selecting a project, or any resource within it, makes a launch descriptor
- * belonging to that project active. The active descriptor is kept if it already
- * belongs to the project; otherwise the most recently used descriptor of the
- * project is chosen. Linking never creates descriptors and only changes the
- * active descriptor.
- * <p>
- * Only a selection made in Project Explorer links. When Project Explorer is
- * activated, for example on a perspective switch, the workbench sends its
- * current selection to the selection listeners again; that is ignored, so that
- * it does not override a descriptor chosen in the Launch Bar since.
+ * Selecting a project, or a resource or element within it, in any view, such
+ * as Project Explorer, C/C++ Projects or Package Explorer, or activating or
+ * clicking in an editor of a file in it, makes a launch descriptor belonging to
+ * that project active. This follows the window selection, as the MBS build
+ * button does. The active descriptor is kept if it already belongs to the
+ * project; otherwise the most recently used descriptor of the project is
+ * chosen. Linking never creates descriptors and only changes the active
+ * descriptor. A selection that does not resolve to a single open project leaves
+ * the Launch Bar unchanged.
  */
-public class ProjectExplorerLinker {
+public class SelectionLinker {
 
 	private final ISelectionService selectionService;
-	private final IPartService partService;
 	private final ILaunchBarManager manager;
 	private final IPreferenceStore store;
 	private final ISelectionListener selectionListener = this::selectionChanged;
 	private final IPropertyChangeListener preferenceListener = this::preferenceChanged;
-	private final IPartListener partListener = new IPartListener() {
-		@Override
-		public void partActivated(IWorkbenchPart part) {
-			projectExplorerActivated(part);
-		}
-
-		@Override
-		public void partBroughtToTop(IWorkbenchPart part) {
-		}
-
-		@Override
-		public void partClosed(IWorkbenchPart part) {
-		}
-
-		@Override
-		public void partDeactivated(IWorkbenchPart part) {
-		}
-
-		@Override
-		public void partOpened(IWorkbenchPart part) {
-		}
-	};
 	private boolean listening;
-	/**
-	 * Set while Project Explorer is being activated, to ignore the selection the
-	 * workbench sends again.
-	 */
-	private boolean activating;
 
 	/**
 	 * @param selectionService the selection service of the workbench window
-	 * @param partService      the part service of the same workbench window
 	 * @param manager          the Launch Bar manager
 	 * @param store            the preference store holding
-	 *                         {@link Activator#PREF_LINK_PROJECT_EXPLORER}
+	 *                         {@link Activator#PREF_LINK_WITH_SELECTION}
 	 */
-	public ProjectExplorerLinker(ISelectionService selectionService, IPartService partService,
-			ILaunchBarManager manager, IPreferenceStore store) {
+	public SelectionLinker(ISelectionService selectionService, ILaunchBarManager manager, IPreferenceStore store) {
 		this.selectionService = selectionService;
-		this.partService = partService;
 		this.manager = manager;
 		this.store = store;
 	}
 
 	/**
-	 * Starts listening to the preference, and to the Project Explorer selection
-	 * if linking is enabled. Starting does not change the Launch Bar; only a
-	 * subsequent selection change does.
+	 * Starts listening to the preference, and to the window selection if linking
+	 * is enabled. Starting does not change the Launch Bar; only a subsequent
+	 * selection change does.
 	 */
 	public void start() {
 		store.addPropertyChangeListener(preferenceListener);
@@ -125,16 +96,15 @@ public class ProjectExplorerLinker {
 	}
 
 	private void preferenceChanged(PropertyChangeEvent event) {
-		if (Activator.PREF_LINK_PROJECT_EXPLORER.equals(event.getProperty())) {
+		if (Activator.PREF_LINK_WITH_SELECTION.equals(event.getProperty())) {
 			runInUIThread(this::updateListening);
 		}
 	}
 
 	private void updateListening() {
-		boolean enabled = store.getBoolean(Activator.PREF_LINK_PROJECT_EXPLORER);
+		boolean enabled = store.getBoolean(Activator.PREF_LINK_WITH_SELECTION);
 		if (enabled && !listening) {
-			partService.addPartListener(partListener);
-			selectionService.addPostSelectionListener(IPageLayout.ID_PROJECT_EXPLORER, selectionListener);
+			selectionService.addPostSelectionListener(selectionListener);
 			listening = true;
 		} else if (!enabled && listening) {
 			stopListening();
@@ -142,32 +112,12 @@ public class ProjectExplorerLinker {
 	}
 
 	private void stopListening() {
-		selectionService.removePostSelectionListener(IPageLayout.ID_PROJECT_EXPLORER, selectionListener);
-		partService.removePartListener(partListener);
+		selectionService.removePostSelectionListener(selectionListener);
 		listening = false;
-		activating = false;
-	}
-
-	/**
-	 * When a part is activated, the workbench first notifies the part listeners
-	 * and then sends the part's current selection to the selection listeners,
-	 * in the same UI event. That selection is not a change, so the next one
-	 * received during this event is ignored.
-	 */
-	private void projectExplorerActivated(IWorkbenchPart part) {
-		if (part != null && IPageLayout.ID_PROJECT_EXPLORER.equals(part.getSite().getId())) {
-			activating = true;
-			// In case no selection follows
-			PlatformUI.getWorkbench().getDisplay().asyncExec(() -> activating = false);
-		}
 	}
 
 	private void selectionChanged(IWorkbenchPart part, ISelection selection) {
-		if (activating) {
-			activating = false;
-			return;
-		}
-		IProject project = getSelectedProject(selection);
+		IProject project = getProject(part, selection);
 		if (project == null) {
 			return;
 		}
@@ -183,31 +133,46 @@ public class ProjectExplorerLinker {
 	}
 
 	/**
-	 * Returns the single open project that all selected elements belong to, or
-	 * {@code null} if the selection is empty, spans several projects, or
-	 * contains an element that should not trigger linking.
+	 * Returns the project of the part's selection, or {@code null} to leave the
+	 * Launch Bar unchanged.
 	 * <p>
-	 * For a tree selection, such as Project Explorer's, every element on the
-	 * path to a selected element is checked, so that elements nested under a
-	 * Binaries or Archives node (for example the source files listed under a
-	 * binary) are ignored too.
+	 * A structured selection, such as that of a view, gives the single project
+	 * that all its elements belong to. Otherwise, for example for the text
+	 * selection of an editor, the project is that of the file being edited, if
+	 * the part is an editor whose input resolves to a project. That includes a
+	 * header outside the workspace opened from a project's include folder.
 	 */
-	private static IProject getSelectedProject(ISelection selection) {
-		if (!(selection instanceof IStructuredSelection structuredSelection) || structuredSelection.isEmpty()) {
-			return null;
+	private static IProject getProject(IWorkbenchPart part, ISelection selection) {
+		if (selection instanceof IStructuredSelection structuredSelection && !structuredSelection.isEmpty()) {
+			return getSelectedProject(structuredSelection);
 		}
-		if (selection instanceof ITreeSelection treeSelection) {
-			for (TreePath path : treeSelection.getPaths()) {
-				for (int i = 0; i < path.getSegmentCount(); i++) {
-					if (isBinaryElement(path.getSegment(i))) {
-						return null;
-					}
-				}
-			}
+		if (part instanceof IEditorPart editor) {
+			return getProject(editor.getEditorInput());
 		}
+		return null;
+	}
+
+	/**
+	 * Returns the single open project that all selected elements belong to, or
+	 * {@code null} if the selection spans several projects or contains an
+	 * element that does not belong to a project or should not trigger linking.
+	 * <p>
+	 * For a tree selection, such as Project Explorer's, the whole path to each
+	 * selected element is used:
+	 * <ul>
+	 * <li>Elements nested under a Binaries or Archives node, for example the
+	 * source files listed under a binary, are ignored too.</li>
+	 * <li>An element that does not itself resolve to a project, such as an
+	 * include folder under a C/C++ project's Includes node, belongs to the
+	 * project of its nearest ancestor that does.</li>
+	 * </ul>
+	 */
+	private static IProject getSelectedProject(IStructuredSelection selection) {
+		List<?> items = selection instanceof ITreeSelection treeSelection ? Arrays.asList(treeSelection.getPaths())
+				: selection.toList();
 		IProject result = null;
-		for (Object element : structuredSelection) {
-			IProject project = getProject(element);
+		for (Object item : items) {
+			IProject project = item instanceof TreePath path ? getProject(path) : getProject(item);
 			if (project == null) {
 				return null;
 			}
@@ -220,20 +185,51 @@ public class ProjectExplorerLinker {
 		return result;
 	}
 
+	private static IProject getProject(TreePath path) {
+		for (int i = 0; i < path.getSegmentCount(); i++) {
+			if (isBinaryElement(path.getSegment(i))) {
+				return null;
+			}
+		}
+		for (int i = path.getSegmentCount() - 1; i >= 0; i--) {
+			Object segment = path.getSegment(i);
+			if (segment instanceof IWorkingSet) {
+				return null;
+			}
+			IProject project = getProject(segment);
+			if (project != null) {
+				return project;
+			}
+		}
+		return null;
+	}
+
 	/**
 	 * Returns the open project containing the element, or {@code null} if the
 	 * element is a working set, a CDT binary element, or does not resolve to an
 	 * open project.
+	 * <p>
+	 * An element resolves to a project if it adapts to a resource, as resources,
+	 * most CDT elements and editor inputs of workspace files do, or if it adapts
+	 * to a CDT element of a project, as a header in an include folder and the
+	 * editor input of such a header do, or to a C/C++ project, as the Includes
+	 * node does.
 	 */
 	private static IProject getProject(Object element) {
 		if (element == null || element instanceof IWorkingSet || isBinaryElement(element)) {
 			return null;
 		}
+		IProject project = null;
 		IResource resource = Adapters.adapt(element, IResource.class);
-		if (resource == null) {
-			return null;
+		if (resource != null) {
+			project = resource.getProject();
+		} else {
+			ICElement cElement = Adapters.adapt(element, ICElement.class);
+			ICProject cProject = cElement != null ? cElement.getCProject() : Adapters.adapt(element, ICProject.class);
+			if (cProject != null) {
+				project = cProject.getProject();
+			}
 		}
-		IProject project = resource.getProject();
 		return project != null && project.isOpen() ? project : null;
 	}
 

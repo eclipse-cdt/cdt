@@ -58,7 +58,7 @@ public class LaunchBarControl implements ILaunchBarListener {
 	private ModeSelector modeSelector;
 	private Label onLabel;
 	private TargetSelector targetSelector;
-	private ProjectExplorerLinker projectExplorerLinker;
+	private SelectionLinker selectionLinker;
 
 	private static final int SELECTION_DELAY = 200;
 
@@ -115,20 +115,20 @@ public class LaunchBarControl implements ILaunchBarListener {
 
 		// The workbench window is not necessarily registered yet while the
 		// control is created, so look it up once creation has finished.
-		parent.getDisplay().asyncExec(this::startProjectExplorerLinker);
+		parent.getDisplay().asyncExec(this::startSelectionLinker);
 	}
 
-	private void startProjectExplorerLinker() {
-		if (container == null || container.isDisposed() || projectExplorerLinker != null) {
+	private void startSelectionLinker() {
+		if (container == null || container.isDisposed() || selectionLinker != null) {
 			return;
 		}
 		IWorkbenchWindow window = findWorkbenchWindow(container.getShell());
 		if (window == null) {
 			return;
 		}
-		projectExplorerLinker = new ProjectExplorerLinker(window.getSelectionService(), window.getPartService(),
-				manager, Activator.getDefault().getPreferenceStore());
-		projectExplorerLinker.start();
+		selectionLinker = new SelectionLinker(window.getSelectionService(), manager,
+				Activator.getDefault().getPreferenceStore());
+		selectionLinker.start();
 	}
 
 	private static IWorkbenchWindow findWorkbenchWindow(Shell shell) {
@@ -170,9 +170,9 @@ public class LaunchBarControl implements ILaunchBarListener {
 	@PreDestroy
 	public void dispose() {
 		manager.removeListener(this);
-		if (projectExplorerLinker != null) {
-			projectExplorerLinker.dispose();
-			projectExplorerLinker = null;
+		if (selectionLinker != null) {
+			selectionLinker.dispose();
+			selectionLinker = null;
 		}
 	}
 

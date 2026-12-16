@@ -8,6 +8,9 @@ In addition to changes in CDT's own repo, please see the [changelog of CDT LSP](
 
 # Release Notes
 
+## Java 25
+
+Jave 25 is now required to build and run Eclipse CDT. See https://github.com/eclipse-cdt/cdt/issues/1535
 
 # API Changes, current and planned
 

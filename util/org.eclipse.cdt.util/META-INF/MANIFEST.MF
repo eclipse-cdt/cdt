@@ -2,7 +2,7 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: %pluginName
 Bundle-SymbolicName: org.eclipse.cdt.util;singleton:=true
-Bundle-Version: 5.1.300.qualifier
+Bundle-Version: 5.2.0.qualifier
 Bundle-Vendor: %providerName
 Require-Bundle: org.eclipse.cdt.core;bundle-version="[9.3.0,10.0.0)",
  org.junit;bundle-version="[4.13.2,5)",

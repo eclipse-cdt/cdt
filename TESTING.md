@@ -62,6 +62,22 @@ As an example, this is how the `org.eclipse.cdt.core.tests` project is configure
 
 ![junit_ui_settings.png](images/junit_ui_settings.png "screenshot of how to configure UI settings")
 
+### Running the testsuite in the Docker container
+
+To run the testsuite in the same Docker container the build uses, the steps are:
+
+1. Start docker
+2. Start X in container
+3. Start Maven verify, with whatever test flafs are of interest
+4. Convert test results to HTML
+
+Example commands that work for each step that can be adapted as needed:
+
+- `docker run --rm -it -v $(git rev-parse --show-toplevel):/work -w /work/$(git rev-parse --show-prefix)  --cap-add=SYS_PTRACE --security-opt seccomp=unconfined  quay.io/eclipse-cdt/cdt-infra:latest bash`
+- `/home/vnc/.vnc/xstartup.sh`
+- `mvn clean verify -B -V -Dmaven.test.failure.ignore=true -DexcludedGroups=jdt-ui-bug.flakyTest -Ddsf.gdb.tests.timeout.multiplier=50 -Ddsf-gdb.skip.tests=false -Dindexer.timeout=300 -Dsurefire.rerunFailingTestsCount=3`
+- `mvn surefire-report:report-only -Daggregate=true` and open `target/reports/surefire.html`
+
 ## File name patterns
 
 The build machine generally use the standard [Tycho Surefire](https://www.eclipse.org/tycho/sitedocs/tycho-surefire-plugin/plugin-info.html) class name patterns for [includes](https://tycho.eclipseprojects.io/doc/latest/tycho-surefire-plugin/plugin-test-mojo.html#includes) and [excludes](https://tycho.eclipseprojects.io/doc/latest/tycho-surefire-plugin/plugin-test-mojo.html#excludes) to identify tests during automated builds.

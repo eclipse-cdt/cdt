@@ -48,8 +48,54 @@ button in Debug mode.
 . Launch configuration selector.
 . Edit launch configuration. To change the launch configuration
 properties.
+. Link with Selection. When pressed, the Launch Bar follows the
+project of the selection in the workbench.
 . Target selector. Not always visible.
 . Edit target.
+
+=== Linking the Launch Bar with the selection
+
+When *Link with Selection* is on, the Launch Bar follows the project
+you are working on, in the same way as the MBS build button (the
+hammer in the main toolbar). The Launch Bar switches to a project when you:
+
+* select the project, or a folder, file or C/C++ element in it, in a
+view such as the *Project Explorer*, *C/C++ Projects* or *Package
+Explorer* view, or in the *Outline* view of one of its files;
+* activate an editor of a file in the project, or click or move the
+cursor in it.
+
+A project's Launch Bar entry is the item shown in the launch
+configuration selector (5). A project can have more than one entry,
+for example a Java project with several main classes.
+
+Linking is off by default. Turn it on or off with the link button (7),
+with the _Link Launch Bar with selection_ option in the Launch Bar
+preferences shown above, or with the _Toggle Launch Bar Link with
+Selection_ command, which can be given a key binding in
+menu:Window[Preferences > General > Keys]. The button, the preference
+and the command always show the same state.
+
+Turning linking on does not change the Launch Bar straight away. The
+Launch Bar changes the next time the selection changes:
+
+* If the selected project's entry is already selected, nothing
+changes. This happens when you move between files in the same project.
+* Otherwise the entry of that project that was used most recently is
+selected.
+* The launch target and launch mode last used with that entry are
+selected again.
+* The Launch Bar does not change when the selection is empty, contains
+more than one project, is a closed project, is under a *Binaries* or
+*Archives* node, or is a project that has no Launch Bar entry. Views
+that do not show projects, such as the *Console* and *Problems* views,
+and editors of files outside the workspace, do not change it either.
+
+An entry you choose in the Launch Bar stays selected until the
+selection changes again, for example when you click in an editor.
+
+Selecting an entry does not create launch configurations, launch
+anything or build the project.
 
 icon:arrow-circle-right[] xref:cbs_build_project.adoc[Next: Building a
 project]

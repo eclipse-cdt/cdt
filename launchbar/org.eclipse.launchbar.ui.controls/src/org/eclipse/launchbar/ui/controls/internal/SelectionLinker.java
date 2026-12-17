@@ -122,8 +122,13 @@ public class SelectionLinker {
 			return;
 		}
 		try {
-			ILaunchDescriptor descriptor = chooseDescriptor(project, manager.getActiveLaunchDescriptor(),
-					manager.getLaunchDescriptors());
+			ILaunchDescriptor active = manager.getActiveLaunchDescriptor();
+			if (active != null && belongsTo(active, project)) {
+				// Keep the active entry. This is the usual case while working in one
+				// project, so it is checked before getting the list of descriptors.
+				return;
+			}
+			ILaunchDescriptor descriptor = chooseDescriptor(project, manager.getLaunchDescriptors());
 			if (descriptor != null) {
 				manager.setActiveLaunchDescriptor(descriptor);
 			}
@@ -165,6 +170,9 @@ public class SelectionLinker {
 	 * <li>An element that does not itself resolve to a project, such as an
 	 * include folder under a C/C++ project's Includes node, belongs to the
 	 * project of its nearest ancestor that does.</li>
+	 * <li>An element that resolves to a closed project is ignored, even if an
+	 * ancestor resolves to an open project, as a closed project nested in another
+	 * project does in Project Explorer's hierarchical layout.</li>
 	 * </ul>
 	 */
 	private static IProject getSelectedProject(IStructuredSelection selection) {
@@ -196,9 +204,9 @@ public class SelectionLinker {
 			if (segment instanceof IWorkingSet) {
 				return null;
 			}
-			IProject project = getProject(segment);
+			IProject project = resolveProject(segment);
 			if (project != null) {
-				return project;
+				return project.isOpen() ? project : null;
 			}
 		}
 		return null;
@@ -216,6 +224,16 @@ public class SelectionLinker {
 	 * node does.
 	 */
 	private static IProject getProject(Object element) {
+		IProject project = resolveProject(element);
+		return project != null && project.isOpen() ? project : null;
+	}
+
+	/**
+	 * Returns the project the element belongs to, open or closed, or
+	 * {@code null} if the element is a working set, a CDT binary element, or
+	 * does not resolve to a project.
+	 */
+	private static IProject resolveProject(Object element) {
 		if (element == null || element instanceof IWorkingSet || isBinaryElement(element)) {
 			return null;
 		}
@@ -230,24 +248,20 @@ public class SelectionLinker {
 				project = cProject.getProject();
 			}
 		}
-		return project != null && project.isOpen() ? project : null;
+		return project;
 	}
 
 	/**
-	 * Chooses the descriptor to make active for the selected project.
+	 * Chooses the descriptor to make active for the selected project, when the
+	 * active descriptor does not belong to it.
 	 *
 	 * @param project     the selected project
-	 * @param active      the currently active descriptor, may be {@code null}
 	 * @param descriptors all descriptors, most recently used first, as returned
 	 *                    by {@link ILaunchBarManager#getLaunchDescriptors()}
 	 * @return the descriptor to make active, or {@code null} to leave the Launch
 	 *         Bar unchanged
 	 */
-	private static ILaunchDescriptor chooseDescriptor(IProject project, ILaunchDescriptor active,
-			ILaunchDescriptor[] descriptors) {
-		if (active != null && belongsTo(active, project)) {
-			return null;
-		}
+	private static ILaunchDescriptor chooseDescriptor(IProject project, ILaunchDescriptor[] descriptors) {
 		if (descriptors != null) {
 			for (ILaunchDescriptor descriptor : descriptors) {
 				if (belongsTo(descriptor, project)) {

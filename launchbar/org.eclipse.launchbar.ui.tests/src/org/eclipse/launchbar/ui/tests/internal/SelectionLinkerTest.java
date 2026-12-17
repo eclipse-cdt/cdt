@@ -196,6 +196,15 @@ public class SelectionLinkerTest {
 	}
 
 	@Test
+	public void closedNestedProjectIsIgnored() throws CoreException {
+		projectB.close(null);
+		startLinking();
+		// Project Explorer's hierarchical layout shows a project nested in another
+		// project's folder under that folder, even when it is closed
+		assertEquals(List.of(), select(new TreeSelection(new TreePath(new Object[] { projectA, folderA, projectB }))));
+	}
+
+	@Test
 	public void workingSetIsIgnored() {
 		IWorkingSet workingSet = PlatformUI.getWorkbench().getWorkingSetManager().createWorkingSet("linkerTestSet", //$NON-NLS-1$
 				new IAdaptable[] { projectA });
@@ -323,6 +332,9 @@ public class SelectionLinkerTest {
 		manager.active = descA;
 		startLinking();
 		assertEquals(List.of(), select(new StructuredSelection(fileA)));
+		// the usual case while working in one project, so the descriptors are not
+		// even listed
+		assertEquals(0, manager.descriptorListings);
 	}
 
 	@Test
@@ -537,12 +549,14 @@ public class SelectionLinkerTest {
 	private static class FakeLaunchBarManager {
 		ILaunchDescriptor[] descriptors = new ILaunchDescriptor[0];
 		ILaunchDescriptor active;
+		int descriptorListings;
 		final List<ILaunchDescriptor> activated = new ArrayList<>();
 
 		ILaunchBarManager asManager() {
 			return fake(ILaunchBarManager.class, "manager", (proxy, method, args) -> { //$NON-NLS-1$
 				switch (method.getName()) {
 				case "getLaunchDescriptors": //$NON-NLS-1$
+					descriptorListings++;
 					return descriptors;
 				case "getActiveLaunchDescriptor": //$NON-NLS-1$
 					return active;

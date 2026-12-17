@@ -14,7 +14,7 @@ on:
 
 jobs:
   call:
-    if: github.event_name == 'pull_request' || github.event_name == 'issue_comment' || github.repository_owner == 'eclipse-cdt'
+    if: github.event_name == 'pull_request' || github.event_name == 'issue_comment' || (github.event_name == 'push' && github.repository_owner == 'eclipse-cdt' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/cdt_')))
     uses: eclipse-dash/dash-licenses/.github/workflows/mavenLicenseCheck.yml@master
     with:
       projectId: tools.cdt

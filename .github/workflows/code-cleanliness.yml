@@ -1,9 +1,12 @@
 name: Code Cleanliness Checks
 
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
 
 jobs:
   build:
+    if: github.event_name != 'push' || github.repository != 'eclipse-cdt/cdt' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/cdt_')
     runs-on: ubuntu-24.04
 
     steps:

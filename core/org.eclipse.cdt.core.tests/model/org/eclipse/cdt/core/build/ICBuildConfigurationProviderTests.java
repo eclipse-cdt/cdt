@@ -21,6 +21,7 @@ import org.eclipse.cdt.core.CCProjectNature;
 import org.eclipse.cdt.core.CProjectNature;
 import org.eclipse.cdt.core.testplugin.ResourceHelper;
 import org.eclipse.cdt.core.testplugin.util.BaseTestCase5;
+import org.eclipse.cdt.core.testplugin.util.HeadlessConsoleExtension;
 import org.eclipse.cdt.debug.core.CDebugCorePlugin;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IProjectDescription;
@@ -29,6 +30,7 @@ import org.eclipse.debug.core.ILaunchManager;
 import org.eclipse.launchbar.core.target.ILaunchTargetManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Tests org.eclipse.cdt.core.build.ICBuildConfigurationProvider.
@@ -37,6 +39,7 @@ import org.junit.jupiter.api.Test;
  * See "org.eclipse.cdt.core.build.ICBuildConfigurationProviderTests.providerId" and
  * "extendedCmakeNature2"
  */
+@ExtendWith(HeadlessConsoleExtension.class)
 public class ICBuildConfigurationProviderTests extends BaseTestCase5 {
 	private IProject project;
 	private IToolChain mockToolchain;

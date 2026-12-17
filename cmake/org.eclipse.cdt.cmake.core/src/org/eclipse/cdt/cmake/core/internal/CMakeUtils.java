@@ -17,7 +17,29 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.eclipse.core.runtime.Platform;
+import org.eclipse.core.runtime.preferences.IEclipsePreferences;
+import org.eclipse.core.runtime.preferences.InstanceScope;
+import org.osgi.service.prefs.BackingStoreException;
+
 public class CMakeUtils {
+
+	/** Workspace preference key: whether CMake configure runs automatically. Default true. */
+	public static final String PREF_AUTO_CONFIGURE = "autoCMakeConfigure"; //$NON-NLS-1$
+
+	public static boolean isAutoConfigureEnabled() {
+		return Platform.getPreferencesService().getBoolean(Activator.getId(), PREF_AUTO_CONFIGURE, true, null);
+	}
+
+	public static void setAutoConfigureEnabled(boolean enabled) {
+		IEclipsePreferences prefs = InstanceScope.INSTANCE.getNode(Activator.getId());
+		prefs.putBoolean(PREF_AUTO_CONFIGURE, enabled);
+		try {
+			prefs.flush();
+		} catch (BackingStoreException e) {
+			Activator.log(e);
+		}
+	}
 
 	/**
 	 * Parse a string containing environment variables into individual VAR=VALUE pairs.

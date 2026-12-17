@@ -58,6 +58,10 @@ import org.osgi.framework.FrameworkUtil;
 
 public class NewCMakeProjectTest {
 
+	/** Includes the CMake runs */
+	private static final long INDEX_TIMEOUT_MS = 30000;
+	private static final long INDEX_INTERVAL_MS = 1000;
+
 	private static SWTWorkbenchBot bot;
 
 	@TempDir
@@ -215,7 +219,7 @@ public class NewCMakeProjectTest {
 			public String getFailureMessage() {
 				return "Indexer never finished or natures never assigned for project " + project.getName();
 			}
-		});
+		}, INDEX_TIMEOUT_MS, INDEX_INTERVAL_MS);
 
 		// Make sure it has the right nature
 		assertTrue(project.hasNature(CMakeNature.ID), "Project does not have expected nature");

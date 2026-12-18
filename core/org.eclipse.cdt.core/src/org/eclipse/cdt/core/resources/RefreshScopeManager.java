@@ -18,6 +18,8 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.eclipse.cdt.core.CCorePlugin;
 import org.eclipse.cdt.core.CProjectNature;
@@ -104,6 +106,37 @@ public class RefreshScopeManager {
 	private HashMap<IProject, HashMap<String, HashMap<IResource, List<RefreshExclusion>>>> fProjToConfToResToExcluMap;
 	private int fVersion = 2;
 
+	/**
+	 * Projects which were added or opened and whose refresh settings still have to be loaded.
+	 * <p>
+	 * The settings are <b>not</b> loaded directly from the resource change listener: loading
+	 * requires the project description (and so the CDT project description serializing lock),
+	 * while resource change notifications are sent with the workspace lock held. A concurrent
+	 * {@code setProjectDescription()} holds the serializing lock and waits for the workspace lock
+	 * to write the .cproject / language settings files, which results in a deadlock.
+	 * Instead, the settings are loaded lazily on first access of the project data.
+	 * </p>
+	 * This set is intentionally accessed without synchronizing on this manager, so that the
+	 * resource change listener never blocks.
+	 */
+	private final Set<IProject> fProjectsToLoad = ConcurrentHashMap.newKeySet();
+
+	/**
+	 * Projects which were closed or deleted and whose (in-memory) refresh settings still have to be
+	 * removed.
+	 * <p>
+	 * The data is <b>not</b> removed directly from the resource change listener, because that would
+	 * require the monitor of this manager while the workspace lock is held. A thread holding the
+	 * monitor of this manager may wait for the project description (serializing lock), whose owner
+	 * may wait for the workspace lock, which results in a deadlock. Java monitors are not seen by the
+	 * job manager's deadlock detector, so such a deadlock would not be resolved but simply hang.
+	 * Instead, the data is removed on next access of the manager's data.
+	 * </p>
+	 * This set is intentionally accessed without synchronizing on this manager, so that the
+	 * resource change listener never blocks.
+	 */
+	private final Set<IProject> fProjectsToClear = ConcurrentHashMap.newKeySet();
+
 	private RefreshScopeManager() {
 		fClassnameToExclusionFactoryMap = new HashMap<>();
 		loadExtensions();
@@ -123,14 +156,13 @@ public class RefreshScopeManager {
 				if (event.getType() == IResourceChangeEvent.PRE_CLOSE
 						|| event.getType() == IResourceChangeEvent.PRE_DELETE) {
 					IProject project = event.getResource().getProject();
-
-					try {
-						if (project.exists() && project.isOpen() && project.hasNature(CProjectNature.C_NATURE_ID)) {
-							clearDataForProject(project);
-						}
-					} catch (CoreException e) {
-						// should never happen due to checks above
+					if (project == null) {
+						return;
 					}
+					// Don't remove the data here (see fProjectsToClear),
+					// it is removed on next access to the manager's data
+					fProjectsToLoad.remove(project);
+					fProjectsToClear.add(project);
 
 					return;
 				}
@@ -150,9 +182,9 @@ public class RefreshScopeManager {
 											|| (delta.getKind() == IResourceDelta.CHANGED
 													&& ((delta.getFlags() & IResourceDelta.OPEN) != 0))) {
 
-										fIsLoading = true;
-										loadSettings(ResourcesPlugin.getWorkspace().getRoot(), project);
-										fIsLoading = false;
+										// Don't load the settings here (see fProjectsToLoad),
+										// they are loaded on first access to the project data
+										fProjectsToLoad.add(project);
 										return false;
 
 									}
@@ -208,12 +240,10 @@ public class RefreshScopeManager {
 
 	public synchronized void clearAllData() {
 		getProjectToConfigurationToResourcesMap();
+		fProjectsToLoad.clear();
+		fProjectsToClear.clear();
 		fProjToConfToResToExcluMap.clear();
 		fIsLoaded = false;
-	}
-
-	private synchronized void clearDataForProject(IProject project) {
-		fProjToConfToResToExcluMap.remove(project);
 	}
 
 	/**
@@ -298,6 +328,7 @@ public class RefreshScopeManager {
 	public synchronized HashMap<String, HashMap<IResource, List<RefreshExclusion>>> getConfigurationToResourcesMap(
 			IProject project) {
 		getProjectToConfigurationToResourcesMap();
+		loadPendingSettings(project);
 		HashMap<String, HashMap<IResource, List<RefreshExclusion>>> configMap = fProjToConfToResToExcluMap.get(project);
 
 		if (configMap == null) {
@@ -312,6 +343,13 @@ public class RefreshScopeManager {
 	private HashMap<IProject, HashMap<String, HashMap<IResource, List<RefreshExclusion>>>> getProjectToConfigurationToResourcesMap() {
 		if (fProjToConfToResToExcluMap == null) {
 			fProjToConfToResToExcluMap = new HashMap<>();
+		}
+
+		// remove the data of projects closed / deleted since the last access (see fProjectsToClear)
+		for (Iterator<IProject> it = fProjectsToClear.iterator(); it.hasNext();) {
+			IProject project = it.next();
+			it.remove();
+			fProjToConfToResToExcluMap.remove(project);
 		}
 
 		return fProjToConfToResToExcluMap;
@@ -468,6 +506,8 @@ public class RefreshScopeManager {
 	 * @throws CoreException
 	 */
 	public synchronized void loadSettings(IWorkspaceRoot workspaceRoot, IProject project) throws CoreException {
+		// an explicit load supersedes a pending lazy load (avoids loading the same data twice)
+		fProjectsToLoad.remove(project);
 		if (project.isOpen()) {
 			if (project.hasNature(CProjectNature.C_NATURE_ID)) {
 				CProjectDescriptionManager descriptionManager = CProjectDescriptionManager.getInstance();
@@ -512,6 +552,25 @@ public class RefreshScopeManager {
 					}
 				}
 			}
+		}
+	}
+
+	/**
+	 * Loads the settings of the given project if it was added or opened since the last load.
+	 * Must be called while holding the monitor of this manager.
+	 */
+	private void loadPendingSettings(IProject project) {
+		if (!fProjectsToLoad.remove(project)) {
+			return;
+		}
+		boolean wasLoading = fIsLoading;
+		fIsLoading = true;
+		try {
+			loadSettings(ResourcesPlugin.getWorkspace().getRoot(), project);
+		} catch (CoreException e) {
+			CCorePlugin.log(e);
+		} finally {
+			fIsLoading = wasLoading;
 		}
 	}
 

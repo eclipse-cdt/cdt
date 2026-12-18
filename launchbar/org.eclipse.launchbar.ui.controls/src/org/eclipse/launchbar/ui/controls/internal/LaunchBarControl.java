@@ -23,6 +23,7 @@ import org.eclipse.debug.core.ILaunchMode;
 import org.eclipse.debug.ui.DebugUITools;
 import org.eclipse.debug.ui.IDebugUIConstants;
 import org.eclipse.jface.preference.IPreferenceStore;
+import org.eclipse.jface.util.IPropertyChangeListener;
 import org.eclipse.launchbar.core.ILaunchBarListener;
 import org.eclipse.launchbar.core.ILaunchBarManager;
 import org.eclipse.launchbar.core.ILaunchDescriptor;
@@ -37,6 +38,8 @@ import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Shell;
+import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.commands.ICommandService;
 import org.eclipse.ui.handlers.IHandlerService;
@@ -56,6 +59,9 @@ public class LaunchBarControl implements ILaunchBarListener {
 	private ModeSelector modeSelector;
 	private Label onLabel;
 	private TargetSelector targetSelector;
+	private SelectionLinker selectionLinker;
+	private CLaunchButton linkButton;
+	private IPropertyChangeListener linkPreferenceListener;
 
 	private static final int SELECTION_DELAY = 200;
 
@@ -65,7 +71,7 @@ public class LaunchBarControl implements ILaunchBarListener {
 
 		container = new Composite(parent, SWT.NONE);
 		container.setLayoutData(new GridData(SWT.LEFT, SWT.CENTER, false, false));
-		GridLayout layout = new GridLayout(5, false);
+		GridLayout layout = new GridLayout(6, false);
 		layout.marginHeight = 2;
 		layout.marginWidth = 2;
 		container.setLayout(layout);
@@ -96,6 +102,8 @@ public class LaunchBarControl implements ILaunchBarListener {
 		configSelector.setLayoutData(new GridData(SWT.LEFT, SWT.CENTER, false, false));
 		configSelector.setInput(manager);
 
+		createLinkButton(store);
+
 		boolean supportsTargets;
 		try {
 			supportsTargets = supportsTargets(manager.getActiveLaunchDescriptor());
@@ -109,6 +117,58 @@ public class LaunchBarControl implements ILaunchBarListener {
 		}
 
 		syncSelectors();
+
+		// The workbench window is not necessarily registered yet while the
+		// control is created, so look it up once creation has finished.
+		parent.getDisplay().asyncExec(this::startSelectionLinker);
+	}
+
+	/**
+	 * Creates the Link with Selection toggle button after the launch
+	 * configuration selector, before the "on" label of the Launch Target
+	 * selector. It is drawn like the Build, Launch and Stop buttons, at the same
+	 * size. It runs the toggle command and shows the current value of the
+	 * linking preference, so it stays in sync with the preference page.
+	 */
+	private void createLinkButton(IPreferenceStore store) {
+		Image image = Activator.getDefault().getImageRegistry().get(Activator.IMG_LINK_WITH_SELECTION);
+		linkButton = createButton(container, image, Messages.LaunchBarControl_LinkWithSelection,
+				Activator.CMD_TOGGLE_LINK_WITH_SELECTION);
+		linkButton.setLayoutData(new GridData(SWT.LEFT, SWT.CENTER, false, false));
+		linkButton.setChecked(store.getBoolean(Activator.PREF_LINK_WITH_SELECTION));
+
+		linkPreferenceListener = event -> {
+			if (Activator.PREF_LINK_WITH_SELECTION.equals(event.getProperty()) && !container.isDisposed()) {
+				container.getDisplay().asyncExec(() -> {
+					if (linkButton != null && !linkButton.isDisposed()) {
+						linkButton.setChecked(store.getBoolean(Activator.PREF_LINK_WITH_SELECTION));
+					}
+				});
+			}
+		};
+		store.addPropertyChangeListener(linkPreferenceListener);
+	}
+
+	private void startSelectionLinker() {
+		if (container == null || container.isDisposed() || selectionLinker != null) {
+			return;
+		}
+		IWorkbenchWindow window = findWorkbenchWindow(container.getShell());
+		if (window == null) {
+			return;
+		}
+		selectionLinker = new SelectionLinker(window.getSelectionService(), manager,
+				Activator.getDefault().getPreferenceStore());
+		selectionLinker.start();
+	}
+
+	private static IWorkbenchWindow findWorkbenchWindow(Shell shell) {
+		for (IWorkbenchWindow window : PlatformUI.getWorkbench().getWorkbenchWindows()) {
+			if (window.getShell() == shell) {
+				return window;
+			}
+		}
+		return null;
 	}
 
 	private void createTargetSelector() {
@@ -141,6 +201,14 @@ public class LaunchBarControl implements ILaunchBarListener {
 	@PreDestroy
 	public void dispose() {
 		manager.removeListener(this);
+		if (selectionLinker != null) {
+			selectionLinker.dispose();
+			selectionLinker = null;
+		}
+		if (linkPreferenceListener != null) {
+			Activator.getDefault().getPreferenceStore().removePropertyChangeListener(linkPreferenceListener);
+			linkPreferenceListener = null;
+		}
 	}
 
 	private CLaunchButton createButton(Composite parent, Image image, String toolTipText, final String commandId) {

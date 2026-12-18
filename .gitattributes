@@ -190,3 +190,4 @@ cdtOptions text
 *.xhtml text
 *.entitlements text
 *.adoc text
+*.cmake text

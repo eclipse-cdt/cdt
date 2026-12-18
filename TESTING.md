@@ -158,6 +158,11 @@ or specify the `DISPLAY` in the Eclipse JUnit launch configuration:
 ### CMake Build Settings tab
 A set of manual tests that check it is possible to control the CMake build using the Launch Bar Launch Configuration > Build Settings tab.
 
-[CMake Build Settings tests](./cmake/org.eclipse.cdt.cmake.ui.tests/manualTests/Bug579242_manual_tests.md)
+[CMake Build Settings tests](./cmake/org.eclipse.cdt.cmake.ui.tests/manualTests/README.md)
+
+### Launch Bar linking with the selection
+A set of manual tests that check the Launch Bar follows the project of the selection in views and editors, with real CDT project types, the Binaries and Includes nodes, Launch Targets, launch modes, and the *Link with Selection* toolbar button, preference and command.
+
+[Launch Bar linking tests](./launchbar/org.eclipse.launchbar.ui.tests/manualTests/selection-linking.md)
 
 

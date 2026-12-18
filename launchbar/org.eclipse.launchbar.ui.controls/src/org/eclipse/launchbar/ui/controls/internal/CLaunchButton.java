@@ -11,9 +11,15 @@
 package org.eclipse.launchbar.ui.controls.internal;
 
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.accessibility.ACC;
+import org.eclipse.swt.accessibility.AccessibleAdapter;
+import org.eclipse.swt.accessibility.AccessibleControlAdapter;
+import org.eclipse.swt.accessibility.AccessibleControlEvent;
+import org.eclipse.swt.accessibility.AccessibleEvent;
 import org.eclipse.swt.events.MouseListener;
 import org.eclipse.swt.events.MouseTrackListener;
 import org.eclipse.swt.events.SelectionListener;
+import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
@@ -32,6 +38,10 @@ public class CLaunchButton extends Canvas {
 	private boolean hover;
 	private boolean pressed;
 
+	// Toggle state, for buttons that represent an on/off setting
+	private boolean toggle;
+	private boolean checked;
+
 	public CLaunchButton(Composite parent, int style) {
 		super(parent, style);
 
@@ -46,10 +56,19 @@ public class CLaunchButton extends Canvas {
 			int arc = 3;
 			Point size = getSize();
 			e.gc.fillRoundRectangle(0, 0, size.x - 1, size.y - 1, arc, arc);
+			Color selection = getDisplay().getSystemColor(SWT.COLOR_LIST_SELECTION);
+			if (checked && !(pressed && hover)) {
+				// Tint with the selection colour, like a checked toolbar item,
+				// so the icon keeps its contrast
+				e.gc.setAlpha(hover ? 80 : 50);
+				e.gc.setBackground(selection);
+				e.gc.fillRoundRectangle(0, 0, size.x - 1, size.y - 1, arc, arc);
+				e.gc.setAlpha(255);
+			}
 			if (image != null) {
 				e.gc.drawImage(image, 10, 5);
 			}
-			e.gc.setForeground(getDisplay().getSystemColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
+			e.gc.setForeground(checked ? selection : getDisplay().getSystemColor(SWT.COLOR_WIDGET_NORMAL_SHADOW));
 			e.gc.drawRoundRectangle(0, 0, size.x - 1, size.y - 1, arc, arc);
 		});
 
@@ -86,6 +105,25 @@ public class CLaunchButton extends Canvas {
 			pressed = false;
 			redraw();
 		}));
+
+		// The button is drawn, so give screen readers its tooltip as its name
+		getAccessible().addAccessibleListener(new AccessibleAdapter() {
+			@Override
+			public void getName(AccessibleEvent e) {
+				e.result = getToolTipText();
+			}
+		});
+		getAccessible().addAccessibleControlListener(new AccessibleControlAdapter() {
+			@Override
+			public void getRole(AccessibleControlEvent e) {
+				e.detail = toggle ? ACC.ROLE_CHECKBUTTON : ACC.ROLE_PUSHBUTTON;
+			}
+
+			@Override
+			public void getState(AccessibleControlEvent e) {
+				e.detail = checked ? ACC.STATE_CHECKED : ACC.STATE_NORMAL;
+			}
+		});
 	}
 
 	public void addSelectionListener(SelectionListener listener) {
@@ -111,5 +149,20 @@ public class CLaunchButton extends Canvas {
 	public void setImage(Image image) {
 		this.image = image;
 		redraw();
+	}
+
+	/**
+	 * Shows the button as pressed while {@code checked} is true, for buttons that
+	 * toggle a setting. Calling this makes the button a toggle button for screen
+	 * readers.
+	 */
+	public void setChecked(boolean checked) {
+		this.toggle = true;
+		this.checked = checked;
+		redraw();
+	}
+
+	public boolean isChecked() {
+		return checked;
 	}
 }

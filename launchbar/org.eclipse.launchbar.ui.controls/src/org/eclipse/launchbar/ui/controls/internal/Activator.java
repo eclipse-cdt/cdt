@@ -31,12 +31,17 @@ public class Activator extends AbstractUIPlugin {
 	public static final String IMG_BUTTON_BUILD = "build"; //$NON-NLS-1$
 	public static final String IMG_CONFIG_CONFIG = "config_config"; //$NON-NLS-1$
 	public static final String IMG_EDIT_COLD = "edit_cold"; //$NON-NLS-1$
+	public static final String IMG_LINK_WITH_SELECTION = "link_with_selection"; //$NON-NLS-1$
+
+	// Command ids
+	public static final String CMD_TOGGLE_LINK_WITH_SELECTION = "org.eclipse.launchbar.ui.command.toggleLinkWithSelection"; //$NON-NLS-1$
 
 	// Preference ids
 	public static final String PREF_ENABLE_LAUNCHBAR = "enableLaunchBar"; //$NON-NLS-1$
 	public static final String PREF_ALWAYS_TARGETSELECTOR = "alwaysTargetSelector"; //$NON-NLS-1$
 	public static final String PREF_ENABLE_BUILDBUTTON = "enableBuildButton"; //$NON-NLS-1$
 	public static final String PREF_LAUNCH_HISTORY_SIZE = "launchHistorySize"; //$NON-NLS-1$
+	public static final String PREF_LINK_WITH_SELECTION = "linkWithSelection"; //$NON-NLS-1$
 
 	// The shared instance
 	private static Activator plugin;
@@ -53,6 +58,8 @@ public class Activator extends AbstractUIPlugin {
 		reg.put(IMG_CONFIG_CONFIG,
 				ImageDescriptor.createFromURL(plugin.getBundle().getEntry("/icons/config_config.png"))); //$NON-NLS-1$
 		reg.put(IMG_EDIT_COLD, ImageDescriptor.createFromURL(plugin.getBundle().getEntry("/icons/edit_cold.png"))); //$NON-NLS-1$
+		reg.put(IMG_LINK_WITH_SELECTION,
+				ImageDescriptor.createFromURL(plugin.getBundle().getEntry("/icons/link_obj.png"))); //$NON-NLS-1$
 	}
 
 	@Override

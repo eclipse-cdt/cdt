@@ -12,6 +12,21 @@ In addition to changes in CDT's own repo, please see the [changelog of CDT LSP](
 
 Jave 25 is now required to build and run Eclipse CDT. See https://github.com/eclipse-cdt/cdt/issues/1535
 
+## Link the Launch Bar with the selection
+
+[See Issue #1528](https://github.com/eclipse-cdt/cdt/issues/1528)
+
+The Launch Bar can now follow the project you are working on, in the same way as the MBS build button.
+Press the new **Link with Selection** button, next to the launch configuration selector, then select a project, folder, file or C/C++ element in a view such as **Project Explorer**, **C/C++ Projects** or **Package Explorer**, or click in an editor, and the Launch Bar switches to that project.
+The launch target and launch mode last used with that project are selected again.
+
+![Link with Selection button](images/CDT-13.0-launchbar-link-with-selection.png)
+
+Linking is off by default.
+It can also be turned on or off in **Window → Preferences → Run/Debug → Launching → Launch Bar**, or with the **Toggle Launch Bar Link with Selection** command.
+See [Using the Launch Bar](https://github.com/eclipse-cdt/cdt/blob/main/doc/org.eclipse.cdt.doc.user/src/getting_started/cbs_launchbar.adoc) for details.
+
+
 # API Changes, current and planned
 
 ## Breaking API changes

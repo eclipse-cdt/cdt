@@ -43,6 +43,12 @@
 								<id>org.eclipse.cdt.cmake.feature.group</id>
 								<versionRange>0.0.0</versionRange>
 							</requirement>
+							<!-- The Launch Bar toolbar, for LaunchBarLinkingCMakeTest -->
+							<requirement>
+								<type>eclipse-plugin</type>
+								<id>org.eclipse.launchbar.ui.controls</id>
+								<versionRange>0.0.0</versionRange>
+							</requirement>
 						</extraRequirements>
 					</dependency-resolution>
 				</configuration>

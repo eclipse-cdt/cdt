@@ -14,9 +14,7 @@
 package org.eclipse.cdt.testsrunner.testsrunners;
 
 import java.io.ByteArrayInputStream;
-import java.io.IOException;
 import java.io.InputStream;
-import java.io.UnsupportedEncodingException;
 
 import org.eclipse.cdt.core.testplugin.util.TestSourceReader;
 import org.eclipse.cdt.testsrunner.launcher.ITestsRunnerProvider;
@@ -40,18 +38,13 @@ public abstract class BaseTestCase extends TestCase {
 
 	protected abstract ITestsRunnerProvider createTestsRunner();
 
-	protected String getAboveComment() {
+	protected String getAboveComment() throws Exception {
 		return getContents(1)[0].toString();
 	}
 
-	private StringBuilder[] getContents(int sections) {
-		try {
-			return TestSourceReader.getContentsForTest(getPlugin().getBundle(), getSourcePrefix(), getClass(),
-					getName(), sections);
-		} catch (IOException e) {
-			fail(e.getMessage());
-			return null;
-		}
+	private StringBuilder[] getContents(int sections) throws Exception {
+		return TestSourceReader.getContentsForTest(getPlugin().getBundle(), getSourcePrefix(), getClass(), getName(),
+				sections);
 	}
 
 	protected Plugin getPlugin() {
@@ -62,30 +55,25 @@ public abstract class BaseTestCase extends TestCase {
 		return "src";
 	}
 
-	protected void runTestsRunner() throws TestingException {
+	protected void runTestsRunner() throws Exception {
+		mockModelUpdater.replay();
+		String inputString = getAboveComment();
+		InputStream inStream = new ByteArrayInputStream(inputString.getBytes("UTF-8"));
+		boolean testingExceptionHappen = false;
+		String exceptionMessage = null;
 		try {
-			mockModelUpdater.replay();
-			String inputString = getAboveComment();
-			InputStream inStream = new ByteArrayInputStream(inputString.getBytes("UTF-8"));
-			boolean testingExceptionHappen = false;
-			String exceptionMessage = null;
-			try {
-				testsRunner.run(mockModelUpdater, inStream);
+			testsRunner.run(mockModelUpdater, inStream);
 
-			} catch (TestingException e) {
-				testingExceptionHappen = true;
-				exceptionMessage = e.getMessage();
+		} catch (TestingException e) {
+			testingExceptionHappen = true;
+			exceptionMessage = e.getMessage();
+		}
+		if (expectTestingException != testingExceptionHappen) {
+			if (testingExceptionHappen) {
+				fail("Unexpected exception: " + exceptionMessage);
+			} else {
+				fail("TestingException is expected, but did not happen!");
 			}
-			if (expectTestingException != testingExceptionHappen) {
-				if (testingExceptionHappen) {
-					fail("Unexpected exception: " + exceptionMessage);
-				} else {
-					fail("TestingException is expected, but did not happen!");
-				}
-			}
-
-		} catch (UnsupportedEncodingException e) {
-			fail(e.getMessage());
 		}
 	}
 

@@ -881,7 +881,7 @@
 						<appArgLine>-pluginCustomization ${basedir}/../../releng/disable_intro_in_tests.ini</appArgLine>
 						<!-- using tags can cause all tests to be excluded, which is ok and should not fail the build -->
 						<failIfNoTests>false</failIfNoTests>
-						<providerHint>junit5</providerHint>
+						<providerHint>junit5vintage</providerHint>
 					</configuration>
 				</plugin>
 				<plugin>

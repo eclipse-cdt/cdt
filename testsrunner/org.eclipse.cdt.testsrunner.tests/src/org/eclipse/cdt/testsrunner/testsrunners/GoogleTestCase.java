@@ -32,24 +32,30 @@ public class GoogleTestCase extends BaseTestCase {
 		return new GoogleTestsRunnerProvider();
 	}
 
-	//Running main() from gtest_main.cc
-	//[==========] Running 0 tests from 0 test cases.
-	//[==========] 0 tests from 0 test cases ran. (0 ms total)
-	//[  PASSED  ] 0 tests.
+	private static final String testNoTestCases_data = """
+			Running main() from gtest_main.cc
+			[==========] Running 0 tests from 0 test cases.
+			[==========] 0 tests from 0 test cases ran. (0 ms total)
+			[  PASSED  ] 0 tests.
+			""";
+
 	public void testNoTestCases() {
 	}
 
-	//Running main() from gtest_main.cc
-	//[==========] Running 1 test from 1 test case.
-	//[----------] Global test environment set-up.
-	//[----------] 1 test from DemoTestCase
-	//[ RUN      ] DemoTestCase.DemoTest
-	//[       OK ] DemoTestCase.DemoTest (0 ms)
-	//[----------] 1 test from DemoTestCase (0 ms total)
-	//
-	//[----------] Global test environment tear-down
-	//[==========] 1 test from 1 test case ran. (0 ms total)
-	//[  PASSED  ] 1 test.
+	private static final String testTheOnlyTestCase_data = """
+			Running main() from gtest_main.cc
+			[==========] Running 1 test from 1 test case.
+			[----------] Global test environment set-up.
+			[----------] 1 test from DemoTestCase
+			[ RUN      ] DemoTestCase.DemoTest
+			[       OK ] DemoTestCase.DemoTest (0 ms)
+			[----------] 1 test from DemoTestCase (0 ms total)
+
+			[----------] Global test environment tear-down
+			[==========] 1 test from 1 test case ran. (0 ms total)
+			[  PASSED  ] 1 test.
+			""";
+
 	public void testTheOnlyTestCase() {
 		mockModelUpdater.skipCalls("setTestStatus");
 		mockModelUpdater.skipCalls("setTestingTime");
@@ -60,21 +66,24 @@ public class GoogleTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//Running main() from gtest_main.cc
-	//[==========] Running 3 tests from 1 test case.
-	//[----------] Global test environment set-up.
-	//[----------] 3 tests from DemoTestCase
-	//[ RUN      ] DemoTestCase.DemoTest1
-	//[       OK ] DemoTestCase.DemoTest1 (0 ms)
-	//[ RUN      ] DemoTestCase.DemoTest2
-	//[       OK ] DemoTestCase.DemoTest2 (0 ms)
-	//[ RUN      ] DemoTestCase.DemoTest3
-	//[       OK ] DemoTestCase.DemoTest3 (0 ms)
-	//[----------] 3 tests from DemoTestCase (0 ms total)
-	//
-	//[----------] Global test environment tear-down
-	//[==========] 3 tests from 1 test case ran. (0 ms total)
-	//[  PASSED  ] 3 tests.
+	private static final String testAFewTestCasesInTheOnlyTestSuites_data = """
+			Running main() from gtest_main.cc
+			[==========] Running 3 tests from 1 test case.
+			[----------] Global test environment set-up.
+			[----------] 3 tests from DemoTestCase
+			[ RUN      ] DemoTestCase.DemoTest1
+			[       OK ] DemoTestCase.DemoTest1 (0 ms)
+			[ RUN      ] DemoTestCase.DemoTest2
+			[       OK ] DemoTestCase.DemoTest2 (0 ms)
+			[ RUN      ] DemoTestCase.DemoTest3
+			[       OK ] DemoTestCase.DemoTest3 (0 ms)
+			[----------] 3 tests from DemoTestCase (0 ms total)
+
+			[----------] Global test environment tear-down
+			[==========] 3 tests from 1 test case ran. (0 ms total)
+			[  PASSED  ] 3 tests.
+			""";
+
 	public void testAFewTestCasesInTheOnlyTestSuites() {
 		mockModelUpdater.skipCalls("setTestStatus");
 		mockModelUpdater.skipCalls("setTestingTime");
@@ -89,22 +98,25 @@ public class GoogleTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//Running main() from gtest_main.cc
-	//[==========] Running 2 tests from 2 test cases.
-	//[----------] Global test environment set-up.
-	//[----------] 1 test from DemoTestCase
-	//[ RUN      ] DemoTestCase.DemoTest
-	//[       OK ] DemoTestCase.DemoTest (0 ms)
-	//[----------] 1 test from DemoTestCase (0 ms total)
-	//
-	//[----------] 1 test from DemoTestCase2
-	//[ RUN      ] DemoTestCase2.DemoTest2
-	//[       OK ] DemoTestCase2.DemoTest2 (0 ms)
-	//[----------] 1 test from DemoTestCase2 (0 ms total)
-	//
-	//[----------] Global test environment tear-down
-	//[==========] 2 tests from 2 test cases ran. (0 ms total)
-	//[  PASSED  ] 2 tests.
+	private static final String testTheOnlyTestCasesInAFewTestSuites_data = """
+			Running main() from gtest_main.cc
+			[==========] Running 2 tests from 2 test cases.
+			[----------] Global test environment set-up.
+			[----------] 1 test from DemoTestCase
+			[ RUN      ] DemoTestCase.DemoTest
+			[       OK ] DemoTestCase.DemoTest (0 ms)
+			[----------] 1 test from DemoTestCase (0 ms total)
+
+			[----------] 1 test from DemoTestCase2
+			[ RUN      ] DemoTestCase2.DemoTest2
+			[       OK ] DemoTestCase2.DemoTest2 (0 ms)
+			[----------] 1 test from DemoTestCase2 (0 ms total)
+
+			[----------] Global test environment tear-down
+			[==========] 2 tests from 2 test cases ran. (0 ms total)
+			[  PASSED  ] 2 tests.
+			""";
+
 	public void testTheOnlyTestCasesInAFewTestSuites() {
 		mockModelUpdater.skipCalls("setTestStatus");
 		mockModelUpdater.skipCalls("setTestingTime");
@@ -119,26 +131,29 @@ public class GoogleTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//Running main() from gtest_main.cc
-	//[==========] Running 4 tests from 2 test cases.
-	//[----------] Global test environment set-up.
-	//[----------] 2 tests from DemoTestCase1
-	//[ RUN      ] DemoTestCase1.DemoTest1
-	//[       OK ] DemoTestCase1.DemoTest1 (0 ms)
-	//[ RUN      ] DemoTestCase1.DemoTest2
-	//[       OK ] DemoTestCase1.DemoTest2 (0 ms)
-	//[----------] 2 tests from DemoTestCase1 (0 ms total)
-	//
-	//[----------] 2 tests from DemoTestCase2
-	//[ RUN      ] DemoTestCase2.DemoTest1
-	//[       OK ] DemoTestCase2.DemoTest1 (0 ms)
-	//[ RUN      ] DemoTestCase2.DemoTest2
-	//[       OK ] DemoTestCase2.DemoTest2 (0 ms)
-	//[----------] 2 tests from DemoTestCase2 (0 ms total)
-	//
-	//[----------] Global test environment tear-down
-	//[==========] 4 tests from 2 test cases ran. (0 ms total)
-	//[  PASSED  ] 4 tests.
+	private static final String testAFewTestCasesWithTheSameNameInDifferentTestSuites_data = """
+			Running main() from gtest_main.cc
+			[==========] Running 4 tests from 2 test cases.
+			[----------] Global test environment set-up.
+			[----------] 2 tests from DemoTestCase1
+			[ RUN      ] DemoTestCase1.DemoTest1
+			[       OK ] DemoTestCase1.DemoTest1 (0 ms)
+			[ RUN      ] DemoTestCase1.DemoTest2
+			[       OK ] DemoTestCase1.DemoTest2 (0 ms)
+			[----------] 2 tests from DemoTestCase1 (0 ms total)
+
+			[----------] 2 tests from DemoTestCase2
+			[ RUN      ] DemoTestCase2.DemoTest1
+			[       OK ] DemoTestCase2.DemoTest1 (0 ms)
+			[ RUN      ] DemoTestCase2.DemoTest2
+			[       OK ] DemoTestCase2.DemoTest2 (0 ms)
+			[----------] 2 tests from DemoTestCase2 (0 ms total)
+
+			[----------] Global test environment tear-down
+			[==========] 4 tests from 2 test cases ran. (0 ms total)
+			[  PASSED  ] 4 tests.
+			""";
+
 	public void testAFewTestCasesWithTheSameNameInDifferentTestSuites() {
 		mockModelUpdater.skipCalls("setTestStatus");
 		mockModelUpdater.skipCalls("setTestingTime");
@@ -157,47 +172,50 @@ public class GoogleTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//Running main() from gtest_main.cc
-	//[==========] Running 4 tests from 1 test case.
-	//[----------] Global test environment set-up.
-	//[----------] 4 tests from DemoTestCase
-	//[ RUN      ] DemoTestCase.TestPass
-	//[       OK ] DemoTestCase.TestPass (0 ms)
-	//[ RUN      ] DemoTestCase.TestFail
-	//demo_file.cc:38: Failure
-	//Value of: 2
-	//Expected: 1
-	//[  FAILED  ] DemoTestCase.TestFail (0 ms)
-	//[ RUN      ] DemoTestCase.TestAFewFails
-	//demo_file.cc:42: Failure
-	//Value of: 2
-	//Expected: 1
-	//demo_file.cc:43: Failure
-	//Value of: 2
-	//Expected: 1
-	//[  FAILED  ] DemoTestCase.TestAFewFails (0 ms)
-	//[ RUN      ] DemoTestCase.TestCustomFails
-	//demo_file.cc:47: Failure
-	//Failed
-	//Custom fatal fail!
-	//demo_file.cc:48: Failure
-	//Failed
-	//Another custom fatal fail!
-	//demo_file.cc:49: Failure
-	//Failed
-	//Yet another custom fatal fail!
-	//[  FAILED  ] DemoTestCase.TestCustomFails (0 ms)
-	//[----------] 4 tests from DemoTestCase (0 ms total)
-	//
-	//[----------] Global test environment tear-down
-	//[==========] 4 tests from 1 test case ran. (1 ms total)
-	//[  PASSED  ] 1 test.
-	//[  FAILED  ] 3 tests, listed below:
-	//[  FAILED  ] DemoTestCase.TestFail
-	//[  FAILED  ] DemoTestCase.TestAFewFails
-	//[  FAILED  ] DemoTestCase.TestCustomFails
-	//
-	// 3 FAILED TESTS
+	private static final String testDifferentTestStatuses_data = """
+			Running main() from gtest_main.cc
+			[==========] Running 4 tests from 1 test case.
+			[----------] Global test environment set-up.
+			[----------] 4 tests from DemoTestCase
+			[ RUN      ] DemoTestCase.TestPass
+			[       OK ] DemoTestCase.TestPass (0 ms)
+			[ RUN      ] DemoTestCase.TestFail
+			demo_file.cc:38: Failure
+			Value of: 2
+			Expected: 1
+			[  FAILED  ] DemoTestCase.TestFail (0 ms)
+			[ RUN      ] DemoTestCase.TestAFewFails
+			demo_file.cc:42: Failure
+			Value of: 2
+			Expected: 1
+			demo_file.cc:43: Failure
+			Value of: 2
+			Expected: 1
+			[  FAILED  ] DemoTestCase.TestAFewFails (0 ms)
+			[ RUN      ] DemoTestCase.TestCustomFails
+			demo_file.cc:47: Failure
+			Failed
+			Custom fatal fail!
+			demo_file.cc:48: Failure
+			Failed
+			Another custom fatal fail!
+			demo_file.cc:49: Failure
+			Failed
+			Yet another custom fatal fail!
+			[  FAILED  ] DemoTestCase.TestCustomFails (0 ms)
+			[----------] 4 tests from DemoTestCase (0 ms total)
+
+			[----------] Global test environment tear-down
+			[==========] 4 tests from 1 test case ran. (1 ms total)
+			[  PASSED  ] 1 test.
+			[  FAILED  ] 3 tests, listed below:
+			[  FAILED  ] DemoTestCase.TestFail
+			[  FAILED  ] DemoTestCase.TestAFewFails
+			[  FAILED  ] DemoTestCase.TestCustomFails
+
+			 3 FAILED TESTS
+			""";
+
 	public void testDifferentTestStatuses() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 		mockModelUpdater.skipCalls("exitTestSuite");
@@ -229,41 +247,44 @@ public class GoogleTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestCase();
 	}
 
-	//Running main() from gtest_main.cc
-	//[==========] Running 2 tests from 1 test case.
-	//[----------] Global test environment set-up.
-	//[----------] 2 tests from DemoTestCase
-	//[ RUN      ] DemoTestCase.TestWithSimpleTrace
-	//demo_file.cc:36: Failure
-	//Value of: 2
-	//Expected: 1
-	//Google Test trace:
-	//demo_file.cc:41: Trace point #2 in TestWithSimpleTrace
-	//demo_file.cc:40: Trace point #1 in TestWithSimpleTrace
-	//[  FAILED  ] DemoTestCase.TestWithSimpleTrace (1 ms)
-	//[ RUN      ] DemoTestCase.TestTraceForMultipleFails
-	//demo_file.cc:36: Failure
-	//Value of: 2
-	//Expected: 1
-	//Google Test trace:
-	//demo_file.cc:46: Trace point #1 in TestTraceForMultipleFails
-	//demo_file.cc:36: Failure
-	//Value of: 2
-	//Expected: 1
-	//Google Test trace:
-	//demo_file.cc:48: Trace point #2 in TestTraceForMultipleFails
-	//demo_file.cc:46: Trace point #1 in TestTraceForMultipleFails
-	//[  FAILED  ] DemoTestCase.TestTraceForMultipleFails (0 ms)
-	//[----------] 2 tests from DemoTestCase (1 ms total)
-	//
-	//[----------] Global test environment tear-down
-	//[==========] 2 tests from 1 test case ran. (1 ms total)
-	//[  PASSED  ] 0 tests.
-	//[  FAILED  ] 2 tests, listed below:
-	//[  FAILED  ] DemoTestCase.TestWithSimpleTrace
-	//[  FAILED  ] DemoTestCase.TestTraceForMultipleFails
-	//
-	// 2 FAILED TESTS
+	private static final String testScopedTraceSupport_data = """
+			Running main() from gtest_main.cc
+			[==========] Running 2 tests from 1 test case.
+			[----------] Global test environment set-up.
+			[----------] 2 tests from DemoTestCase
+			[ RUN      ] DemoTestCase.TestWithSimpleTrace
+			demo_file.cc:36: Failure
+			Value of: 2
+			Expected: 1
+			Google Test trace:
+			demo_file.cc:41: Trace point #2 in TestWithSimpleTrace
+			demo_file.cc:40: Trace point #1 in TestWithSimpleTrace
+			[  FAILED  ] DemoTestCase.TestWithSimpleTrace (1 ms)
+			[ RUN      ] DemoTestCase.TestTraceForMultipleFails
+			demo_file.cc:36: Failure
+			Value of: 2
+			Expected: 1
+			Google Test trace:
+			demo_file.cc:46: Trace point #1 in TestTraceForMultipleFails
+			demo_file.cc:36: Failure
+			Value of: 2
+			Expected: 1
+			Google Test trace:
+			demo_file.cc:48: Trace point #2 in TestTraceForMultipleFails
+			demo_file.cc:46: Trace point #1 in TestTraceForMultipleFails
+			[  FAILED  ] DemoTestCase.TestTraceForMultipleFails (0 ms)
+			[----------] 2 tests from DemoTestCase (1 ms total)
+
+			[----------] Global test environment tear-down
+			[==========] 2 tests from 1 test case ran. (1 ms total)
+			[  PASSED  ] 0 tests.
+			[  FAILED  ] 2 tests, listed below:
+			[  FAILED  ] DemoTestCase.TestWithSimpleTrace
+			[  FAILED  ] DemoTestCase.TestTraceForMultipleFails
+
+			 2 FAILED TESTS
+			""";
+
 	public void testScopedTraceSupport() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 		mockModelUpdater.skipCalls("exitTestSuite");
@@ -292,33 +313,36 @@ public class GoogleTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestCase();
 	}
 
-	//Running main() from gtest_main.cc
-	//[==========] Running 1 test from 1 test case.
-	//[----------] Global test environment set-up.
-	//[----------] 1 test from DemoTestCase
-	//[ RUN      ] DemoTestCase.TestMessageLocationFormats
-	//demo_file_name2.cpp:40: Failure
-	//Standard format with file name & line number
-	//unknown file:41: Failure
-	//Standard format with unknown file name
-	//demo_file_name2.cpp(42): Failure
-	//VS-like format with file name & line number
-	//unknown file(43): Failure
-	//VS-like format with unknown file name
-	//demo_file_name2.cpp: Failure
-	//Location with unknown line number
-	//unknown file: Failure
-	//Location with unknown file name & line number
-	//[  FAILED  ] DemoTestCase.TestMessageLocationFormats (1 ms)
-	//[----------] 1 test from DemoTestCase (1 ms total)
-	//
-	//[----------] Global test environment tear-down
-	//[==========] 1 test from 1 test case ran. (1 ms total)
-	//[  PASSED  ] 0 tests.
-	//[  FAILED  ] 1 test, listed below:
-	//[  FAILED  ] DemoTestCase.TestMessageLocationFormats
-	//
-	// 1 FAILED TEST
+	private static final String testDifferentLocationsFormatsWithStandardMessageFormat_data = """
+			Running main() from gtest_main.cc
+			[==========] Running 1 test from 1 test case.
+			[----------] Global test environment set-up.
+			[----------] 1 test from DemoTestCase
+			[ RUN      ] DemoTestCase.TestMessageLocationFormats
+			demo_file_name2.cpp:40: Failure
+			Standard format with file name & line number
+			unknown file:41: Failure
+			Standard format with unknown file name
+			demo_file_name2.cpp(42): Failure
+			VS-like format with file name & line number
+			unknown file(43): Failure
+			VS-like format with unknown file name
+			demo_file_name2.cpp: Failure
+			Location with unknown line number
+			unknown file: Failure
+			Location with unknown file name & line number
+			[  FAILED  ] DemoTestCase.TestMessageLocationFormats (1 ms)
+			[----------] 1 test from DemoTestCase (1 ms total)
+
+			[----------] Global test environment tear-down
+			[==========] 1 test from 1 test case ran. (1 ms total)
+			[  PASSED  ] 0 tests.
+			[  FAILED  ] 1 test, listed below:
+			[  FAILED  ] DemoTestCase.TestMessageLocationFormats
+
+			 1 FAILED TEST
+			""";
+
 	public void testDifferentLocationsFormatsWithStandardMessageFormat() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 		mockModelUpdater.skipCalls("exitTestSuite");
@@ -341,27 +365,30 @@ public class GoogleTestCase extends BaseTestCase {
 				"Location with unknown file name & line number");
 	}
 
-	//Running main() from gtest_main.cc
-	//[==========] Running 1 test from 1 test case.
-	//[----------] Global test environment set-up.
-	//[----------] 1 test from DemoTestCase
-	//[ RUN      ] DemoTestCase.TestMessageLocationFormats
-	//demo_file_name2.cpp:40: error: Standard format with file name & line number
-	//unknown file:41: error: Standard format with unknown file name
-	//demo_file_name2.cpp(42): error: VS-like format with file name & line number
-	//unknown file(43): error: VS-like format with unknown file name
-	//demo_file_name2.cpp: error: Location with unknown line number
-	//unknown file: error: Location with unknown file name & line number
-	//[  FAILED  ] DemoTestCase.TestMessageLocationFormats (1 ms)
-	//[----------] 1 test from DemoTestCase (1 ms total)
-	//
-	//[----------] Global test environment tear-down
-	//[==========] 1 test from 1 test case ran. (1 ms total)
-	//[  PASSED  ] 0 tests.
-	//[  FAILED  ] 1 test, listed below:
-	//[  FAILED  ] DemoTestCase.TestMessageLocationFormats
-	//
-	// 1 FAILED TEST
+	private static final String testDifferentLocationsFormatsWithVSLikeMessageFormat_data = """
+			Running main() from gtest_main.cc
+			[==========] Running 1 test from 1 test case.
+			[----------] Global test environment set-up.
+			[----------] 1 test from DemoTestCase
+			[ RUN      ] DemoTestCase.TestMessageLocationFormats
+			demo_file_name2.cpp:40: error: Standard format with file name & line number
+			unknown file:41: error: Standard format with unknown file name
+			demo_file_name2.cpp(42): error: VS-like format with file name & line number
+			unknown file(43): error: VS-like format with unknown file name
+			demo_file_name2.cpp: error: Location with unknown line number
+			unknown file: error: Location with unknown file name & line number
+			[  FAILED  ] DemoTestCase.TestMessageLocationFormats (1 ms)
+			[----------] 1 test from DemoTestCase (1 ms total)
+
+			[----------] Global test environment tear-down
+			[==========] 1 test from 1 test case ran. (1 ms total)
+			[  PASSED  ] 0 tests.
+			[  FAILED  ] 1 test, listed below:
+			[  FAILED  ] DemoTestCase.TestMessageLocationFormats
+
+			 1 FAILED TEST
+			""";
+
 	public void testDifferentLocationsFormatsWithVSLikeMessageFormat() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 		mockModelUpdater.skipCalls("exitTestSuite");
@@ -384,25 +411,28 @@ public class GoogleTestCase extends BaseTestCase {
 				"Location with unknown file name & line number");
 	}
 
-	//Running main() from gtest_main.cc
-	//[==========] Running 1 test from 1 test case.
-	//[----------] Global test environment set-up.
-	//[----------] 1 test from DemoTestCase
-	//[ RUN      ] DemoTestCase.TestMultiLineMessage
-	//demo_file.cc:40: Failure
-	//Line 1
-	//Line 2
-	//Line 3
-	//[  FAILED  ] DemoTestCase.TestMultiLineMessage (0 ms)
-	//[----------] 1 test from DemoTestCase (0 ms total)
-	//
-	//[----------] Global test environment tear-down
-	//[==========] 1 test from 1 test case ran. (0 ms total)
-	//[  PASSED  ] 0 tests.
-	//[  FAILED  ] 1 test, listed below:
-	//[  FAILED  ] DemoTestCase.TestMultiLineMessage
-	//
-	// 1 FAILED TEST
+	private static final String testMultiLineMessage_data = """
+			Running main() from gtest_main.cc
+			[==========] Running 1 test from 1 test case.
+			[----------] Global test environment set-up.
+			[----------] 1 test from DemoTestCase
+			[ RUN      ] DemoTestCase.TestMultiLineMessage
+			demo_file.cc:40: Failure
+			Line 1
+			Line 2
+			Line 3
+			[  FAILED  ] DemoTestCase.TestMultiLineMessage (0 ms)
+			[----------] 1 test from DemoTestCase (0 ms total)
+
+			[----------] Global test environment tear-down
+			[==========] 1 test from 1 test case ran. (0 ms total)
+			[  PASSED  ] 0 tests.
+			[  FAILED  ] 1 test, listed below:
+			[  FAILED  ] DemoTestCase.TestMultiLineMessage
+
+			 1 FAILED TEST
+			""";
+
 	public void testMultiLineMessage() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 		mockModelUpdater.skipCalls("exitTestSuite");
@@ -415,28 +445,31 @@ public class GoogleTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestCase();
 	}
 
-	//Running main() from gtest_main.cc
-	//[==========] Running 2 tests from 2 test cases.
-	//[----------] Global test environment set-up.
-	//[----------] 1 test from DemoTestCase1
-	//[ RUN      ] DemoTestCase1.Test1
-	//unknown file: Failure
-	//Unknown C++ exception thrown in the test body.
-	//[  FAILED  ] DemoTestCase1.Test1 (1000 ms)
-	//[----------] 1 test from DemoTestCase1 (1000 ms total)
-	//
-	//[----------] 1 test from DemoTestCase2
-	//[ RUN      ] DemoTestCase2.Test2
-	//[       OK ] DemoTestCase2.Test2 (2000 ms)
-	//[----------] 1 test from DemoTestCase2 (2000 ms total)
-	//
-	//[----------] Global test environment tear-down
-	//[==========] 2 tests from 2 test cases ran. (3000 ms total)
-	//[  PASSED  ] 1 test.
-	//[  FAILED  ] 1 test, listed below:
-	//[  FAILED  ] DemoTestCase1.Test1
-	//
-	// 1 FAILED TEST
+	private static final String testTestingTimeSupport_data = """
+			Running main() from gtest_main.cc
+			[==========] Running 2 tests from 2 test cases.
+			[----------] Global test environment set-up.
+			[----------] 1 test from DemoTestCase1
+			[ RUN      ] DemoTestCase1.Test1
+			unknown file: Failure
+			Unknown C++ exception thrown in the test body.
+			[  FAILED  ] DemoTestCase1.Test1 (1000 ms)
+			[----------] 1 test from DemoTestCase1 (1000 ms total)
+
+			[----------] 1 test from DemoTestCase2
+			[ RUN      ] DemoTestCase2.Test2
+			[       OK ] DemoTestCase2.Test2 (2000 ms)
+			[----------] 1 test from DemoTestCase2 (2000 ms total)
+
+			[----------] Global test environment tear-down
+			[==========] 2 tests from 2 test cases ran. (3000 ms total)
+			[  PASSED  ] 1 test.
+			[  FAILED  ] 1 test, listed below:
+			[  FAILED  ] DemoTestCase1.Test1
+
+			 1 FAILED TEST
+			""";
+
 	public void testTestingTimeSupport() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 		mockModelUpdater.skipCalls("exitTestSuite");
@@ -451,32 +484,35 @@ public class GoogleTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestCase();
 	}
 
-	//Running main() from gtest_main.cc
-	//[==========] Running 3 tests from 1 test case.
-	//[----------] Global test environment set-up.
-	//[----------] 3 tests from Inst/DemoTestCase
-	//[ RUN      ] Inst/DemoTestCase.Test/0
-	//demo_file.cc:50: Failure
-	//Failed
-	//Param1
-	//[  FAILED  ] Inst/DemoTestCase.Test/0, where GetParam() = "Param1" (0 ms)
-	//[ RUN      ] Inst/DemoTestCase.Test/1
-	//[       OK ] Inst/DemoTestCase.Test/1 (0 ms)
-	//[ RUN      ] Inst/DemoTestCase.Test/2
-	//demo_file.cc:50: Failure
-	//Failed
-	//Param3
-	//[  FAILED  ] Inst/DemoTestCase.Test/2, where GetParam() = "Param3" (0 ms)
-	//[----------] 3 tests from Inst/DemoTestCase (0 ms total)
-	//
-	//[----------] Global test environment tear-down
-	//[==========] 3 tests from 1 test case ran. (0 ms total)
-	//[  PASSED  ] 1 test.
-	//[  FAILED  ] 2 tests, listed below:
-	//[  FAILED  ] Inst/DemoTestCase.Test/0, where GetParam() = "Param1"
-	//[  FAILED  ] Inst/DemoTestCase.Test/2, where GetParam() = "Param3"
-	//
-	// 2 FAILED TESTS
+	private static final String testParametrizedTestsSupport_data = """
+			Running main() from gtest_main.cc
+			[==========] Running 3 tests from 1 test case.
+			[----------] Global test environment set-up.
+			[----------] 3 tests from Inst/DemoTestCase
+			[ RUN      ] Inst/DemoTestCase.Test/0
+			demo_file.cc:50: Failure
+			Failed
+			Param1
+			[  FAILED  ] Inst/DemoTestCase.Test/0, where GetParam() = "Param1" (0 ms)
+			[ RUN      ] Inst/DemoTestCase.Test/1
+			[       OK ] Inst/DemoTestCase.Test/1 (0 ms)
+			[ RUN      ] Inst/DemoTestCase.Test/2
+			demo_file.cc:50: Failure
+			Failed
+			Param3
+			[  FAILED  ] Inst/DemoTestCase.Test/2, where GetParam() = "Param3" (0 ms)
+			[----------] 3 tests from Inst/DemoTestCase (0 ms total)
+
+			[----------] Global test environment tear-down
+			[==========] 3 tests from 1 test case ran. (0 ms total)
+			[  PASSED  ] 1 test.
+			[  FAILED  ] 2 tests, listed below:
+			[  FAILED  ] Inst/DemoTestCase.Test/0, where GetParam() = "Param1"
+			[  FAILED  ] Inst/DemoTestCase.Test/2, where GetParam() = "Param3"
+
+			 2 FAILED TESTS
+			""";
+
 	public void testParametrizedTestsSupport() {
 		mockModelUpdater.enterTestSuite("Inst/DemoTestCase");
 		mockModelUpdater.enterTestCase("Test/0");
@@ -500,23 +536,26 @@ public class GoogleTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//Running main() from gtest_main.cc
-	//[==========] Running 1 test from 1 test case.
-	//[----------] Global test environment set-up.
-	//[----------] 1 test from Inst/DemoTestCase
-	//[ RUN      ] Inst/DemoTestCase.Test/0
-	//demo_file.cc:50: Failure
-	//Failed
-	//[  FAILED  ] Inst/DemoTestCase.Test/0, where GetParam() = 0x4f50cc (0 ms)
-	//[----------] 1 test from Inst/DemoTestCase (0 ms total)
-	//
-	//[----------] Global test environment tear-down
-	//[==========] 1 test from 1 test case ran. (0 ms total)
-	//[  PASSED  ] 0 tests.
-	//[  FAILED  ] 1 test, listed below:
-	//[  FAILED  ] Inst/DemoTestCase.Test/0, where GetParam() = 0x4f50cc
-	//
-	// 2 FAILED TESTS
+	private static final String testParametrizedTestsWithoutQuotesSupport_data = """
+			Running main() from gtest_main.cc
+			[==========] Running 1 test from 1 test case.
+			[----------] Global test environment set-up.
+			[----------] 1 test from Inst/DemoTestCase
+			[ RUN      ] Inst/DemoTestCase.Test/0
+			demo_file.cc:50: Failure
+			Failed
+			[  FAILED  ] Inst/DemoTestCase.Test/0, where GetParam() = 0x4f50cc (0 ms)
+			[----------] 1 test from Inst/DemoTestCase (0 ms total)
+
+			[----------] Global test environment tear-down
+			[==========] 1 test from 1 test case ran. (0 ms total)
+			[  PASSED  ] 0 tests.
+			[  FAILED  ] 1 test, listed below:
+			[  FAILED  ] Inst/DemoTestCase.Test/0, where GetParam() = 0x4f50cc
+
+			 2 FAILED TESTS
+			""";
+
 	public void testParametrizedTestsWithoutQuotesSupport() {
 		mockModelUpdater.enterTestSuite("Inst/DemoTestCase");
 		mockModelUpdater.enterTestCase("Test/0");
@@ -529,38 +568,41 @@ public class GoogleTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//Running main() from gtest_main.cc
-	//[==========] Running 3 tests from 3 test cases.
-	//[----------] Global test environment set-up.
-	//[----------] 1 test from DemoTestCase/0, where TypeParam = char
-	//[ RUN      ] DemoTestCase/0.Test
-	//demo_file.cc:60: Failure
-	//Failed
-	//char type
-	//[  FAILED  ] DemoTestCase/0.Test, where TypeParam = char (0 ms)
-	//[----------] 1 test from DemoTestCase/0 (0 ms total)
-	//
-	//[----------] 1 test from DemoTestCase/1, where TypeParam = int
-	//[ RUN      ] DemoTestCase/1.Test
-	//[       OK ] DemoTestCase/1.Test (0 ms)
-	//[----------] 1 test from DemoTestCase/1 (0 ms total)
-	//
-	//[----------] 1 test from DemoTestCase/2, where TypeParam = unsigned int
-	//[ RUN      ] DemoTestCase/2.Test
-	//demo_file.cc:60: Failure
-	//Failed
-	//unsigned int type
-	//[  FAILED  ] DemoTestCase/2.Test, where TypeParam = unsigned int (0 ms)
-	//[----------] 1 test from DemoTestCase/2 (0 ms total)
-	//
-	//[----------] Global test environment tear-down
-	//[==========] 3 tests from 3 test cases ran. (0 ms total)
-	//[  PASSED  ] 1 test.
-	//[  FAILED  ] 2 tests, listed below:
-	//[  FAILED  ] DemoTestCase/0.Test, where TypeParam = char
-	//[  FAILED  ] DemoTestCase/2.Test, where TypeParam = unsigned int
-	//
-	// 2 FAILED TESTS
+	private static final String testTypedTestsSupport_data = """
+			Running main() from gtest_main.cc
+			[==========] Running 3 tests from 3 test cases.
+			[----------] Global test environment set-up.
+			[----------] 1 test from DemoTestCase/0, where TypeParam = char
+			[ RUN      ] DemoTestCase/0.Test
+			demo_file.cc:60: Failure
+			Failed
+			char type
+			[  FAILED  ] DemoTestCase/0.Test, where TypeParam = char (0 ms)
+			[----------] 1 test from DemoTestCase/0 (0 ms total)
+
+			[----------] 1 test from DemoTestCase/1, where TypeParam = int
+			[ RUN      ] DemoTestCase/1.Test
+			[       OK ] DemoTestCase/1.Test (0 ms)
+			[----------] 1 test from DemoTestCase/1 (0 ms total)
+
+			[----------] 1 test from DemoTestCase/2, where TypeParam = unsigned int
+			[ RUN      ] DemoTestCase/2.Test
+			demo_file.cc:60: Failure
+			Failed
+			unsigned int type
+			[  FAILED  ] DemoTestCase/2.Test, where TypeParam = unsigned int (0 ms)
+			[----------] 1 test from DemoTestCase/2 (0 ms total)
+
+			[----------] Global test environment tear-down
+			[==========] 3 tests from 3 test cases ran. (0 ms total)
+			[  PASSED  ] 1 test.
+			[  FAILED  ] 2 tests, listed below:
+			[  FAILED  ] DemoTestCase/0.Test, where TypeParam = char
+			[  FAILED  ] DemoTestCase/2.Test, where TypeParam = unsigned int
+
+			 2 FAILED TESTS
+			""";
+
 	public void testTypedTestsSupport() {
 		mockModelUpdater.enterTestSuite("DemoTestCase/0(char)");
 		mockModelUpdater.enterTestCase("Test");
@@ -585,22 +627,25 @@ public class GoogleTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//Running main() from gtest_main.cc
-	//Unknown line in the output
-	//[==========] Running 1 test from 1 test case.
-	//[----------] Global test environment set-up.
-	//Another unknown line in the output
-	//[----------] 1 test from DemoTestCase
-	//[ RUN      ] DemoTestCase.DemoTest
-	//Yet another unknown line in the output
-	//[       OK ] DemoTestCase.DemoTest (0 ms)
-	//[----------] 1 test from DemoTestCase (0 ms total)
-	//One more unknown line in the output
-	//
-	//[----------] Global test environment tear-down
-	//And one more unknown line in the output
-	//[==========] 1 test from 1 test case ran. (0 ms total)
-	//[  PASSED  ] 1 test.
+	private static final String testAllUnrecognizedLinesShouldBeSkipped_data = """
+			Running main() from gtest_main.cc
+			Unknown line in the output
+			[==========] Running 1 test from 1 test case.
+			[----------] Global test environment set-up.
+			Another unknown line in the output
+			[----------] 1 test from DemoTestCase
+			[ RUN      ] DemoTestCase.DemoTest
+			Yet another unknown line in the output
+			[       OK ] DemoTestCase.DemoTest (0 ms)
+			[----------] 1 test from DemoTestCase (0 ms total)
+			One more unknown line in the output
+
+			[----------] Global test environment tear-down
+			And one more unknown line in the output
+			[==========] 1 test from 1 test case ran. (0 ms total)
+			[  PASSED  ] 1 test.
+			""";
+
 	public void testAllUnrecognizedLinesShouldBeSkipped() {
 		mockModelUpdater.enterTestSuite("DemoTestCase");
 		mockModelUpdater.enterTestCase("DemoTest");
@@ -610,22 +655,31 @@ public class GoogleTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//
+	private static final String testNoInput_data = """
+
+			""";
+
 	public void testNoInput() {
 		// NOTE: The comment above is left blank intentionally
 		expectTestingException();
 	}
 
-	// This is not an input from a Google Test Module
+	private static final String testAbsolutelyIncorrectInput_data = """
+			 This is not an input from a Google Test Module
+			""";
+
 	public void testAbsolutelyIncorrectInput() {
 		expectTestingException();
 	}
 
-	//Running main() from gtest_main.cc
-	//[==========] Running 1 test from 1 test case.
-	//[----------] Global test environment set-up.
-	//[----------] 1 test from DemoTestCase
-	//[ RUN      ] Not_A_DemoTestCase.DemoTest
+	private static final String testUnexpectedOutputEnd_data = """
+			Running main() from gtest_main.cc
+			[==========] Running 1 test from 1 test case.
+			[----------] Global test environment set-up.
+			[----------] 1 test from DemoTestCase
+			[ RUN      ] Not_A_DemoTestCase.DemoTest
+			""";
+
 	public void testUnexpectedOutputEnd() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 		mockModelUpdater.skipCalls("enterTestCase");
@@ -633,34 +687,40 @@ public class GoogleTestCase extends BaseTestCase {
 		expectTestingException();
 	}
 
-	//Running main() from gtest_main.cc
-	//[==========] Running 1 test from 1 test case.
-	//[----------] Global test environment set-up.
-	//[----------] 1 test from DemoTestCase
-	//[ RUN      ] Not_A_DemoTestCase.DemoTest
-	//[       OK ] DemoTestCase.DemoTest (0 ms)
-	//[----------] 1 test from DemoTestCase (0 ms total)
-	//
-	//[----------] Global test environment tear-down
-	//[==========] 1 test from 1 test case ran. (0 ms total)
-	//[  PASSED  ] 1 test.
+	private static final String testTestSuiteNameMismatch1_data = """
+			Running main() from gtest_main.cc
+			[==========] Running 1 test from 1 test case.
+			[----------] Global test environment set-up.
+			[----------] 1 test from DemoTestCase
+			[ RUN      ] Not_A_DemoTestCase.DemoTest
+			[       OK ] DemoTestCase.DemoTest (0 ms)
+			[----------] 1 test from DemoTestCase (0 ms total)
+
+			[----------] Global test environment tear-down
+			[==========] 1 test from 1 test case ran. (0 ms total)
+			[  PASSED  ] 1 test.
+			""";
+
 	public void testTestSuiteNameMismatch1() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 
 		expectTestingException();
 	}
 
-	//Running main() from gtest_main.cc
-	//[==========] Running 1 test from 1 test case.
-	//[----------] Global test environment set-up.
-	//[----------] 1 test from DemoTestCase
-	//[ RUN      ] DemoTestCase.DemoTest
-	//[       OK ] Not_A_DemoTestCase.DemoTest (0 ms)
-	//[----------] 1 test from DemoTestCase (0 ms total)
-	//
-	//[----------] Global test environment tear-down
-	//[==========] 1 test from 1 test case ran. (0 ms total)
-	//[  PASSED  ] 1 test.
+	private static final String testTestSuiteNameMismatch2_data = """
+			Running main() from gtest_main.cc
+			[==========] Running 1 test from 1 test case.
+			[----------] Global test environment set-up.
+			[----------] 1 test from DemoTestCase
+			[ RUN      ] DemoTestCase.DemoTest
+			[       OK ] Not_A_DemoTestCase.DemoTest (0 ms)
+			[----------] 1 test from DemoTestCase (0 ms total)
+
+			[----------] Global test environment tear-down
+			[==========] 1 test from 1 test case ran. (0 ms total)
+			[  PASSED  ] 1 test.
+			""";
+
 	public void testTestSuiteNameMismatch2() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 		mockModelUpdater.skipCalls("enterTestCase");
@@ -668,17 +728,20 @@ public class GoogleTestCase extends BaseTestCase {
 		expectTestingException();
 	}
 
-	//Running main() from gtest_main.cc
-	//[==========] Running 1 test from 1 test case.
-	//[----------] Global test environment set-up.
-	//[----------] 1 test from DemoTestCase
-	//[ RUN      ] DemoTestCase.DemoTest
-	//[       OK ] DemoTestCase.DemoTest (0 ms)
-	//[----------] 1 test from Not_A_DemoTestCase (0 ms total)
-	//
-	//[----------] Global test environment tear-down
-	//[==========] 1 test from 1 test case ran. (0 ms total)
-	//[  PASSED  ] 1 test.
+	private static final String testTestSuiteNameMismatch3_data = """
+			Running main() from gtest_main.cc
+			[==========] Running 1 test from 1 test case.
+			[----------] Global test environment set-up.
+			[----------] 1 test from DemoTestCase
+			[ RUN      ] DemoTestCase.DemoTest
+			[       OK ] DemoTestCase.DemoTest (0 ms)
+			[----------] 1 test from Not_A_DemoTestCase (0 ms total)
+
+			[----------] Global test environment tear-down
+			[==========] 1 test from 1 test case ran. (0 ms total)
+			[  PASSED  ] 1 test.
+			""";
+
 	public void testTestSuiteNameMismatch3() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 		mockModelUpdater.skipCalls("enterTestCase");
@@ -689,17 +752,20 @@ public class GoogleTestCase extends BaseTestCase {
 		expectTestingException();
 	}
 
-	//Running main() from gtest_main.cc
-	//[==========] Running 1 test from 1 test case.
-	//[----------] Global test environment set-up.
-	//[----------] 1 test from DemoTestCase
-	//[ RUN      ] DemoTestCase.DemoTest
-	//[       OK ] DemoTestCase.NOT_A_DemoTest (0 ms)
-	//[----------] 1 test from DemoTestCase (0 ms total)
-	//
-	//[----------] Global test environment tear-down
-	//[==========] 1 test from 1 test case ran. (0 ms total)
-	//[  PASSED  ] 1 test.
+	private static final String testTestCaseNameMismatch_data = """
+			Running main() from gtest_main.cc
+			[==========] Running 1 test from 1 test case.
+			[----------] Global test environment set-up.
+			[----------] 1 test from DemoTestCase
+			[ RUN      ] DemoTestCase.DemoTest
+			[       OK ] DemoTestCase.NOT_A_DemoTest (0 ms)
+			[----------] 1 test from DemoTestCase (0 ms total)
+
+			[----------] Global test environment tear-down
+			[==========] 1 test from 1 test case ran. (0 ms total)
+			[  PASSED  ] 1 test.
+			""";
+
 	public void testTestCaseNameMismatch() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 		mockModelUpdater.skipCalls("enterTestCase");
@@ -707,26 +773,29 @@ public class GoogleTestCase extends BaseTestCase {
 		expectTestingException();
 	}
 
-	//Running main() from gtest_main.cc
-	//[==========] Running 1 test from 1 test case.
-	//[----------] Global test environment set-up.
-	//[----------] 2 tests from TestCaseName/0, where TypeParam = TypeStruct<float, true>
-	//[ RUN      ] TestCaseName/0.TestName
-	//[       OK ] TestCaseName/0.TestName (0 ms)
-	//[ RUN      ] TestCaseName/0.AnotherTestName
-	//[       OK ] TestCaseName/0.AnotherTestName (1 ms)
-	//[----------] 2 tests from TestCaseName/0 (1 ms total)
-	//
-	//[----------] 2 tests from TestCaseName/1, where TypeParam = UT::(anonymous namespace)::CoreTag
-	//[ RUN      ] TestCaseName/1.TestName
-	//[       OK ] TestCaseName/1.TestName (1 ms)
-	//[ RUN      ] TestCaseName/1.AnotherTestName
-	//[       OK ] TestCaseName/1.AnotherTestName (0 ms)
-	//[----------] 2 tests from TestCaseName/1 (1 ms total)
-	//
-	//[----------] Global test environment tear-down
-	//[==========] 1 test from 1 test case ran. (0 ms total)
-	//[  PASSED  ] 1 test.
+	private static final String testTypeParametrizedTestsWithTemplatesParsing_data = """
+			Running main() from gtest_main.cc
+			[==========] Running 1 test from 1 test case.
+			[----------] Global test environment set-up.
+			[----------] 2 tests from TestCaseName/0, where TypeParam = TypeStruct<float, true>
+			[ RUN      ] TestCaseName/0.TestName
+			[       OK ] TestCaseName/0.TestName (0 ms)
+			[ RUN      ] TestCaseName/0.AnotherTestName
+			[       OK ] TestCaseName/0.AnotherTestName (1 ms)
+			[----------] 2 tests from TestCaseName/0 (1 ms total)
+
+			[----------] 2 tests from TestCaseName/1, where TypeParam = UT::(anonymous namespace)::CoreTag
+			[ RUN      ] TestCaseName/1.TestName
+			[       OK ] TestCaseName/1.TestName (1 ms)
+			[ RUN      ] TestCaseName/1.AnotherTestName
+			[       OK ] TestCaseName/1.AnotherTestName (0 ms)
+			[----------] 2 tests from TestCaseName/1 (1 ms total)
+
+			[----------] Global test environment tear-down
+			[==========] 1 test from 1 test case ran. (0 ms total)
+			[  PASSED  ] 1 test.
+			""";
+
 	public void testTypeParametrizedTestsWithTemplatesParsing() {
 		mockModelUpdater.skipCalls("setTestingTime");
 

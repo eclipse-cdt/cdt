@@ -40,19 +40,22 @@ public class QtTestCase extends BaseTestCase {
 						((float) value) / iterations, units, value, iterations));
 	}
 
-	//<?xml version="1.0" encoding="ISO-8859-1"?>
-	//<TestCase name="MainTS">
-	//<Environment>
-	//    <QtVersion>4.6.2</QtVersion>
-	//    <QTestVersion>4.6.2</QTestVersion>
-	//</Environment>
-	//<TestFunction name="initTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//<TestFunction name="cleanupTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//</TestCase>
+	private static final String testNoCustomTestCases_data = """
+			<?xml version="1.0" encoding="ISO-8859-1"?>
+			<TestCase name="MainTS">
+			<Environment>
+			    <QtVersion>4.6.2</QtVersion>
+			    <QTestVersion>4.6.2</QTestVersion>
+			</Environment>
+			<TestFunction name="initTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			<TestFunction name="cleanupTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			</TestCase>
+			""";
+
 	public void testNoCustomTestCases() {
 		mockModelUpdater.enterTestSuite("MainTS");
 		mockModelUpdater.enterTestCase("initTestCase");
@@ -64,22 +67,25 @@ public class QtTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<?xml version="1.0" encoding="ISO-8859-1"?>
-	//<TestCase name="MainTS">
-	//<Environment>
-	//    <QtVersion>4.6.2</QtVersion>
-	//    <QTestVersion>4.6.2</QTestVersion>
-	//</Environment>
-	//<TestFunction name="initTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//<TestFunction name="testDemo">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//<TestFunction name="cleanupTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//</TestCase>
+	private static final String testTheOnlyPassingCustomTestCase_data = """
+			<?xml version="1.0" encoding="ISO-8859-1"?>
+			<TestCase name="MainTS">
+			<Environment>
+			    <QtVersion>4.6.2</QtVersion>
+			    <QTestVersion>4.6.2</QTestVersion>
+			</Environment>
+			<TestFunction name="initTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			<TestFunction name="testDemo">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			<TestFunction name="cleanupTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			</TestCase>
+			""";
+
 	public void testTheOnlyPassingCustomTestCase() {
 		mockModelUpdater.enterTestSuite("MainTS");
 		mockModelUpdater.enterTestCase("initTestCase");
@@ -94,26 +100,29 @@ public class QtTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<?xml version="1.0" encoding="ISO-8859-1"?>
-	//<TestCase name="MainTS">
-	//<Environment>
-	//    <QtVersion>4.6.2</QtVersion>
-	//    <QTestVersion>4.6.2</QTestVersion>
-	//</Environment>
-	//<TestFunction name="initTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//<TestFunction name="testDemo">
-	//<Incident type="fail" file="qt_test_demo.cpp" line="6">
-	//    <Description><![CDATA[Compared values are not the same
-	//   Actual (1): 1
-	//   Expected (2): 2]]></Description>
-	//</Incident>
-	//</TestFunction>
-	//<TestFunction name="cleanupTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//</TestCase>
+	private static final String testTheOnlyFailingCustomTestCase_data = """
+			<?xml version="1.0" encoding="ISO-8859-1"?>
+			<TestCase name="MainTS">
+			<Environment>
+			    <QtVersion>4.6.2</QtVersion>
+			    <QTestVersion>4.6.2</QTestVersion>
+			</Environment>
+			<TestFunction name="initTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			<TestFunction name="testDemo">
+			<Incident type="fail" file="qt_test_demo.cpp" line="6">
+			    <Description><![CDATA[Compared values are not the same
+			   Actual (1): 1
+			   Expected (2): 2]]></Description>
+			</Incident>
+			</TestFunction>
+			<TestFunction name="cleanupTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			</TestCase>
+			""";
+
 	public void testTheOnlyFailingCustomTestCase() {
 		mockModelUpdater.enterTestSuite("MainTS");
 		mockModelUpdater.enterTestCase("initTestCase");
@@ -130,21 +139,24 @@ public class QtTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<?xml version="1.0" encoding="ISO-8859-1"?>
-	//<TestCase name="MainTS">
-	//<Environment>
-	//    <QtVersion>4.6.2</QtVersion>
-	//    <QTestVersion>4.6.2</QTestVersion>
-	//</Environment>
-	//<TestFunction name="initTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//<TestFunction name="testDemo">
-	//<Incident type="fail" file="qtestcase.cpp" line="1675">
-	//    <Description><![CDATA[Caught unhandled exception]]></Description>
-	//</Incident>
-	//</TestFunction>
-	//</TestCase>
+	private static final String testTheOnlyAbortedCustomTestCase_data = """
+			<?xml version="1.0" encoding="ISO-8859-1"?>
+			<TestCase name="MainTS">
+			<Environment>
+			    <QtVersion>4.6.2</QtVersion>
+			    <QTestVersion>4.6.2</QTestVersion>
+			</Environment>
+			<TestFunction name="initTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			<TestFunction name="testDemo">
+			<Incident type="fail" file="qtestcase.cpp" line="1675">
+			    <Description><![CDATA[Caught unhandled exception]]></Description>
+			</Incident>
+			</TestFunction>
+			</TestCase>
+			""";
+
 	public void testTheOnlyAbortedCustomTestCase() {
 		mockModelUpdater.enterTestSuite("MainTS");
 		mockModelUpdater.enterTestCase("initTestCase");
@@ -159,65 +171,68 @@ public class QtTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<?xml version="1.0" encoding="ISO-8859-1"?>
-	//<TestCase name="MainTS">
-	//<Environment>
-	//    <QtVersion>4.6.2</QtVersion>
-	//    <QTestVersion>4.6.2</QTestVersion>
-	//</Environment>
-	//<TestFunction name="initTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//<TestFunction name="testWarning">
-	//<Message type="warn" file="" line="0">
-	//    <Description><![CDATA[Test warning!]]></Description>
-	//</Message>
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//<TestFunction name="testFailure">
-	//<Incident type="fail" file="qt_test_demo.cpp" line="41">
-	//    <Description><![CDATA[Test fail!]]></Description>
-	//</Incident>
-	//</TestFunction>
-	//<TestFunction name="testSkip">
-	//<Message type="skip" file="qt_test_demo.cpp" line="47">
-	//    <Description><![CDATA[Test skip!]]></Description>
-	//</Message>
-	//</TestFunction>
-	//<TestFunction name="testExpectedFailWithContinue">
-	//<Incident type="xfail" file="qt_test_demo.cpp" line="60">
-	//    <Description><![CDATA[Will fix in the next release]]></Description>
-	//</Incident>
-	//<Incident type="fail" file="qt_test_demo.cpp" line="61">
-	//    <Description><![CDATA[Failed!]]></Description>
-	//</Incident>
-	//</TestFunction>
-	//<TestFunction name="testExpectedFailWithAbort">
-	//<Incident type="xfail" file="qt_test_demo.cpp" line="68">
-	//    <Description><![CDATA[Will fix in the next release]]></Description>
-	//</Incident>
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//<TestFunction name="testExpectedFailPassed">
-	//<Incident type="xpass" file="qt_test_demo.cpp" line="70">
-	//    <Description><![CDATA[COMPARE()]]></Description>
-	//</Incident>
-	//</TestFunction>
-	//<TestFunction name="testUnknownIncidentType">
-	//<Incident type="??????" file="qt_test_demo.cpp" line="72">
-	//    <Description><![CDATA[Unknown incident test!]]></Description>
-	//</Incident>
-	//</TestFunction>
-	//<TestFunction name="testUnknownMessageType">
-	//<Message type="??????" file="qt_test_demo.cpp" line="80">
-	//    <Description><![CDATA[Unknown message type test!]]></Description>
-	//</Message>
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//<TestFunction name="cleanupTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//</TestCase>
+	private static final String testDifferentMessageLevels_data = """
+			<?xml version="1.0" encoding="ISO-8859-1"?>
+			<TestCase name="MainTS">
+			<Environment>
+			    <QtVersion>4.6.2</QtVersion>
+			    <QTestVersion>4.6.2</QTestVersion>
+			</Environment>
+			<TestFunction name="initTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			<TestFunction name="testWarning">
+			<Message type="warn" file="" line="0">
+			    <Description><![CDATA[Test warning!]]></Description>
+			</Message>
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			<TestFunction name="testFailure">
+			<Incident type="fail" file="qt_test_demo.cpp" line="41">
+			    <Description><![CDATA[Test fail!]]></Description>
+			</Incident>
+			</TestFunction>
+			<TestFunction name="testSkip">
+			<Message type="skip" file="qt_test_demo.cpp" line="47">
+			    <Description><![CDATA[Test skip!]]></Description>
+			</Message>
+			</TestFunction>
+			<TestFunction name="testExpectedFailWithContinue">
+			<Incident type="xfail" file="qt_test_demo.cpp" line="60">
+			    <Description><![CDATA[Will fix in the next release]]></Description>
+			</Incident>
+			<Incident type="fail" file="qt_test_demo.cpp" line="61">
+			    <Description><![CDATA[Failed!]]></Description>
+			</Incident>
+			</TestFunction>
+			<TestFunction name="testExpectedFailWithAbort">
+			<Incident type="xfail" file="qt_test_demo.cpp" line="68">
+			    <Description><![CDATA[Will fix in the next release]]></Description>
+			</Incident>
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			<TestFunction name="testExpectedFailPassed">
+			<Incident type="xpass" file="qt_test_demo.cpp" line="70">
+			    <Description><![CDATA[COMPARE()]]></Description>
+			</Incident>
+			</TestFunction>
+			<TestFunction name="testUnknownIncidentType">
+			<Incident type="??????" file="qt_test_demo.cpp" line="72">
+			    <Description><![CDATA[Unknown incident test!]]></Description>
+			</Incident>
+			</TestFunction>
+			<TestFunction name="testUnknownMessageType">
+			<Message type="??????" file="qt_test_demo.cpp" line="80">
+			    <Description><![CDATA[Unknown message type test!]]></Description>
+			</Message>
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			<TestFunction name="cleanupTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			</TestCase>
+			""";
+
 	public void testDifferentMessageLevels() {
 		mockModelUpdater.enterTestSuite("MainTS");
 		mockModelUpdater.enterTestCase("initTestCase");
@@ -267,23 +282,26 @@ public class QtTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<?xml version="1.0" encoding="ISO-8859-1"?>
-	//<TestCase name="MainTS">
-	//<Environment>
-	//    <QtVersion>4.6.2</QtVersion>
-	//    <QTestVersion>4.6.2</QTestVersion>
-	//</Environment>
-	//<TestFunction name="initTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//<TestFunction name="testDemo">
-	//<BenchmarkResult metric="walltime" tag="" value="28" iterations="8192" />
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//<TestFunction name="cleanupTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//</TestCase>
+	private static final String testBenchmarkBasicSupport_data = """
+			<?xml version="1.0" encoding="ISO-8859-1"?>
+			<TestCase name="MainTS">
+			<Environment>
+			    <QtVersion>4.6.2</QtVersion>
+			    <QTestVersion>4.6.2</QTestVersion>
+			</Environment>
+			<TestFunction name="initTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			<TestFunction name="testDemo">
+			<BenchmarkResult metric="walltime" tag="" value="28" iterations="8192" />
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			<TestFunction name="cleanupTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			</TestCase>
+			""";
+
 	public void testBenchmarkBasicSupport() {
 		mockModelUpdater.enterTestSuite("MainTS");
 		mockModelUpdater.enterTestCase("initTestCase");
@@ -299,24 +317,27 @@ public class QtTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<?xml version="1.0" encoding="ISO-8859-1"?>
-	//<TestCase name="MainTS">
-	//<Environment>
-	//    <QtVersion>4.6.2</QtVersion>
-	//    <QTestVersion>4.6.2</QTestVersion>
-	//</Environment>
-	//<TestFunction name="initTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//<TestFunction name="testDemo">
-	//<BenchmarkResult metric="callgrind" tag="locale aware compare" value="30" iterations="8192" />
-	//<BenchmarkResult metric="callgrind" tag="standard compare" value="24" iterations="10485" />
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//<TestFunction name="cleanupTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//</TestCase>
+	private static final String testBenchmarkWithDataTag_data = """
+			<?xml version="1.0" encoding="ISO-8859-1"?>
+			<TestCase name="MainTS">
+			<Environment>
+			    <QtVersion>4.6.2</QtVersion>
+			    <QTestVersion>4.6.2</QTestVersion>
+			</Environment>
+			<TestFunction name="initTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			<TestFunction name="testDemo">
+			<BenchmarkResult metric="callgrind" tag="locale aware compare" value="30" iterations="8192" />
+			<BenchmarkResult metric="callgrind" tag="standard compare" value="24" iterations="10485" />
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			<TestFunction name="cleanupTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			</TestCase>
+			""";
+
 	public void testBenchmarkWithDataTag() {
 		mockModelUpdater.enterTestSuite("MainTS");
 		mockModelUpdater.enterTestCase("initTestCase");
@@ -336,39 +357,42 @@ public class QtTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<?xml version="1.0" encoding="ISO-8859-1"?>
-	//<TestCase name="MainTS">
-	//<Environment>
-	//    <QtVersion>4.6.2</QtVersion>
-	//    <QTestVersion>4.6.2</QTestVersion>
-	//</Environment>
-	//<TestFunction name="initTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//<TestFunction name="testDemo">
-	//<Incident type="fail" file="qt_test_demo.cpp" line="57">
-	//    <DataTag><![CDATA[locale aware compare]]></DataTag>
-	//    <Description><![CDATA[Failed!]]></Description>
-	//</Incident>
-	//<Incident type="fail" file="qt_test_demo.cpp" line="57">
-	//    <DataTag><![CDATA[locale aware compare]]></DataTag>
-	//    <Description><![CDATA[Failed!]]></Description>
-	//</Incident>
-	//<BenchmarkResult metric="cputicks" tag="locale aware compare" value="29" iterations="8192" />
-	//<Incident type="fail" file="qt_test_demo.cpp" line="58">
-	//    <DataTag><![CDATA[standard compare]]></DataTag>
-	//    <Description><![CDATA[Failed!]]></Description>
-	//</Incident>
-	//<Incident type="fail" file="qt_test_demo.cpp" line="58">
-	//    <DataTag><![CDATA[standard compare]]></DataTag>
-	//    <Description><![CDATA[Failed!]]></Description>
-	//</Incident>
-	//<BenchmarkResult metric="cputicks" tag="standard compare" value="24" iterations="10485" />
-	//</TestFunction>
-	//<TestFunction name="cleanupTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//</TestCase>
+	private static final String testBenchmarkMixedWithIncidentsWithDataTag_data = """
+			<?xml version="1.0" encoding="ISO-8859-1"?>
+			<TestCase name="MainTS">
+			<Environment>
+			    <QtVersion>4.6.2</QtVersion>
+			    <QTestVersion>4.6.2</QTestVersion>
+			</Environment>
+			<TestFunction name="initTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			<TestFunction name="testDemo">
+			<Incident type="fail" file="qt_test_demo.cpp" line="57">
+			    <DataTag><![CDATA[locale aware compare]]></DataTag>
+			    <Description><![CDATA[Failed!]]></Description>
+			</Incident>
+			<Incident type="fail" file="qt_test_demo.cpp" line="57">
+			    <DataTag><![CDATA[locale aware compare]]></DataTag>
+			    <Description><![CDATA[Failed!]]></Description>
+			</Incident>
+			<BenchmarkResult metric="cputicks" tag="locale aware compare" value="29" iterations="8192" />
+			<Incident type="fail" file="qt_test_demo.cpp" line="58">
+			    <DataTag><![CDATA[standard compare]]></DataTag>
+			    <Description><![CDATA[Failed!]]></Description>
+			</Incident>
+			<Incident type="fail" file="qt_test_demo.cpp" line="58">
+			    <DataTag><![CDATA[standard compare]]></DataTag>
+			    <Description><![CDATA[Failed!]]></Description>
+			</Incident>
+			<BenchmarkResult metric="cputicks" tag="standard compare" value="24" iterations="10485" />
+			</TestFunction>
+			<TestFunction name="cleanupTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			</TestCase>
+			""";
+
 	public void testBenchmarkMixedWithIncidentsWithDataTag() {
 		mockModelUpdater.enterTestSuite("MainTS");
 		mockModelUpdater.enterTestCase("initTestCase");
@@ -392,33 +416,36 @@ public class QtTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<?xml version="1.0" encoding="ISO-8859-1"?>
-	//<TestCase name="MainTS">
-	//<Environment>
-	//    <QtVersion>4.6.2</QtVersion>
-	//    <QTestVersion>4.6.2</QTestVersion>
-	//</Environment>
-	//<TestFunction name="initTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//<TestFunction name="testDemo">
-	//<Incident type="fail" file="qt_test_demo.cpp" line="20">
-	//    <DataTag><![CDATA[all lower]]></DataTag>
-	//    <Description><![CDATA[Compared values are not the same
-	//   Actual (string.toUpper()): HELLO
-	//   Expected (result): HELLO2]]></Description>
-	//</Incident>
-	//<Incident type="fail" file="qt_test_demo.cpp" line="20">
-	//    <DataTag><![CDATA[mixed]]></DataTag>
-	//    <Description><![CDATA[Compared values are not the same
-	//   Actual (string.toUpper()): HELLO
-	//   Expected (result): HELLO3]]></Description>
-	//</Incident>
-	//</TestFunction>
-	//<TestFunction name="cleanupTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//</TestCase>
+	private static final String testIncidentWithDataTag_data = """
+			<?xml version="1.0" encoding="ISO-8859-1"?>
+			<TestCase name="MainTS">
+			<Environment>
+			    <QtVersion>4.6.2</QtVersion>
+			    <QTestVersion>4.6.2</QTestVersion>
+			</Environment>
+			<TestFunction name="initTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			<TestFunction name="testDemo">
+			<Incident type="fail" file="qt_test_demo.cpp" line="20">
+			    <DataTag><![CDATA[all lower]]></DataTag>
+			    <Description><![CDATA[Compared values are not the same
+			   Actual (string.toUpper()): HELLO
+			   Expected (result): HELLO2]]></Description>
+			</Incident>
+			<Incident type="fail" file="qt_test_demo.cpp" line="20">
+			    <DataTag><![CDATA[mixed]]></DataTag>
+			    <Description><![CDATA[Compared values are not the same
+			   Actual (string.toUpper()): HELLO
+			   Expected (result): HELLO3]]></Description>
+			</Incident>
+			</TestFunction>
+			<TestFunction name="cleanupTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			</TestCase>
+			""";
+
 	public void testIncidentWithDataTag() {
 		mockModelUpdater.enterTestSuite("MainTS");
 		mockModelUpdater.enterTestCase("initTestCase");
@@ -440,37 +467,40 @@ public class QtTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<?xml version="1.0" encoding="ISO-8859-1"?>
-	//<TestCase name="MainTS">
-	//<Environment>
-	//    <QtVersion>4.6.2</QtVersion>
-	//    <QTestVersion>4.6.2</QTestVersion>
-	//</Environment>
-	//<TestFunction name="initTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//<TestFunction name="testDemo">
-	//<Message type="warn" file="" line="0">
-	//    <DataTag><![CDATA[all lower]]></DataTag>
-	//    <Description><![CDATA[hello]]></Description>
-	//</Message>
-	//<Incident type="fail" file="qt_test_demo.cpp" line="66">
-	//    <DataTag><![CDATA[all lower]]></DataTag>
-	//    <Description><![CDATA[HELLO2]]></Description>
-	//</Incident>
-	//<Message type="warn" file="" line="0">
-	//    <DataTag><![CDATA[mixed]]></DataTag>
-	//    <Description><![CDATA[Hello]]></Description>
-	//</Message>
-	//<Incident type="fail" file="qt_test_demo.cpp" line="66">
-	//    <DataTag><![CDATA[mixed]]></DataTag>
-	//    <Description><![CDATA[HELLO3]]></Description>
-	//</Incident>
-	//</TestFunction>
-	//<TestFunction name="cleanupTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//</TestCase>
+	private static final String testMessageWithDataTag_data = """
+			<?xml version="1.0" encoding="ISO-8859-1"?>
+			<TestCase name="MainTS">
+			<Environment>
+			    <QtVersion>4.6.2</QtVersion>
+			    <QTestVersion>4.6.2</QTestVersion>
+			</Environment>
+			<TestFunction name="initTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			<TestFunction name="testDemo">
+			<Message type="warn" file="" line="0">
+			    <DataTag><![CDATA[all lower]]></DataTag>
+			    <Description><![CDATA[hello]]></Description>
+			</Message>
+			<Incident type="fail" file="qt_test_demo.cpp" line="66">
+			    <DataTag><![CDATA[all lower]]></DataTag>
+			    <Description><![CDATA[HELLO2]]></Description>
+			</Incident>
+			<Message type="warn" file="" line="0">
+			    <DataTag><![CDATA[mixed]]></DataTag>
+			    <Description><![CDATA[Hello]]></Description>
+			</Message>
+			<Incident type="fail" file="qt_test_demo.cpp" line="66">
+			    <DataTag><![CDATA[mixed]]></DataTag>
+			    <Description><![CDATA[HELLO3]]></Description>
+			</Incident>
+			</TestFunction>
+			<TestFunction name="cleanupTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			</TestCase>
+			""";
+
 	public void testMessageWithDataTag() {
 		mockModelUpdater.enterTestSuite("MainTS");
 		mockModelUpdater.enterTestCase("initTestCase");
@@ -492,30 +522,33 @@ public class QtTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<?xml version="1.0" encoding="ISO-8859-1"?>
-	//<TestCase name="MainTS">
-	//<Environment>
-	//    <QtVersion>4.6.2</QtVersion>
-	//    <QTestVersion>4.6.2</QTestVersion>
-	//</Environment>
-	//<TestFunction name="initTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//<TestFunction name="testWithEmptyIncident">
-	//<Incident type="fail" file="qt_test_demo.cpp" line="6">
-	//    <Description><![CDATA[]]></Description>
-	//</Incident>
-	//</TestFunction>
-	//<TestFunction name="testWithEmptyMessage">
-	//<Message type="warn" file="" line="0">
-	//    <Description><![CDATA[]]></Description>
-	//</Message>
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//<TestFunction name="cleanupTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//</TestCase>
+	private static final String testWithEmptyMessage_data = """
+			<?xml version="1.0" encoding="ISO-8859-1"?>
+			<TestCase name="MainTS">
+			<Environment>
+			    <QtVersion>4.6.2</QtVersion>
+			    <QTestVersion>4.6.2</QTestVersion>
+			</Environment>
+			<TestFunction name="initTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			<TestFunction name="testWithEmptyIncident">
+			<Incident type="fail" file="qt_test_demo.cpp" line="6">
+			    <Description><![CDATA[]]></Description>
+			</Incident>
+			</TestFunction>
+			<TestFunction name="testWithEmptyMessage">
+			<Message type="warn" file="" line="0">
+			    <Description><![CDATA[]]></Description>
+			</Message>
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			<TestFunction name="cleanupTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			</TestCase>
+			""";
+
 	public void testWithEmptyMessage() {
 		mockModelUpdater.enterTestSuite("MainTS");
 		mockModelUpdater.enterTestCase("initTestCase");
@@ -535,21 +568,24 @@ public class QtTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<?xml version="1.0" encoding="ISO-8859-1"?>
-	//<TestCase name="MainTS">
-	//<Environment>
-	//    <QtVersion>4.6.2</QtVersion>
-	//    <QTestVersion>4.6.2</QTestVersion>
-	//</Environment>
-	//<TestFunction name="initTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//<TestFunction name="testWithoutAnyIncidents">
-	//</TestFunction>
-	//<TestFunction name="cleanupTestCase">
-	//<Incident type="pass" file="" line="0" />
-	//</TestFunction>
-	//</TestCase>
+	private static final String testWithoutAnyIncidents_data = """
+			<?xml version="1.0" encoding="ISO-8859-1"?>
+			<TestCase name="MainTS">
+			<Environment>
+			    <QtVersion>4.6.2</QtVersion>
+			    <QTestVersion>4.6.2</QTestVersion>
+			</Environment>
+			<TestFunction name="initTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			<TestFunction name="testWithoutAnyIncidents">
+			</TestFunction>
+			<TestFunction name="cleanupTestCase">
+			<Incident type="pass" file="" line="0" />
+			</TestFunction>
+			</TestCase>
+			""";
+
 	public void testWithoutAnyIncidents() {
 		mockModelUpdater.enterTestSuite("MainTS");
 		mockModelUpdater.enterTestCase("initTestCase");
@@ -564,112 +600,136 @@ public class QtTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//
+	private static final String testNoInput_data = """
+
+			""";
+
 	public void testNoInput() {
 		// NOTE: The comment above is left blank intentionally
 		expectTestingException();
 	}
 
-	//<?xml version="1.0" encoding="ISO-8859-1"?>
-	//<TestCase name="MainTS">
-	//<Environment>
-	//    <QtVersion>4.6.2</QtVersion>
-	//    <QTestVersion>4.6.2  <!-- QTestVersion is not closed -->
-	//</Environment>
-	//</TestCase>
+	private static final String testBadFormedXml_data = """
+			<?xml version="1.0" encoding="ISO-8859-1"?>
+			<TestCase name="MainTS">
+			<Environment>
+			    <QtVersion>4.6.2</QtVersion>
+			    <QTestVersion>4.6.2  <!-- QTestVersion is not closed -->
+			</Environment>
+			</TestCase>
+			""";
+
 	public void testBadFormedXml() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 		expectTestingException();
 	}
 
-	//<?xml version="1.0" encoding="ISO-8859-1"?>
-	//<TestCase name="MainTS">
-	//<Environment>
-	//    <QtVersion>4.6.2</QtVersion>
-	//    <QTestVersion>4.6.2</QTestVersion>
+	private static final String testUnexceptedXmlEnd_data = """
+			<?xml version="1.0" encoding="ISO-8859-1"?>
+			<TestCase name="MainTS">
+			<Environment>
+			    <QtVersion>4.6.2</QtVersion>
+			    <QTestVersion>4.6.2</QTestVersion>
+			""";
+
 	public void testUnexceptedXmlEnd() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 		expectTestingException();
 	}
 
-	//<?xml version="1.0" encoding="ISO-8859-1"?>
-	//<TestCase name="MainTS">
-	//<Environment>
-	//    <QtVersion>4.6.2</QtVersion>
-	//    <QTestVersion>4.6.2</QTestVersion>
-	//</Environment>
-	//<TestFunction name="initTestCase">
-	//<Incident type="some_wrong_value" file="" line="0" />
-	//</TestFunction>
-	//</TestCase>
+	private static final String testBadIncidentTypeValue_data = """
+			<?xml version="1.0" encoding="ISO-8859-1"?>
+			<TestCase name="MainTS">
+			<Environment>
+			    <QtVersion>4.6.2</QtVersion>
+			    <QTestVersion>4.6.2</QTestVersion>
+			</Environment>
+			<TestFunction name="initTestCase">
+			<Incident type="some_wrong_value" file="" line="0" />
+			</TestFunction>
+			</TestCase>
+			""";
+
 	public void testBadIncidentTypeValue() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 		mockModelUpdater.skipCalls("enterTestCase");
 		expectTestingException();
 	}
 
-	//<?xml version="1.0" encoding="ISO-8859-1"?>
-	//<TestCase name="MainTS">
-	//<Environment>
-	//    <QtVersion>4.6.2</QtVersion>
-	//    <QTestVersion>4.6.2</QTestVersion>
-	//</Environment>
-	//<TestFunction name="initTestCase">
-	//<Message type="some_wrong_value" file="" line="0">
-	//    <Description><![CDATA[Test warning!]]></Description>
-	//</Message>
-	//</TestFunction>
-	//</TestCase>
+	private static final String testBadMessageTypeValue_data = """
+			<?xml version="1.0" encoding="ISO-8859-1"?>
+			<TestCase name="MainTS">
+			<Environment>
+			    <QtVersion>4.6.2</QtVersion>
+			    <QTestVersion>4.6.2</QTestVersion>
+			</Environment>
+			<TestFunction name="initTestCase">
+			<Message type="some_wrong_value" file="" line="0">
+			    <Description><![CDATA[Test warning!]]></Description>
+			</Message>
+			</TestFunction>
+			</TestCase>
+			""";
+
 	public void testBadMessageTypeValue() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 		mockModelUpdater.skipCalls("enterTestCase");
 		expectTestingException();
 	}
 
-	//<?xml version="1.0" encoding="ISO-8859-1"?>
-	//<TestCase name="MainTS">
-	//<Environment>
-	//    <QtVersion>4.6.2</QtVersion>
-	//    <QTestVersion>4.6.2</QTestVersion>
-	//</Environment>
-	//<TestFunction name="initTestCase">
-	//<Incident type="some_wrong_value" file="" line="<wrong_value>" />
-	//</TestFunction>
-	//</TestCase>
+	private static final String testBadLineNumberValueOfIncident_data = """
+			<?xml version="1.0" encoding="ISO-8859-1"?>
+			<TestCase name="MainTS">
+			<Environment>
+			    <QtVersion>4.6.2</QtVersion>
+			    <QTestVersion>4.6.2</QTestVersion>
+			</Environment>
+			<TestFunction name="initTestCase">
+			<Incident type="some_wrong_value" file="" line="<wrong_value>" />
+			</TestFunction>
+			</TestCase>
+			""";
+
 	public void testBadLineNumberValueOfIncident() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 		mockModelUpdater.skipCalls("enterTestCase");
 		expectTestingException();
 	}
 
-	//<?xml version="1.0" encoding="ISO-8859-1"?>
-	//<TestCase name="MainTS">
-	//<Environment>
-	//    <QtVersion>4.6.2</QtVersion>
-	//    <QTestVersion>4.6.2</QTestVersion>
-	//</Environment>
-	//<TestFunction name="initTestCase">
-	//<Message type="warn" file="" line="<wrong_value>">
-	//    <Description><![CDATA[Test warning!]]></Description>
-	//</Message>
-	//</TestFunction>
-	//</TestCase>
+	private static final String testBadLineNumberValueOfMessage_data = """
+			<?xml version="1.0" encoding="ISO-8859-1"?>
+			<TestCase name="MainTS">
+			<Environment>
+			    <QtVersion>4.6.2</QtVersion>
+			    <QTestVersion>4.6.2</QTestVersion>
+			</Environment>
+			<TestFunction name="initTestCase">
+			<Message type="warn" file="" line="<wrong_value>">
+			    <Description><![CDATA[Test warning!]]></Description>
+			</Message>
+			</TestFunction>
+			</TestCase>
+			""";
+
 	public void testBadLineNumberValueOfMessage() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 		mockModelUpdater.skipCalls("enterTestCase");
 		expectTestingException();
 	}
 
-	//<?xml version="1.0" encoding="ISO-8859-1"?>
-	//<TestCase name="MainTS">
-	//<Environment>
-	//    <QtVersion>4.6.2</QtVersion>
-	//    <QTestVersion>4.6.2</QTestVersion>
-	//</Environment>
-	//<TestFunction name="testDemo">
-	//<BenchmarkResult metric="<wrong_value>" tag="" value="28" iterations="8192" />
-	//</TestFunction>
-	//</TestCase>
+	private static final String testBadBenchmarkMetricValue_data = """
+			<?xml version="1.0" encoding="ISO-8859-1"?>
+			<TestCase name="MainTS">
+			<Environment>
+			    <QtVersion>4.6.2</QtVersion>
+			    <QTestVersion>4.6.2</QTestVersion>
+			</Environment>
+			<TestFunction name="testDemo">
+			<BenchmarkResult metric="<wrong_value>" tag="" value="28" iterations="8192" />
+			</TestFunction>
+			</TestCase>
+			""";
+
 	public void testBadBenchmarkMetricValue() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 		mockModelUpdater.skipCalls("enterTestCase");

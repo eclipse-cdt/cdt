@@ -469,6 +469,125 @@ public class UnusedSymbolInFileScopeCheckerTest extends CheckerTestCase {
 		checkNoErrors();
 	}
 
+	private static final String testAttributeUsed_Issue616_data = """
+			 #define __used __attribute__((used))
+			 static int v1 __attribute__((used));
+			 static int __attribute__((__used__)) v2;
+			 static int v3 __used;
+			 static void f1() __attribute__((used));
+			 static void f1() {}
+			 static void __attribute__((__used__)) f2() {}
+			 static void __attribute__((__constructor__)) Ctor() {}
+			 static void __attribute__((__destructor__)) Dtor() {}
+			""";
+
+	public void testAttributeUsed_Issue616() throws Exception {
+		loadCodeAndRunC(getAboveComment());
+		checkNoErrors();
+
+		loadCodeAndRunCpp(getAboveComment());
+		checkNoErrors();
+	}
+
+	private static final String testAttributeCppGnuUsed_Issue616_data = """
+			 [[gnu::used]] static int v1;
+			 [[gnu::used]] static void f1() {}
+			 [[maybe_unused]] static void f2() {}
+			""";
+
+	public void testAttributeCppGnuUsed_Issue616() throws Exception {
+		loadCodeAndRunCpp(getAboveComment());
+		checkNoErrors();
+	}
+
+	private static final String testAttributeCppOnDeclarator_Issue616_data = """
+			 static void f1 [[gnu::used]] () {}
+			""";
+
+	public void testAttributeCppOnDeclarator_Issue616() throws Exception {
+		loadCodeAndRunCpp(getAboveComment());
+		checkNoErrors();
+	}
+
+	private static final String testAttributeCppOtherStillReported_Issue616_data = """
+			 [[gnu::noinline]] static void f1() {}
+			 static void __attribute__((noinline)) f2() {}
+			 static void f3(int x __attribute__((unused))) {}
+			""";
+
+	public void testAttributeCppOtherStillReported_Issue616() throws Exception {
+		loadCodeAndRunCpp(getAboveComment());
+		checkErrorLine(1, UnusedSymbolInFileScopeChecker.ER_UNUSED_STATIC_FUNCTION_ID);
+		checkErrorLine(2, UnusedSymbolInFileScopeChecker.ER_UNUSED_STATIC_FUNCTION_ID);
+		checkErrorLine(3, UnusedSymbolInFileScopeChecker.ER_UNUSED_STATIC_FUNCTION_ID);
+		assertEquals(3, markers.length);
+	}
+
+	private static final String testAttributeOtherStillReported_Issue616_data = """
+			 static int v1;
+			 static int v2 __attribute__((aligned(4)));
+			""";
+
+	public void testAttributeOtherStillReported_Issue616() throws Exception {
+		loadCodeAndRunC(getAboveComment());
+		checkErrorLine(1, UnusedSymbolInFileScopeChecker.ER_UNUSED_VARIABLE_DECLARATION_ID);
+		checkErrorLine(2, UnusedSymbolInFileScopeChecker.ER_UNUSED_VARIABLE_DECLARATION_ID);
+		assertEquals(2, markers.length);
+	}
+
+	private static final String testAttributeList_Issue616_data = """
+			 static int v1 __attribute__((aligned(4), used));
+			 static void f1() __attribute__((cold, used));
+			 static void f1() {}
+			""";
+
+	public void testAttributeList_Issue616() throws Exception {
+		loadCodeAndRunC(getAboveComment());
+		checkNoErrors();
+
+		loadCodeAndRunCpp(getAboveComment());
+		checkNoErrors();
+	}
+
+	private static final String testAttributeCppUsedOnPrototypeOnly_Issue616_data = """
+			 [[gnu::used]] static void f1();
+			 static void f1() {}
+			 [[__gnu__::__used__]] static int v1;
+			""";
+
+	public void testAttributeCppUsedOnPrototypeOnly_Issue616() throws Exception {
+		loadCodeAndRunCpp(getAboveComment());
+		checkNoErrors();
+	}
+
+	private static final String testAttributeUsedOnExternDeclaration_Issue616_data = """
+			 extern void f1(void) __attribute__((used));
+			 extern int v1 __attribute__((used));
+			 extern void f2(void);
+			 extern int v2;
+			""";
+
+	public void testAttributeUsedOnExternDeclaration_Issue616() throws Exception {
+		loadCodeAndRunC(getAboveComment());
+		checkErrorLine(3, UnusedSymbolInFileScopeChecker.ER_UNUSED_FUNCTION_DECLARATION_ID);
+		checkErrorLine(4, UnusedSymbolInFileScopeChecker.ER_UNUSED_VARIABLE_DECLARATION_ID);
+		assertEquals(2, markers.length);
+	}
+
+	private static final String testAttributeCppUsedOnExternDeclaration_Issue616_data = """
+			 extern void f1(void) __attribute__((used));
+			 extern int v1 __attribute__((used));
+			 extern void f2(void);
+			 extern int v2;
+			""";
+
+	public void testAttributeCppUsedOnExternDeclaration_Issue616() throws Exception {
+		loadCodeAndRunCpp(getAboveComment());
+		checkErrorLine(3, UnusedSymbolInFileScopeChecker.ER_UNUSED_FUNCTION_DECLARATION_ID);
+		checkErrorLine(4, UnusedSymbolInFileScopeChecker.ER_UNUSED_VARIABLE_DECLARATION_ID);
+		assertEquals(2, markers.length);
+	}
+
 	private static final String testUseInAsm_bug393129_data = """
 				extern int* pxCurrentTCB;
 

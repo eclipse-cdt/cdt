@@ -26,26 +26,38 @@ public class TAPTestCase extends BaseTestCase {
 		return new TAPTestsRunnerProvider();
 	}
 
-	//
+	private static final String testNoTestCases_data = """
+
+			""";
+
 	public void testNoTestCases() {
 	}
 
-	//TAP version 1
+	private static final String testIgnoreVersion_data = """
+			TAP version 1
+			""";
+
 	public void testIgnoreVersion() {
 	}
 
-	//
-	//TAP version 1
+	private static final String testVersionMustBeOnFirstLine_data = """
+
+			TAP version 1
+			""";
+
 	public void testVersionMustBeOnFirstLine() {
 		expectTestingException();
 	}
 
-	//ok
-	//not ok
-	//ok # skip
-	//not ok # SKiPped
-	//ok # todo
-	//not ok # toDO
+	private static final String testBasicTestCases_data = """
+			ok
+			not ok
+			ok # skip
+			not ok # SKiPped
+			ok # todo
+			not ok # toDO
+			""";
+
 	public void testBasicTestCases() {
 		mockModelUpdater.enterTestCase("1");
 		mockModelUpdater.setTestStatus(Status.Passed);
@@ -71,9 +83,12 @@ public class TAPTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestCase();
 	}
 
-	//1..3
-	//ok
-	//not ok
+	private static final String testMorePlannedThanExecutedTestCases_data = """
+			1..3
+			ok
+			not ok
+			""";
+
 	public void testMorePlannedThanExecutedTestCases() {
 		mockModelUpdater.enterTestCase("1");
 		mockModelUpdater.setTestStatus(Status.Passed);
@@ -86,8 +101,11 @@ public class TAPTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestCase();
 	}
 
-	//ok
-	//ok 4
+	private static final String testForwardJump_data = """
+			ok
+			ok 4
+			""";
+
 	public void testForwardJump() {
 		mockModelUpdater.enterTestCase("1");
 		mockModelUpdater.setTestStatus(Status.Passed);
@@ -103,8 +121,11 @@ public class TAPTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestCase();
 	}
 
-	//ok
-	//ok 1
+	private static final String testNoBackwardJump_data = """
+			ok
+			ok 1
+			""";
+
 	public void testNoBackwardJump() {
 		mockModelUpdater.enterTestCase("1");
 		mockModelUpdater.setTestStatus(Status.Passed);
@@ -112,8 +133,11 @@ public class TAPTestCase extends BaseTestCase {
 		expectTestingException();
 	}
 
-	//ok some test name
-	//not ok 3 other test name
+	private static final String testTestCaseName_data = """
+			ok some test name
+			not ok 3 other test name
+			""";
+
 	public void testTestCaseName() {
 		mockModelUpdater.enterTestCase("some test name");
 		mockModelUpdater.setTestStatus(Status.Passed);
@@ -126,10 +150,13 @@ public class TAPTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestCase();
 	}
 
-	//1..3
-	//ok 1
-	//Bail out! because I'm done with this testing
-	//Ignored trailing data
+	private static final String testBailOut_data = """
+			1..3
+			ok 1
+			Bail out! because I'm done with this testing
+			Ignored trailing data
+			""";
+
 	public void testBailOut() {
 		mockModelUpdater.enterTestCase("1");
 		mockModelUpdater.setTestStatus(Status.Passed);
@@ -144,9 +171,12 @@ public class TAPTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestCase();
 	}
 
-	//1..3
-	//ok
-	//1..2
+	private static final String testAtMostOnePlan_data = """
+			1..3
+			ok
+			1..2
+			""";
+
 	public void testAtMostOnePlan() {
 		mockModelUpdater.enterTestCase("1");
 		mockModelUpdater.setTestStatus(Status.Passed);
@@ -154,7 +184,10 @@ public class TAPTestCase extends BaseTestCase {
 		expectTestingException();
 	}
 
-	//1..2 # skipped for some reason
+	private static final String testSkippedAllTestsWithReason_data = """
+			1..2 # skipped for some reason
+			""";
+
 	public void testSkippedAllTestsWithReason() {
 		mockModelUpdater.enterTestCase("1");
 		mockModelUpdater.addTestMessage(null, 0, Level.Message, "skipped for some reason");
@@ -166,13 +199,16 @@ public class TAPTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestCase();
 	}
 
-	//output for 1 (1)
-	//output for 1 (2)
-	//ok
-	//output for 2 (1)
-	//output for 2 (2)
-	//not ok second test # skipped for some reason
-	//ignored output
+	private static final String testOutput_data = """
+			output for 1 (1)
+			output for 1 (2)
+			ok
+			output for 2 (1)
+			output for 2 (2)
+			not ok second test # skipped for some reason
+			ignored output
+			""";
+
 	public void testOutput() {
 		mockModelUpdater.enterTestCase("1");
 		mockModelUpdater.addTestMessage(null, 0, Level.Message, "output for 1 (1)");
@@ -187,10 +223,13 @@ public class TAPTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestCase();
 	}
 
-	//filenameA: info: info text
-	//filenameB: warning: warning text
-	//filenameC:17: error: error text
-	//ok
+	private static final String testGCCDiagnosticOutput_data = """
+			filenameA: info: info text
+			filenameB: warning: warning text
+			filenameC:17: error: error text
+			ok
+			""";
+
 	public void testGCCDiagnosticOutput() {
 		mockModelUpdater.enterTestCase("1");
 		mockModelUpdater.addTestMessage("filenameA", 0, Level.Info, "info text");

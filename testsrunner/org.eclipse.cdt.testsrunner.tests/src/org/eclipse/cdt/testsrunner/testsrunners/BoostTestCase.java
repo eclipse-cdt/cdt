@@ -34,11 +34,14 @@ public class BoostTestCase extends BaseTestCase {
 		return new BoostTestsRunnerProvider();
 	}
 
-	//<TestLog>
-	//    <TestSuite name="MainTS">
-	//	      <TestCase name="test"/>
-	//    </TestSuite>
-	//</TestLog>
+	private static final String testTheOnlyTestCase_data = """
+			<TestLog>
+			    <TestSuite name="MainTS">
+				      <TestCase name="test"/>
+			    </TestSuite>
+			</TestLog>
+			""";
+
 	public void testTheOnlyTestCase() {
 		mockModelUpdater.skipCalls("setTestStatus");
 
@@ -48,13 +51,16 @@ public class BoostTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<TestLog>
-	//    <TestSuite name="MainTS">
-	//	      <TestCase name="test1"/>
-	//	      <TestCase name="test2"/>
-	//	      <TestCase name="test3"/>
-	//    </TestSuite>
-	//</TestLog>
+	private static final String testAFewTestCases_data = """
+			<TestLog>
+			    <TestSuite name="MainTS">
+				      <TestCase name="test1"/>
+				      <TestCase name="test2"/>
+				      <TestCase name="test3"/>
+			    </TestSuite>
+			</TestLog>
+			""";
+
 	public void testAFewTestCases() {
 		mockModelUpdater.skipCalls("setTestStatus");
 
@@ -68,11 +74,14 @@ public class BoostTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<TestLog>
-	//    <TestSuite name="MainTS">
-	//        <TestSuite name="InnerTS"/>
-	//    </TestSuite>
-	//</TestLog>
+	private static final String testEmptyTestSuite_data = """
+			<TestLog>
+			    <TestSuite name="MainTS">
+			        <TestSuite name="InnerTS"/>
+			    </TestSuite>
+			</TestLog>
+			""";
+
 	public void testEmptyTestSuite() {
 		// NOTE: This is impossible input data (at least, for current version of Boost), but we check it anyway
 		mockModelUpdater.enterTestSuite("MainTS");
@@ -81,15 +90,18 @@ public class BoostTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<TestLog>
-	//    <TestSuite name="MainTS">
-	//        <TestSuite name="InnerTS">
-	//	           <TestCase name="test1"/>
-	//	           <TestCase name="test2"/>
-	//	           <TestCase name="test3"/>
-	//        </TestSuite>
-	//    </TestSuite>
-	//</TestLog>
+	private static final String testAFewTestCasesInTestSuite_data = """
+			<TestLog>
+			    <TestSuite name="MainTS">
+			        <TestSuite name="InnerTS">
+				           <TestCase name="test1"/>
+				           <TestCase name="test2"/>
+				           <TestCase name="test3"/>
+			        </TestSuite>
+			    </TestSuite>
+			</TestLog>
+			""";
+
 	public void testAFewTestCasesInTestSuite() {
 		// NOTE: This is impossible input data (at least, for current version of Boost), but we check it anyway
 		mockModelUpdater.skipCalls("setTestStatus");
@@ -106,13 +118,16 @@ public class BoostTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<TestLog>
-	//    <TestSuite name="MainTS">
-	//        <TestSuite name="InnerTS">
-	//            <TestSuite name="InnerInnerTS"/>
-	//        </TestSuite>
-	//    </TestSuite>
-	//</TestLog>
+	private static final String testEmptyTestSuiteInTestSuite_data = """
+			<TestLog>
+			    <TestSuite name="MainTS">
+			        <TestSuite name="InnerTS">
+			            <TestSuite name="InnerInnerTS"/>
+			        </TestSuite>
+			    </TestSuite>
+			</TestLog>
+			""";
+
 	public void testEmptyTestSuiteInTestSuite() {
 		// NOTE: This is impossible input data (at least, for current version of Boost), but we check it anyway
 		mockModelUpdater.enterTestSuite("MainTS");
@@ -123,19 +138,22 @@ public class BoostTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<TestLog>
-	//    <TestSuite name="MainTS">
-	//        <TestSuite name="InnerTS">
-	//            <TestSuite name="InnerInnerTS">
-	//	              <TestCase name="test1"/>
-	//            </TestSuite>
-	//	          <TestCase name="test2"/>
-	//	          <TestCase name="test3"/>
-	//        </TestSuite>
-	//    </TestSuite>
-	//	   <TestCase name="test4">
-	//    </TestCase>
-	//</TestLog>
+	private static final String testSimpleTestsHierarchy_data = """
+			<TestLog>
+			    <TestSuite name="MainTS">
+			        <TestSuite name="InnerTS">
+			            <TestSuite name="InnerInnerTS">
+				              <TestCase name="test1"/>
+			            </TestSuite>
+				          <TestCase name="test2"/>
+				          <TestCase name="test3"/>
+			        </TestSuite>
+			    </TestSuite>
+				   <TestCase name="test4">
+			    </TestCase>
+			</TestLog>
+			""";
+
 	public void testSimpleTestsHierarchy() {
 		// NOTE: This is impossible input data (at least, for current version of Boost), but we check it anyway
 		mockModelUpdater.skipCalls("setTestStatus");
@@ -156,34 +174,37 @@ public class BoostTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestCase();
 	}
 
-	//<TestLog>
-	//    <TestSuite name="MainTS">
-	//        <TestCase name="testPass">
-	//            <Info file="file.cpp" line="22">check 1 passed</Info>
-	//        </TestCase>
-	//        <TestCase name="testPassWithWarning">
-	//            <Warning file="file.cpp" line="27">condition 0 is not satisfied</Warning>
-	//            <Message file="file2.h" line="220">Test case testPassWithWarning did not run any assertions</Message>
-	//        </TestCase>
-	//        <TestCase name="testPassIfEmpty">
-	//            <Message file="file2.h" line="220">Test case testPassIfEmpty did not run any assertions</Message>
-	//        </TestCase>
-	//        <TestCase name="testFailWithCheck">
-	//            <Error file="file.cpp" line="32">check 0 failed</Error>
-	//            <Info file="file.cpp" line="33">check 1 passed</Info>
-	//        </TestCase>
-	//        <TestCase name="testFailWithRequire">
-	//            <FatalError file="file.cpp" line="38">critical check 0 failed</FatalError>
-	//        </TestCase>
-	//        <TestCase name="testAbortedOnException">
-	//            <Exception>unknown type</Exception>
-	//        </TestCase>
-	//        <TestCase name="testAbortedOnNullDereference">
-	//            <Exception>memory access violation at address: 0x00000000: no mapping at fault address</Exception>
-	//            <Message file="file2.h" line="164">Test is aborted</Message>
-	//        </TestCase>
-	//    </TestSuite>
-	//</TestLog>
+	private static final String testDifferentTestStatuses_data = """
+			<TestLog>
+			    <TestSuite name="MainTS">
+			        <TestCase name="testPass">
+			            <Info file="file.cpp" line="22">check 1 passed</Info>
+			        </TestCase>
+			        <TestCase name="testPassWithWarning">
+			            <Warning file="file.cpp" line="27">condition 0 is not satisfied</Warning>
+			            <Message file="file2.h" line="220">Test case testPassWithWarning did not run any assertions</Message>
+			        </TestCase>
+			        <TestCase name="testPassIfEmpty">
+			            <Message file="file2.h" line="220">Test case testPassIfEmpty did not run any assertions</Message>
+			        </TestCase>
+			        <TestCase name="testFailWithCheck">
+			            <Error file="file.cpp" line="32">check 0 failed</Error>
+			            <Info file="file.cpp" line="33">check 1 passed</Info>
+			        </TestCase>
+			        <TestCase name="testFailWithRequire">
+			            <FatalError file="file.cpp" line="38">critical check 0 failed</FatalError>
+			        </TestCase>
+			        <TestCase name="testAbortedOnException">
+			            <Exception>unknown type</Exception>
+			        </TestCase>
+			        <TestCase name="testAbortedOnNullDereference">
+			            <Exception>memory access violation at address: 0x00000000: no mapping at fault address</Exception>
+			            <Message file="file2.h" line="164">Test is aborted</Message>
+			        </TestCase>
+			    </TestSuite>
+			</TestLog>
+			""";
+
 	public void testDifferentTestStatuses() {
 		mockModelUpdater.skipCalls("addTestMessage");
 
@@ -212,14 +233,17 @@ public class BoostTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<TestLog>
-	//    <TestSuite name="MainTS">
-	//        <TestCase name="test">
-	//            <Info file="file.cpp" line="22"/>
-	//            <Exception><LastCheckpoint file="file2.cpp" line="47"/></Exception>
-	//        </TestCase>
-	//    </TestSuite>
-	//</TestLog>
+	private static final String testEmptyMessage_data = """
+			<TestLog>
+			    <TestSuite name="MainTS">
+			        <TestCase name="test">
+			            <Info file="file.cpp" line="22"/>
+			            <Exception><LastCheckpoint file="file2.cpp" line="47"/></Exception>
+			        </TestCase>
+			    </TestSuite>
+			</TestLog>
+			""";
+
 	public void testEmptyMessage() {
 		mockModelUpdater.skipCalls("setTestStatus");
 
@@ -232,14 +256,17 @@ public class BoostTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<TestLog>
-	//    <TestSuite name="MainTS">
-	//        <TestCase name="test">
-	//            <Warning file="file" line="42">  Custom warning   </Warning>
-	//            <Exception>  Exception message <LastCheckpoint file="file2" line="47"/> end   </Exception>
-	//        </TestCase>
-	//    </TestSuite>
-	//</TestLog>
+	private static final String testSpacesInBeginAndEndOfMessage_data = """
+			<TestLog>
+			    <TestSuite name="MainTS">
+			        <TestCase name="test">
+			            <Warning file="file" line="42">  Custom warning   </Warning>
+			            <Exception>  Exception message <LastCheckpoint file="file2" line="47"/> end   </Exception>
+			        </TestCase>
+			    </TestSuite>
+			</TestLog>
+			""";
+
 	public void testSpacesInBeginAndEndOfMessage() {
 		// NOTE: Last checkpoint tag cannot be in the middle of exception (at least, for current version of Boost), but we check it anyway
 		mockModelUpdater.skipCalls("setTestStatus");
@@ -253,14 +280,17 @@ public class BoostTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<TestLog>
-	//    <TestSuite name="MainTS">
-	//        <TestCase name="test">
-	//            <Warning>Custom warning</Warning>
-	//            <Exception file="file.cpp" line="1">Exceptions should be located by pass point</Exception>
-	//        </TestCase>
-	//    </TestSuite>
-	//</TestLog>
+	private static final String testMessageWithoutLocation_data = """
+			<TestLog>
+			    <TestSuite name="MainTS">
+			        <TestCase name="test">
+			            <Warning>Custom warning</Warning>
+			            <Exception file="file.cpp" line="1">Exceptions should be located by pass point</Exception>
+			        </TestCase>
+			    </TestSuite>
+			</TestLog>
+			""";
+
 	public void testMessageWithoutLocation() {
 		mockModelUpdater.skipCalls("setTestStatus");
 
@@ -274,18 +304,21 @@ public class BoostTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<TestLog>
-	//    <TestSuite name="MainTS">
-	//        <TestCase name="test">
-	//            <Warning file="file.cpp">No line number</Warning>
-	//            <Warning file="" line="1">Empty file name</Warning>
-	//            <Warning line="2">No file name</Warning>
-	//            <Exception>Exception without line number<LastCheckpoint file="file2.cpp"/></Exception>
-	//            <Exception>Exception with empty file name<LastCheckpoint file="" line="3"/></Exception>
-	//            <Exception>Exception without file name<LastCheckpoint line="4"/></Exception>
-	//        </TestCase>
-	//    </TestSuite>
-	//</TestLog>
+	private static final String testMessageWithLocation_data = """
+			<TestLog>
+			    <TestSuite name="MainTS">
+			        <TestCase name="test">
+			            <Warning file="file.cpp">No line number</Warning>
+			            <Warning file="" line="1">Empty file name</Warning>
+			            <Warning line="2">No file name</Warning>
+			            <Exception>Exception without line number<LastCheckpoint file="file2.cpp"/></Exception>
+			            <Exception>Exception with empty file name<LastCheckpoint file="" line="3"/></Exception>
+			            <Exception>Exception without file name<LastCheckpoint line="4"/></Exception>
+			        </TestCase>
+			    </TestSuite>
+			</TestLog>
+			""";
+
 	public void testMessageWithLocation() {
 		// NOTE: This is impossible input data (at least, for current version of Boost), but we check it anyway
 		mockModelUpdater.skipCalls("setTestStatus");
@@ -306,26 +339,29 @@ public class BoostTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<TestLog>
-	//    <TestSuite name="MainTS">
-	//        <TestCase name="test1">
-	//            <Error file="file1.cpp" line="1">Message with location</Error>
-	//            <Error>Message without location</Error>
-	//        </TestCase>
-	//        <TestCase name="test2">
-	//            <Exception>Exception with location<LastCheckpoint file="file2.cpp" line="2"/></Exception>
-	//            <Exception>Exception without location<LastCheckpoint/></Exception>
-	//        </TestCase>
-	//        <TestCase name="test3">
-	//            <Error file="file3.cpp" line="3">Another message with location</Error>
-	//            <Exception>Another exception without location</Exception>
-	//        </TestCase>
-	//        <TestCase name="test4">
-	//            <Exception>Another exception with location<LastCheckpoint file="file4.cpp" line="4"/></Exception>
-	//            <Error>Another message without location</Error>
-	//        </TestCase>
-	//    </TestSuite>
-	//</TestLog>
+	private static final String testMessagesWithAndWithoutLocation_data = """
+			<TestLog>
+			    <TestSuite name="MainTS">
+			        <TestCase name="test1">
+			            <Error file="file1.cpp" line="1">Message with location</Error>
+			            <Error>Message without location</Error>
+			        </TestCase>
+			        <TestCase name="test2">
+			            <Exception>Exception with location<LastCheckpoint file="file2.cpp" line="2"/></Exception>
+			            <Exception>Exception without location<LastCheckpoint/></Exception>
+			        </TestCase>
+			        <TestCase name="test3">
+			            <Error file="file3.cpp" line="3">Another message with location</Error>
+			            <Exception>Another exception without location</Exception>
+			        </TestCase>
+			        <TestCase name="test4">
+			            <Exception>Another exception with location<LastCheckpoint file="file4.cpp" line="4"/></Exception>
+			            <Error>Another message without location</Error>
+			        </TestCase>
+			    </TestSuite>
+			</TestLog>
+			""";
+
 	public void testMessagesWithAndWithoutLocation() {
 		// NOTE: This is impossible input data (at least, for current version of Boost), but we check it anyway
 		mockModelUpdater.skipCalls("setTestStatus");
@@ -356,31 +392,34 @@ public class BoostTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<TestLog>
-	//    <TestSuite name="MainTS">
-	//        <TestCase name="testPass">
-	//            <Info file="file.cpp" line="22">check 1 passed</Info>
-	//            <TestingTime>1000</TestingTime>
-	//        </TestCase>
-	//        <TestCase name="testFail">
-	//            <FatalError file="file2.cpp" line="38">critical check 0 failed</FatalError>
-	//            <TestingTime>2000</TestingTime>
-	//        </TestCase>
-	//        <TestCase name="testAbortedOnException">
-	//            <Exception>exception message</Exception>
-	//            <TestingTime>3000</TestingTime>
-	//        </TestCase>
-	//        <TestCase name="testAbortedOnNullDereference">
-	//            <Exception>another exception message</Exception>
-	//            <Message file="file3.h" line="164">Test is aborted</Message>
-	//            <TestingTime>4000</TestingTime>
-	//        </TestCase>
-	//        <TestCase name="testAbortedOnExceptionWithLocation">
-	//            <Exception>yet another exception message<LastCheckpoint file="file4.cpp" line="47"/></Exception>
-	//            <TestingTime>5000</TestingTime>
-	//        </TestCase>
-	//    </TestSuite>
-	//</TestLog>
+	private static final String testExecutionTimePresence_data = """
+			<TestLog>
+			    <TestSuite name="MainTS">
+			        <TestCase name="testPass">
+			            <Info file="file.cpp" line="22">check 1 passed</Info>
+			            <TestingTime>1000</TestingTime>
+			        </TestCase>
+			        <TestCase name="testFail">
+			            <FatalError file="file2.cpp" line="38">critical check 0 failed</FatalError>
+			            <TestingTime>2000</TestingTime>
+			        </TestCase>
+			        <TestCase name="testAbortedOnException">
+			            <Exception>exception message</Exception>
+			            <TestingTime>3000</TestingTime>
+			        </TestCase>
+			        <TestCase name="testAbortedOnNullDereference">
+			            <Exception>another exception message</Exception>
+			            <Message file="file3.h" line="164">Test is aborted</Message>
+			            <TestingTime>4000</TestingTime>
+			        </TestCase>
+			        <TestCase name="testAbortedOnExceptionWithLocation">
+			            <Exception>yet another exception message<LastCheckpoint file="file4.cpp" line="47"/></Exception>
+			            <TestingTime>5000</TestingTime>
+			        </TestCase>
+			    </TestSuite>
+			</TestLog>
+			""";
+
 	public void testExecutionTimePresence() {
 		mockModelUpdater.skipCalls("setTestStatus");
 
@@ -412,86 +451,107 @@ public class BoostTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//
+	private static final String testNoInput_data = """
+
+			""";
+
 	public void testNoInput() {
 		// NOTE: The comment above is left blank intentionally
 		expectTestingException();
 	}
 
-	//<TestLog>
-	//    <TestSuite name="MainTS">
-	//        <TestCase name="testPass">
-	//        <!-- TestCase is not closed -->
-	//    </TestSuite>
-	//</TestLog>
+	private static final String testBadFormedXml_data = """
+			<TestLog>
+			    <TestSuite name="MainTS">
+			        <TestCase name="testPass">
+			        <!-- TestCase is not closed -->
+			    </TestSuite>
+			</TestLog>
+			""";
+
 	public void testBadFormedXml() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 		mockModelUpdater.skipCalls("enterTestCase");
 		expectTestingException();
 	}
 
-	//<TestLog>
-	//    <TestSuite name="MainTS">
-	//        <TestCase name="testPass">
+	private static final String testUnexceptedXmlEnd_data = """
+			<TestLog>
+			    <TestSuite name="MainTS">
+			        <TestCase name="testPass">
+			""";
+
 	public void testUnexceptedXmlEnd() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 		mockModelUpdater.skipCalls("enterTestCase");
 		expectTestingException();
 	}
 
-	//<TestLog>
-	//    <TestSuite name="MainTS">
-	//        <UnexpectedXmlElement name="testPass">
-	//            <Info file="file.cpp" line="22">check 1 passed</Info>
-	//            <TestingTime>100</TestingTime>
-	//        </UnexpectedXmlElement>
-	//    </TestSuite>
-	//</TestLog>
+	private static final String testUnexpectedXmlElement_data = """
+			<TestLog>
+			    <TestSuite name="MainTS">
+			        <UnexpectedXmlElement name="testPass">
+			            <Info file="file.cpp" line="22">check 1 passed</Info>
+			            <TestingTime>100</TestingTime>
+			        </UnexpectedXmlElement>
+			    </TestSuite>
+			</TestLog>
+			""";
+
 	public void testUnexpectedXmlElement() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 		expectTestingException();
 	}
 
-	//<TestLog>
-	//    <TestSuite name="MainTS">
-	//        <TestCase name="testPass">
-	//            <Info file="file.cpp" line="wrong_value">check 1 passed</Info>
-	//        </TestCase>
-	//    </TestSuite>
-	//</TestLog>
+	private static final String testWrongLineNumberValue_data = """
+			<TestLog>
+			    <TestSuite name="MainTS">
+			        <TestCase name="testPass">
+			            <Info file="file.cpp" line="wrong_value">check 1 passed</Info>
+			        </TestCase>
+			    </TestSuite>
+			</TestLog>
+			""";
+
 	public void testWrongLineNumberValue() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 		mockModelUpdater.skipCalls("enterTestCase");
 		expectTestingException();
 	}
 
-	//<TestLog>
-	//    <TestSuite name="MainTS">
-	//        <TestCase name="testPass">
-	//            <TestingTime>wrong value</TestingTime>
-	//        </TestCase>
-	//    </TestSuite>
-	//</TestLog>
+	private static final String testWrongExecutionTimeValue_data = """
+			<TestLog>
+			    <TestSuite name="MainTS">
+			        <TestCase name="testPass">
+			            <TestingTime>wrong value</TestingTime>
+			        </TestCase>
+			    </TestSuite>
+			</TestLog>
+			""";
+
 	public void testWrongExecutionTimeValue() {
 		mockModelUpdater.skipCalls("enterTestSuite");
 		mockModelUpdater.skipCalls("enterTestCase");
 		expectTestingException();
 	}
 
-	// <TestLog>
-	// <TestSuite name="MainTS">
-	// <TestCase name="test_function">
-	// </TestCase>
-	// <TestCase name="test_function">
-	// </TestCase>
-	// <TestCase name="test_function">
-	// </TestCase>
-	// <TestCase name="another_test_function">
-	// </TestCase>
-	// <TestCase name="another_test_function">
-	// </TestCase>
-	// </TestSuite>
-	// </TestLog>
+	private static final String testParameterizedTests_data = """
+			 <TestLog>
+			 <TestSuite name="MainTS">
+			 <TestCase name="test_function">
+			 </TestCase>
+			 <TestCase name="test_function">
+			 </TestCase>
+			 <TestCase name="test_function">
+			 </TestCase>
+			 <TestCase name="another_test_function">
+			 </TestCase>
+			 <TestCase name="another_test_function">
+			 </TestCase>
+			 </TestSuite>
+			 </TestLog>
+			""";
+
 	public void testParameterizedTests() {
 		mockModelUpdater.skipCalls("setTestStatus");
 		mockModelUpdater.enterTestSuite("MainTS");
@@ -508,91 +568,94 @@ public class BoostTestCase extends BaseTestCase {
 		mockModelUpdater.exitTestSuite();
 	}
 
-	//<TestLog>
-	//    <TestSuite name="MainTS">
-	//        <TestCase name="single-context">
-	//            <Info file="file1.cpp" line="1">
-	//                <Context>
-	//                    <Frame>
-	//                        <![CDATA[context 1 message here]]>
-	//                    </Frame>
-	//                </Context>
-	//            </Info>
-	//        </TestCase>
-	//        <TestCase name="single-context-and-info-message">
-	//            <Info file="file2.cpp" line="2">
-	//                <![CDATA[info 2 message here]]>
-	//                <Context>
-	//                    <Frame>
-	//                        <![CDATA[context 2 message here]]>
-	//                    </Frame>
-	//                </Context>
-	//            </Info>
-	//        </TestCase>
-	//        <TestCase name="multi-context">
-	//            <Info file="file3.cpp" line="1">
-	//                <Context>
-	//                    <Frame>
-	//                        <![CDATA[context 3a message here]]>
-	//                    </Frame>
-	//                </Context>
-	//            </Info>
-	//            <Info file="file3.cpp" line="2">
-	//                <Context>
-	//                    <Frame>
-	//                        <![CDATA[context 3b message here]]>
-	//                    </Frame>
-	//                </Context>
-	//            </Info>
-	//        </TestCase>
-	//        <TestCase name="error-message">
-	//            <Error file="file4.cpp" line="1">
-	//                <![CDATA[error 4 message here]]>
-	//                <Context>
-	//                    <Frame>
-	//                        <![CDATA[context 4 message here]]>
-	//                    </Frame>
-	//                </Context>
-	//            </Error>
-	//        </TestCase>
-	//        <TestCase name="off-by-one-check-a">
-	//            <Error file="off-by-one.cpp" line="1">
-	//                <Context>
-	//                    <Frame>
-	//                        <![CDATA[very very very long context off-by-one-check 01234567890]]>
-	//                    </Frame>
-	//                </Context>
-	//            </Error>
-	//        </TestCase>
-	//        <TestCase name="off-by-one-check-b">
-	//            <Error file="off-by-one.cpp" line="1">
-	//                <Context>
-	//                    <Frame>
-	//                        <![CDATA[very very very long context off-by-one-check 012345]]>
-	//                    </Frame>
-	//                </Context>
-	//            </Error>
-	//        </TestCase>
-	//        <TestCase name="off-by-one-check-c">
-	//            <Error file="off-by-one.cpp" line="1">
-	//                <Context>
-	//                    <Frame>
-	//                        <![CDATA[very very very long context off-by-one-check 01234]]>
-	//                    </Frame>
-	//                </Context>
-	//            </Error>
-	//        </TestCase>
-	//        <TestCase name="off-by-one-check-d">
-	//            <Error file="off-by-one.cpp" line="1">
-	//                <Context>
-	//                    <Frame>
-	//                        <![CDATA[very very very long context off-by-one-check 0123]]>
-	//                    </Frame>
-	//                </Context>
-	//            </Error>
-	//        </TestCase>
-	//    </TestSuite>
-	//</TestLog>
+	private static final String testWithContextTests_data = """
+			<TestLog>
+			    <TestSuite name="MainTS">
+			        <TestCase name="single-context">
+			            <Info file="file1.cpp" line="1">
+			                <Context>
+			                    <Frame>
+			                        <![CDATA[context 1 message here]]>
+			                    </Frame>
+			                </Context>
+			            </Info>
+			        </TestCase>
+			        <TestCase name="single-context-and-info-message">
+			            <Info file="file2.cpp" line="2">
+			                <![CDATA[info 2 message here]]>
+			                <Context>
+			                    <Frame>
+			                        <![CDATA[context 2 message here]]>
+			                    </Frame>
+			                </Context>
+			            </Info>
+			        </TestCase>
+			        <TestCase name="multi-context">
+			            <Info file="file3.cpp" line="1">
+			                <Context>
+			                    <Frame>
+			                        <![CDATA[context 3a message here]]>
+			                    </Frame>
+			                </Context>
+			            </Info>
+			            <Info file="file3.cpp" line="2">
+			                <Context>
+			                    <Frame>
+			                        <![CDATA[context 3b message here]]>
+			                    </Frame>
+			                </Context>
+			            </Info>
+			        </TestCase>
+			        <TestCase name="error-message">
+			            <Error file="file4.cpp" line="1">
+			                <![CDATA[error 4 message here]]>
+			                <Context>
+			                    <Frame>
+			                        <![CDATA[context 4 message here]]>
+			                    </Frame>
+			                </Context>
+			            </Error>
+			        </TestCase>
+			        <TestCase name="off-by-one-check-a">
+			            <Error file="off-by-one.cpp" line="1">
+			                <Context>
+			                    <Frame>
+			                        <![CDATA[very very very long context off-by-one-check 01234567890]]>
+			                    </Frame>
+			                </Context>
+			            </Error>
+			        </TestCase>
+			        <TestCase name="off-by-one-check-b">
+			            <Error file="off-by-one.cpp" line="1">
+			                <Context>
+			                    <Frame>
+			                        <![CDATA[very very very long context off-by-one-check 012345]]>
+			                    </Frame>
+			                </Context>
+			            </Error>
+			        </TestCase>
+			        <TestCase name="off-by-one-check-c">
+			            <Error file="off-by-one.cpp" line="1">
+			                <Context>
+			                    <Frame>
+			                        <![CDATA[very very very long context off-by-one-check 01234]]>
+			                    </Frame>
+			                </Context>
+			            </Error>
+			        </TestCase>
+			        <TestCase name="off-by-one-check-d">
+			            <Error file="off-by-one.cpp" line="1">
+			                <Context>
+			                    <Frame>
+			                        <![CDATA[very very very long context off-by-one-check 0123]]>
+			                    </Frame>
+			                </Context>
+			            </Error>
+			        </TestCase>
+			    </TestSuite>
+			</TestLog>
+			""";
+
 	public void testWithContextTests() {
 		mockModelUpdater.skipCalls("setTestStatus");
 

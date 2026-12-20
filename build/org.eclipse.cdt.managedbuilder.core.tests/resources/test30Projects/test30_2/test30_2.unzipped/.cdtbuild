@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?fileVersion 3.0.0?>
+
+<ManagedProjectBuildInfo>
+<project id="test30_2.test30_2.tar.888351367" name="test30_2" projectType="test30_2.tar">
+<configuration id="test30_2.tar.config.342980651" name="X" parent="test30_2.tar.config" artifactName="test30_2" errorParsers="" artifactExtension="tmp" cleanCommand="rm -rf">
+<toolChain superClass="test30_2.tar.toolchain" id="test30_2.tar.toolchain.891546450" name="ToolChain for test30_2">
+<builder superClass="test30_2.tar.builder" id="test30_2.tar.builder.1855128958" name="Builder for test30_2.X"/>
+<tool superClass="test30_2.tar-create" id="test30_2.tar-create.450721358" name="tar-create"/>
+<tool superClass="test30_2.tar-list" id="test30_2.tar-list.1000133772" name="tar-list"/>
+</toolChain>
+</configuration>
+</project>
+</ManagedProjectBuildInfo>

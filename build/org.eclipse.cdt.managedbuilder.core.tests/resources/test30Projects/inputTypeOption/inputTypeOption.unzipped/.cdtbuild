@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?fileVersion 3.1.0?>
+
+<ManagedProjectBuildInfo>
+<project id="inputTypeOption.org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.534069773" name="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest" projectType="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest">
+<configuration artifactName="inputTypeOption" description="" id="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.600086265" name="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest" parent="cdt.managedbuild.config.testgnu30.exe.release">
+<toolChain id="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.toolChain.422352608" name="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.toolChain" superClass="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.toolChain">
+<tool id="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.c.compiler.1480369811" name="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.c.compiler" superClass="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.c.compiler">
+<option id="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.c.compiler.inputTypeOption.1105959882" superClass="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.c.compiler.inputTypeOption" valueType="stringList">
+<listOptionValue builtIn="false" value="&quot;C:\An Absolute Path With Spaces\foo.compiler&quot;"/>
+<listOptionValue builtIn="false" value="C:\An Absolute Path With Spaces\foo.noquotes.compiler"/>
+</option>
+</tool>
+<tool id="cdt.managedbuild.tool.testgnu30.cpp.compiler.exe.release.2079271476" name="MBS30.compiler.gnu.cpp" superClass="cdt.managedbuild.tool.testgnu30.cpp.compiler.exe.release"/>
+<tool id="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.c.linker.1923202990" name="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.c.linker" superClass="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.c.linker">
+<option id="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.c.linker.inputTypeOption.1122740213" superClass="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.c.linker.inputTypeOption" valueType="stringList">
+<listOptionValue builtIn="false" value="&quot;C:\An Absolute Path With Spaces\foo.linker&quot;"/>
+</option>
+<option id="gnu.c.link.option30.libs.1274750015" superClass="gnu.c.link.option30.libs"/>
+</tool>
+<tool id="cdt.managedbuild.tool.testgnu30.cpp.linker.exe.release.865237536" name="MBS30.linker.gnu.cpp" superClass="cdt.managedbuild.tool.testgnu30.cpp.linker.exe.release"/>
+<macros expandEnvironmentMacros="true"/>
+</toolChain>
+<resourceConfiguration exclude="false" id="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.600086265./inputTypeOption/resourceSettingAbsoluteCompiler.c" name="resourceSettingAbsoluteCompiler.c" rcbsApplicability="disable" resourcePath="/inputTypeOption/resourceSettingAbsoluteCompiler.c" toolsToInvoke="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.c.compiler.1480369811./inputTypeOption/resourceSettingAbsoluteCompiler.c">
+<tool id="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.c.compiler.1480369811./inputTypeOption/resourceSettingAbsoluteCompiler.c" name="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.c.compiler" superClass="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.c.compiler.1480369811">
+<option id="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.c.compiler.inputTypeOption.1481089001" superClass="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.c.compiler.inputTypeOption" valueType="stringList">
+<listOptionValue builtIn="false" value="&quot;D:\An Absolute Path With Spaces\resource.foo.compiler&quot;"/>
+<listOptionValue builtIn="false" value="D:\An Absolute Path With Spaces\resource.foo.noquotes.compiler"/>
+</option>
+</tool>
+</resourceConfiguration>
+<resourceConfiguration exclude="false" id="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.600086265./inputTypeOption/resourceSettingRelativeCompiler.c" name="resourceSettingRelativeCompiler.c" rcbsApplicability="disable" resourcePath="/inputTypeOption/resourceSettingRelativeCompiler.c" toolsToInvoke="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.c.compiler.1480369811./inputTypeOption/resourceSettingRelativeCompiler.c">
+<tool id="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.c.compiler.1480369811./inputTypeOption/resourceSettingRelativeCompiler.c" name="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.c.compiler" superClass="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.c.compiler.1480369811">
+<option id="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.c.compiler.inputTypeOption.1342894214" superClass="org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.c.compiler.inputTypeOption" valueType="stringList">
+<listOptionValue builtIn="false" value="&quot;A Folder With Spaces/foo.compiler&quot;"/>
+<listOptionValue builtIn="false" value="A Folder With Spaces/foo.noquotes.compiler"/>
+</option>
+</tool>
+</resourceConfiguration>
+</configuration>
+<macros/>
+</project>
+</ManagedProjectBuildInfo>

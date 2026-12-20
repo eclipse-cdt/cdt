@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?fileVersion 3.0.0?>
+
+<ManagedProjectBuildInfo>
+<project id="CDTFortranTest1.cdt.test.fortran.executable.667411353" name="Fortran Executable" projectType="cdt.test.fortran.executable">
+<configuration id="cdt.test.fortran.executable.release.2004101340" name="Release" parent="cdt.test.fortran.executable.release" artifactName="CDTFortranTest1" errorParsers="org.eclipse.cdt.core.MakeErrorParser;cdt.test.fortran.ICCErrorParser" artifactExtension="exe" cleanCommand="rm -rf">
+<toolChain superClass="cdt.test.fortran.toolchain.executable.release" id="cdt.test.fortran.toolchain.executable.release.662058536" name="ToolChain.Executable.Release">
+<builder superClass="cdt.test.fortran.builder.executable.release" id="cdt.test.fortran.builder.executable.release.499902730" name="Builder.Executable.Release.Release"/>
+<tool superClass="cdt.test.fortran.compilestep.executable.release" id="cdt.test.fortran.compilestep.executable.release.1689236674" name="Test Fortran Compiler"/>
+<tool superClass="cdt.test.fortran.linkstep.executable.release" id="cdt.test.fortran.linkstep.executable.release.1730656548" name="Linker"/>
+</toolChain>
+</configuration>
+<configuration id="cdt.test.fortran.executable.debug.1537469435" name="Debug" parent="cdt.test.fortran.executable.debug" artifactName="CDTFortranTest1" artifactExtension="exe" cleanCommand="rm -rf">
+<toolChain superClass="cdt.test.fortran.toolchain.executable.debug" id="cdt.test.fortran.toolchain.executable.debug.281249492" name="ToolChain.Executable.Debug">
+<builder superClass="cdt.test.fortran.builder.executable.debug" id="cdt.test.fortran.builder.executable.debug.1321321898" name="Builder.Executable.Debug.Debug"/>
+<tool superClass="cdt.test.fortran.compilestep.executable.debug" id="cdt.test.fortran.compilestep.executable.debug.2093820989" name="Test Fortran Compiler"/>
+<tool superClass="cdt.test.fortran.linkstep.executable.debug" id="cdt.test.fortran.linkstep.executable.debug.1859975343" name="Linker"/>
+</toolChain>
+</configuration>
+</project>
+</ManagedProjectBuildInfo>

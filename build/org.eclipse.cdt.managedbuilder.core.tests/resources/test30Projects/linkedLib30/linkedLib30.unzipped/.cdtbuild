@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?fileVersion 3.0.0?>
+
+<ManagedProjectBuildInfo>
+<project id="linkedLib.cdt.managedbuild.target.gnu30.lib.1003140222" name="MBS30TargetName.gnu.lib" projectType="cdt.managedbuild.target.gnu30.lib">
+<configuration id="cdt.managedbuild.config.testgnu30.lib.debug.1210114054" name="MBS30ConfigName.Dbg" parent="cdt.managedbuild.config.testgnu30.lib.debug" artifactName="linkedLib" errorParsers="org.eclipse.cdt.core.MakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser" artifactExtension="a" cleanCommand="rm -rf">
+<toolChain superClass="cdt.managedbuild.toolchain.testgnu30.lib.debug" id="cdt.managedbuild.toolchain.testgnu30.lib.debug.1195401231" name="MBS30ToolChainName.Dbg">
+<tool superClass="cdt.managedbuild.tool.testgnu30.c.compiler.lib.debug" id="cdt.managedbuild.tool.testgnu30.c.compiler.lib.debug.2140430729" name="MBS30.compiler.gnu.c"/>
+<tool superClass="cdt.managedbuild.tool.testgnu30.cpp.compiler.lib.debug" id="cdt.managedbuild.tool.testgnu30.cpp.compiler.lib.debug.672125580" name="MBS30.compiler.gnu.cpp"/>
+<tool superClass="cdt.managedbuild.tool.testgnu30.archiver.lib.debug" id="cdt.managedbuild.tool.testgnu30.archiver.lib.debug.1876331639" name="MBS30.archiver.gnu"/>
+</toolChain>
+</configuration>
+<configuration id="cdt.managedbuild.config.testgnu30.lib.release.529616367" name="MBS30ConfigName.Rel" parent="cdt.managedbuild.config.testgnu30.lib.release" artifactName="linkedLib" errorParsers="org.eclipse.cdt.core.MakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser" artifactExtension="a" cleanCommand="rm -rf">
+<toolChain superClass="cdt.managedbuild.toolchain.testgnu30.lib.release" id="cdt.managedbuild.toolchain.testgnu30.lib.release.1251464235" name="MBS30ToolChainName.Rel">
+<tool superClass="cdt.managedbuild.tool.testgnu30.c.compiler.lib.release" id="cdt.managedbuild.tool.testgnu30.c.compiler.lib.release.2045948698" name="MBS30.compiler.gnu.c"/>
+<tool superClass="cdt.managedbuild.tool.testgnu30.cpp.compiler.lib.release" id="cdt.managedbuild.tool.testgnu30.cpp.compiler.lib.release.1070332746" name="MBS30.compiler.gnu.cpp"/>
+<tool superClass="cdt.managedbuild.tool.testgnu30.archiver.lib.release" id="cdt.managedbuild.tool.testgnu30.archiver.lib.release.1628218359" name="MBS30.archiver.gnu"/>
+</toolChain>
+</configuration>
+</project>
+</ManagedProjectBuildInfo>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?fileVersion 3.0.0?>
+
+<ManagedProjectBuildInfo>
+<project id="rcbsBasicTest.cdt.managedbuild.target.gnu30.exe.1836029451" name="MBS30TargetName.gnu.exe" projectType="cdt.managedbuild.target.gnu30.exe">
+<configuration id="cdt.managedbuild.config.testgnu30.exe.debug.1494129331" name="MBS30ConfigName.Dbg" parent="cdt.managedbuild.config.testgnu30.exe.debug" artifactName="rcbsBasicTest" errorParsers="org.eclipse.cdt.core.MakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser" cleanCommand="rm -rf">
+<toolChain superClass="cdt.managedbuild.toolchain.testgnu30.exe.debug" id="cdt.managedbuild.toolchain.testgnu30.exe.debug.1902720802" name="MBS30ToolChainName.Dbg">
+<tool superClass="cdt.managedbuild.tool.testgnu30.c.compiler.exe.debug" id="cdt.managedbuild.tool.testgnu30.c.compiler.exe.debug.230060362" name="MBS30.compiler.gnu.c"/>
+<tool superClass="cdt.managedbuild.tool.testgnu30.cpp.compiler.exe.debug" id="cdt.managedbuild.tool.testgnu30.cpp.compiler.exe.debug.2111717973" name="MBS30.compiler.gnu.cpp"/>
+<tool superClass="cdt.managedbuild.tool.testgnu30.c.linker.exe.debug" id="cdt.managedbuild.tool.testgnu30.c.linker.exe.debug.270497750" name="MBS30.linker.gnu.c"/>
+<tool superClass="cdt.managedbuild.tool.testgnu30.cpp.linker.exe.debug" id="cdt.managedbuild.tool.testgnu30.cpp.linker.exe.debug.1667958959" name="MBS30.linker.gnu.cpp"/>
+</toolChain>
+<resourceConfiguration id="cdt.managedbuild.config.testgnu30.exe.debug.1494129331./rcbsBasicTest/rcbsBasicTest.c" name="rcbsBasicTest.c" exclude="false" resourcePath="/rcbsBasicTest/rcbsBasicTest.c" toolsToInvoke="cdt.managedbuild.tool.testgnu30.c.compiler.exe.debug.230060362./rcbsBasicTest/rcbsBasicTest.c" rcbsApplicability="override">
+<tool superClass="cdt.managedbuild.tool.testgnu30.c.compiler.exe.debug.230060362" id="cdt.managedbuild.tool.testgnu30.c.compiler.exe.debug.230060362./rcbsBasicTest/rcbsBasicTest.c" name="MBS30.compiler.gnu.c"/>
+<tool id="org.eclipse.cdt.managedbuilder.ui.rcbs.973680959" name="Resource Custom Build Step" command="gcc -g -c ../rcbsBasicTest.c -o ./rcbsBasicTest.o" customBuildStep="true" announcement="Now executing custom build step for rcbsBasicTest debug config">
+<inputType id="org.eclipse.cdt.managedbuilder.ui.rcbs.inputtype.1075220525" name="Resource Custom Build Step Input Type">
+<additionalInput paths="" kind="additionalinputdependency"/>
+</inputType>
+<outputType id="org.eclipse.cdt.managedbuilder.ui.rcbs.outputtype.108657524" name="Resource Custom Build Step Output Type" outputNames="rcbsBasicTest.o"/>
+</tool>
+</resourceConfiguration>
+</configuration>
+<configuration id="cdt.managedbuild.config.testgnu30.exe.release.2031854009" name="MBS30ConfigName.Rel" parent="cdt.managedbuild.config.testgnu30.exe.release" artifactName="rcbsBasicTest" errorParsers="org.eclipse.cdt.core.MakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser" cleanCommand="rm -rf">
+<toolChain superClass="cdt.managedbuild.toolchain.testgnu30.exe.release" id="cdt.managedbuild.toolchain.testgnu30.exe.release.873383538" name="MBS30ToolChainName.Rel">
+<tool superClass="cdt.managedbuild.tool.testgnu30.c.compiler.exe.release" id="cdt.managedbuild.tool.testgnu30.c.compiler.exe.release.665752890" name="MBS30.compiler.gnu.c"/>
+<tool superClass="cdt.managedbuild.tool.testgnu30.cpp.compiler.exe.release" id="cdt.managedbuild.tool.testgnu30.cpp.compiler.exe.release.1281757454" name="MBS30.compiler.gnu.cpp"/>
+<tool superClass="cdt.managedbuild.tool.testgnu30.c.linker.exe.release" id="cdt.managedbuild.tool.testgnu30.c.linker.exe.release.193791008" name="MBS30.linker.gnu.c"/>
+<tool superClass="cdt.managedbuild.tool.testgnu30.cpp.linker.exe.release" id="cdt.managedbuild.tool.testgnu30.cpp.linker.exe.release.655221772" name="MBS30.linker.gnu.cpp"/>
+</toolChain>
+</configuration>
+</project>
+</ManagedProjectBuildInfo>

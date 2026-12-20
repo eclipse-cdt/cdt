@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?fileVersion 3.0.0?>
+
+<ManagedProjectBuildInfo>
+<project id="TestATO.cdt.test.assignToOption.executableProjectType.1605125531" name="AssignToOption Executable" projectType="cdt.test.assignToOption.executableProjectType">
+<configuration id="cdt.test.assignToOption.debug.472206764" name="Debug" parent="cdt.test.assignToOption.debug" artifactName="TestATO" artifactExtension="out" cleanCommand="rm -rf">
+<toolChain superClass="cdt.test.assignToOption.exeDebugToolchain" id="cdt.test.assignToOption.exeDebugToolchain.2033056490" name="AssingToOption Tools">
+<tool superClass="cdt.test.assignToOption.compilerDebug" id="cdt.test.assignToOption.compilerDebug.1246220968" name="AssignToOption Compiler"/>
+<tool superClass="cdt.test.assignToOption.exeLinkerDebug" id="cdt.test.assignToOption.exeLinkerDebug.1266449191" name="AssignToOption Executable Linker"/>
+</toolChain>
+</configuration>
+</project>
+</ManagedProjectBuildInfo>

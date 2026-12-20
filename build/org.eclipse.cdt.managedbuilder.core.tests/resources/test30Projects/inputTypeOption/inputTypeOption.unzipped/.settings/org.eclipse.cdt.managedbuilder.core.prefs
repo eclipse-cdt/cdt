@@ -1,0 +1,8 @@
+#Mon Jun 12 22:29:51 BST 2006
+eclipse.preferences.version=1
+environment/buildEnvironmentInclude/org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.600086265=<?xml version\="1.0" encoding\="UTF-8"?>\r\n<environment>\r\n<variable name\="CPATH" operation\="remove"/>\r\n<variable name\="C_INCLUDE_PATH" operation\="remove"/>\r\n</environment>\r\n
+environment/buildEnvironmentLibrary/org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.600086265=<?xml version\="1.0" encoding\="UTF-8"?>\r\n<environment>\r\n<variable name\="LIBRARY_PATH" operation\="remove"/>\r\n</environment>\r\n
+environment/project=<?xml version\="1.0" encoding\="UTF-8"?>\r\n<environment/>\r\n
+environment/project/org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.600086265=<?xml version\="1.0" encoding\="UTF-8"?>\r\n<environment/>\r\n
+org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.600086265/internalBuilder/enabled=false
+org.eclipse.cdt.managedbuilder.core.tests.inputTypeOptionMakefileRenderingTest.600086265/internalBuilder/ignoreErr=true

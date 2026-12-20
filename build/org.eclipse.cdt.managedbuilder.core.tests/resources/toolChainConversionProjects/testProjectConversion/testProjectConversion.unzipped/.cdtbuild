@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?fileVersion 3.0.0?>
+
+<ManagedProjectBuildInfo>
+<project id="testProjectConversion.testProject_1.0.0.380200910" name="TestProject Conversion - Version 1.0" projectType="testProject_1.0.0">
+<configuration id="testProject.config_1.0.0.5656773" name="Test Configuration" description="" parent="testProject.config_1.0.0" artifactName="testProjectConversion" errorParsers="org.eclipse.cdt.core.MakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser" cleanCommand="rm -rf">
+<toolChain superClass="testProject.toolChain_1.0.0" id="testProject.toolChain.1918123308_1.0.0" name="Test ToolChain Ver 1.0">
+<tool superClass="testProject.tool1_1.0.0" id="testProject.tool1.1957275959_1.0.0" name="Test Tool 1 - - Version 1.0" command="gcc">
+<option superClass="gnu.c.compiler.option.optimization.level" id="gnu.c.compiler.option.optimization.level.1680362760" value="gnu.c.optimization.level.most" valueType="enumerated"/>
+</tool>
+<tool superClass="testProject.tool2_1.0.0" id="testProject.tool2.658821756_1.0.0" name="Test Tool 2 - Version 1.0" command="g++"/>
+<macros expandEnvironmentMacros="true"/>
+</toolChain>
+</configuration>
+</project>
+</ManagedProjectBuildInfo>

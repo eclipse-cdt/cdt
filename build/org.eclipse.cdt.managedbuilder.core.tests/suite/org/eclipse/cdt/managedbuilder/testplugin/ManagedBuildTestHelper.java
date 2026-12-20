@@ -76,6 +76,7 @@ import org.eclipse.ui.wizards.datatransfer.ZipFileStructureProvider;
 import junit.framework.Assert;
 
 public class ManagedBuildTestHelper {
+	private static final boolean ALLOW_TEST_PROJECTS_IN_ZIP_FILES = false;
 	private static final String rcbsToolId = "org.eclipse.cdt.managedbuilder.ui.rcbs"; //$NON-NLS-1$
 	private static final String rcbsToolName = "Resource Custom Build Step"; //$NON-NLS-1$
 	private static final String rcbsToolInputTypeId = "org.eclipse.cdt.managedbuilder.ui.rcbs.inputtype"; //$NON-NLS-1$
@@ -234,8 +235,8 @@ public class ManagedBuildTestHelper {
 	 * Import a test project into the test workspace.
 	 * Project template must be located under:
 	 * <ul>
-	 * <li>resources/{path}/{name}/{name}.zip</li>
-	 * <li>resources/{path}/{name}.zip</li>
+	 * <li>resources/{path}/{name}/{name}.unzipped</li>
+	 * <li>resources/{path}/{name}.unzipped</li>
 	 * <li>resources/{path}/{name}</li>
 	 * </ul>
 	 * Where name is either an expanded or zip compressed project.
@@ -244,26 +245,26 @@ public class ManagedBuildTestHelper {
 	 * @return IProject or throws AssertionFailedError on failure
 	 */
 	public static IProject loadProject(String name, String path) {
-		IPath zipPath = new Path("resources").append(path).append(name).append(name).addFileExtension("zip");
-		File zipFile = CTestPlugin.getFileInPlugin(zipPath);
-		if (zipFile == null) {
-			zipPath = new Path("resources").append(path).append(name).addFileExtension("zip");
-			zipFile = CTestPlugin.getFileInPlugin(zipPath);
+		IPath unzippedPath = new Path("resources").append(path).append(name).append(name).addFileExtension("unzipped");
+		File unzippedDir = CTestPlugin.getFileInPlugin(unzippedPath);
+		if (unzippedDir == null) {
+			unzippedPath = new Path("resources").append(path).append(name).addFileExtension("unzipped");
+			unzippedDir = CTestPlugin.getFileInPlugin(unzippedPath);
 		}
 		// Try loading as a project directory
-		if (zipFile == null) {
-			zipPath = new Path("resources").append(path).append(name);
-			zipFile = CTestPlugin.getFileInPlugin(zipPath);
+		if (unzippedDir == null) {
+			unzippedPath = new Path("resources").append(path).append(name);
+			unzippedDir = CTestPlugin.getFileInPlugin(unzippedPath);
 		}
 
-		if (zipFile == null) {
-			Assert.fail("zip file " + zipPath.toString() + " is missing.");
+		if (unzippedDir == null) {
+			Assert.fail("unzipped directory " + unzippedPath.toString() + " is missing.");
 			/* never get here */
 			return null;
 		}
 
 		try {
-			return createProject(name, zipFile, null, null);
+			return createProject(name, unzippedDir, null, null);
 		} catch (Exception e) {
 			throw new AssertionError("fail to create the project: " + e.getLocalizedMessage(), e);
 		}
@@ -282,6 +283,9 @@ public class ManagedBuildTestHelper {
 			IImportStructureProvider importStructure;
 			Object importRoot;
 			if (importFrom.isFile()) {
+				if (ALLOW_TEST_PROJECTS_IN_ZIP_FILES) {
+					throw new IllegalArgumentException("importFrom must be a directory");
+				}
 				importStructure = new ZipFileStructureProvider(new ZipFile(importFrom));
 				importRoot = ((ZipFileStructureProvider) importStructure).getRoot();
 			} else {

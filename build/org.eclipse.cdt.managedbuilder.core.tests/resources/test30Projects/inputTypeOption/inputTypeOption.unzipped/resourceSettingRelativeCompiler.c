@@ -1,0 +1,2 @@
+void d(int a) {
+}

@@ -190,3 +190,30 @@ cdtOptions text
 *.xhtml text
 *.entitlements text
 *.adoc text
+
+# Files that were in test zip files
+.cdtbuild text
+.cdtproject text
+*.compiler text
+*.cop text
+.cproject text
+*.cxx text
+*.defs text
+.empty text
+*.f90 text
+*.foo text
+*.lala text
+*.linker text
+*.log text
+*.opt text
+some_file_with_no_extension text
+*.x text
+configure text
+depcomp text
+*.guess text
+INSTALL text
+install-sh text
+*.m4 text
+missing text
+*.sub text
+*.tar binary

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?fileVersion 3.0.0?>
+
+<ManagedProjectBuildInfo>
+<project id="Test30_1.test30_1.gnu.so.1029038832" name="test30_1" projectType="test30_1.gnu.so">
+<configuration id="test30_1.gnu.so.config.1758760835" name="TheConfig" parent="test30_1.gnu.so.config" artifactName="Test30_1" errorParsers="org.eclipse.cdt.core.MakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser" artifactExtension="so.4.5.6" cleanCommand="rm -rf">
+<toolChain superClass="test30_1.gnu.so.toolchain" id="test30_1.gnu.so.toolchain.381919129" name="ToolChain for test30_1">
+<builder superClass="test30_1.gnu.so.builder" id="test30_1.gnu.so.builder.1352655349" name="Builder for test30_1.TheConfig"/>
+<tool superClass="test30_1.gnu.so.c.compiler" id="test30_1.gnu.so.c.compiler.987249942" name="MBS30.compiler.gnu.c"/>
+<tool superClass="test30_1.gnu.so.c.linker" id="test30_1.gnu.so.c.linker.1244332794" name="MBS30.linker.gnu.c">
+<option superClass="gnu.c.link.option30.soname" id="gnu.c.link.option30.soname.1671815746" value="test30_1.so.1.2.3" valueType="string"/>
+<option superClass="gnu.c.link.option30.implname" id="gnu.c.link.option30.implname.1535068807" value="" valueType="string"/>
+</tool>
+<tool superClass="test30_1.gnu.so.tar" id="test30_1.gnu.so.tar.2014501146" name="Un-tar"/>
+<tool superClass="test30_1.gnu.so.strip" id="test30_1.gnu.so.strip.1339909308" name="Strip object file"/>
+<tool superClass="test30_1.gnu.so.cjpeg" id="test30_1.gnu.so.cjpeg.2069143685" name="Convert to jpeg"/>
+<tool superClass="test30_1.gnu.so.deploy" id="test30_1.gnu.so.deploy.546313510" name="Deploy tool"/>
+</toolChain>
+</configuration>
+<configuration id="test30_1.gnu.so.config.1980234108" name="too" description="Clone" parent="test30_1.gnu.so.config" artifactName="Test30_1" errorParsers="org.eclipse.cdt.core.MakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser" artifactExtension="so.1.2.3" cleanCommand="rm -rf">
+<toolChain superClass="test30_1.gnu.so.toolchain" id="test30_1.gnu.so.toolchain.238560840" name="ToolChain for test30_1">
+<tool superClass="test30_1.gnu.so.c.compiler" id="test30_1.gnu.so.c.compiler.1038178919" name="MBS30.compiler.gnu.c"/>
+<tool superClass="test30_1.gnu.so.c.linker" id="test30_1.gnu.so.c.linker.1199884455" name="MBS30.linker.gnu.c">
+<option superClass="gnu.c.link.option30.soname" id="gnu.c.link.option30.soname.842092890" name="MBS30Opt.Posix.Linker.SOName" value="C:\MyTemp\Patches\ui_patch.txt" valueType="string"/>
+</tool>
+<tool superClass="test30_1.gnu.so.tar" id="test30_1.gnu.so.tar.1050237229" name="Un-tar"/>
+<tool superClass="test30_1.gnu.so.strip" id="test30_1.gnu.so.strip.1034982708" name="Strip object file"/>
+<tool superClass="test30_1.gnu.so.cjpeg" id="test30_1.gnu.so.cjpeg.1324435081" name="Convert to jpeg"/>
+<tool superClass="test30_1.gnu.so.deploy" id="test30_1.gnu.so.deploy.1732900783" name="Deploy tool"/>
+</toolChain>
+</configuration>
+</project>
+</ManagedProjectBuildInfo>

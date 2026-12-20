@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?fileVersion 3.0.0?>
+
+<ManagedProjectBuildInfo>
+<project id="test1DepCalcPreBuild.depcalcPreBuild.managedbuild.target.gnu.exe.1030946675" name="DependencyCalculatorPreBuild Tester" projectType="depcalcPreBuild.managedbuild.target.gnu.exe">
+<configuration id="depcalcPreBuild.managedbuild.config.gnu.exe.debug.86823334" name="Debug" description="" parent="depcalcPreBuild.managedbuild.config.gnu.exe.debug" artifactName="test1DepCalcPreBuild">
+<toolChain superClass="test.dependency.calculator.PreBuild" id="test.dependency.calculator.PreBuild.385771112" name="GCC using DependencyCalculatorPreBuild">
+<tool superClass="depcalcPreBuild.managedbuild.tool.gnu.c.compiler" id="depcalcPreBuild.managedbuild.tool.gnu.c.compiler.353636372" name="GCC C Compiler">
+<option superClass="gnu.c.compiler.option.include.paths" id="gnu.c.compiler.option.include.paths.1200601023" valueType="includePath">
+<listOptionValue value="../Headers" builtIn="false"/>
+<listOptionValue value="../Sources/sub\ sources" builtIn="false"/>
+</option>
+</tool>
+<tool superClass="depcalcPreBuild.managedbuild.tool.gnu.cpp.compiler" id="depcalcPreBuild.managedbuild.tool.gnu.cpp.compiler.1226507071" name="GCC C++ Compiler"/>
+<tool superClass="cdt.managedbuild.tool.gnu.c.linker.exe.debug" id="cdt.managedbuild.tool.gnu.c.linker.exe.debug.1158671888" name="GCC C Linker"/>
+<tool superClass="cdt.managedbuild.tool.gnu.cpp.linker.exe.debug" id="cdt.managedbuild.tool.gnu.cpp.linker.exe.debug.1512578808" name="GCC C++ Linker"/>
+<tool superClass="cdt.managedbuild.tool.gnu.assembler.exe.debug" id="cdt.managedbuild.tool.gnu.assembler.exe.debug.1107804585" name="GCC Assembler"/>
+<macros/>
+</toolChain>
+<resourceConfiguration id="depcalcPreBuild.managedbuild.config.gnu.exe.debug.86823334.1657866009" name="main.c" exclude="false" resourcePath="/test1DepCalcPreBuild/main.c" toolsToInvoke="depcalcPreBuild.managedbuild.tool.gnu.c.compiler.353636372./test1DepCalcPreBuild/main.c" rcbsApplicability="disable">
+<tool superClass="depcalcPreBuild.managedbuild.tool.gnu.c.compiler.353636372" id="depcalcPreBuild.managedbuild.tool.gnu.c.compiler.353636372./test1DepCalcPreBuild/main.c" name="GCC C Compiler">
+<option superClass="gnu.c.compiler.option.warnings.allwarn" id="gnu.c.compiler.option.warnings.allwarn.1841772514" value="false" valueType="boolean"/>
+<option superClass="gnu.c.compiler.option.misc.other" id="gnu.c.compiler.option.misc.other.2073185344" value="-c" valueType="string"/>
+</tool>
+</resourceConfiguration>
+</configuration>
+</project>
+</ManagedProjectBuildInfo>

@@ -20,6 +20,7 @@ import static org.hamcrest.CoreMatchers.not;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -51,6 +52,7 @@ import org.eclipse.cdt.dsf.debug.service.IFormattedValues.FormattedValueDMData;
 import org.eclipse.cdt.dsf.debug.service.IRunControl.StepType;
 import org.eclipse.cdt.dsf.debug.service.IStack.IFrameDMContext;
 import org.eclipse.cdt.dsf.debug.service.IStack.IVariableDMData;
+import org.eclipse.cdt.dsf.gdb.service.command.IGDBControl;
 import org.eclipse.cdt.dsf.mi.service.ClassAccessor.MIExpressionDMCAccessor;
 import org.eclipse.cdt.dsf.mi.service.MIExpressions;
 import org.eclipse.cdt.dsf.mi.service.MIExpressions.MIExpressionDMC;
@@ -67,6 +69,7 @@ import org.eclipse.cdt.utils.Addr32;
 import org.eclipse.cdt.utils.Addr64;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
+import org.junit.Assume;
 import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -587,6 +590,159 @@ public class MIExpressionsTest extends BaseParametrizedTestCase {
 		String actualDecimalValue = readQuery.get().getFormattedValue();
 
 		assertThat(actualDecimalValue.toLowerCase(), is(newValueInDecimal.toLowerCase()));
+	}
+
+	/**
+	 * Returns the display name and the decimal value of each local variable of a frame.
+	 */
+	private Map<String, String> getLocalsByDisplayName(IFrameDMContext frameDmc) throws Throwable {
+		Map<String, String> result = new LinkedHashMap<>();
+		for (IVariableDMData variable : SyncUtil.getLocals(frameDmc)) {
+			IExpressionDMContext exprDmc = SyncUtil.createExpression(frameDmc, variable.getName());
+			Query<IExpressionDMData> query = new Query<>() {
+				@Override
+				protected void execute(DataRequestMonitor<IExpressionDMData> rm) {
+					fExpService.getExpressionData(exprDmc, rm);
+				}
+			};
+			fSession.getExecutor().execute(query);
+			String name = query.get(TestsPlugin.massageTimeout(500), TimeUnit.MILLISECONDS).getName();
+			result.put(name, SyncUtil.getExpressionValue(exprDmc, IFormattedValues.DECIMAL_FORMAT));
+		}
+		return result;
+	}
+
+	/**
+	 * Returns the expression of the local variable that has this display name.
+	 */
+	private IExpressionDMContext getLocalByDisplayName(IFrameDMContext frameDmc, String displayName) throws Throwable {
+		for (IVariableDMData variable : SyncUtil.getLocals(frameDmc)) {
+			IExpressionDMContext exprDmc = SyncUtil.createExpression(frameDmc, variable.getName());
+			Query<IExpressionDMData> query = new Query<>() {
+				@Override
+				protected void execute(DataRequestMonitor<IExpressionDMData> rm) {
+					fExpService.getExpressionData(exprDmc, rm);
+				}
+			};
+			fSession.getExecutor().execute(query);
+			if (displayName.equals(query.get(TestsPlugin.massageTimeout(500), TimeUnit.MILLISECONDS).getName())) {
+				return exprDmc;
+			}
+		}
+		fail("No local variable " + displayName);
+		return null;
+	}
+
+	/**
+	 * This test verifies that we show variables that a variable with the same
+	 * name in an inner scope hides, with their own values, and that we can
+	 * change them.
+	 */
+	/**
+	 * The line numbers and the addresses of hidden variables come from the Python
+	 * API of GDB. gdb.set_convenience_variable is available from GDB 8.3.
+	 */
+	private void assumePython() throws Throwable {
+		assumeGdbVersionAtLeast(ITestConstants.SUFFIX_GDB_8_3);
+		Query<Boolean> query = new Query<>() {
+			@Override
+			protected void execute(DataRequestMonitor<Boolean> rm) {
+				IGDBControl control = fServicesTracker.getService(IGDBControl.class);
+				rm.done(control != null && control.getFeatures().contains("python"));
+			}
+		};
+		fSession.getExecutor().execute(query);
+		Assume.assumeTrue("GDB has no Python support", query.get());
+	}
+
+	@Test
+	public void testShadowedVariables() throws Throwable {
+		assumePython();
+		String argument = "x (line " + getLineForTag("testShadowing_arg") + ")";
+		String x20 = "x (line " + getLineForTag("testShadowing_x20") + ")";
+
+		// Read the variables before the inner variables are visible. GDB binds the
+		// variable object of "x" to the argument.
+		MIStoppedEvent stoppedEvent = runToTag("testShadowing_start");
+		IFrameDMContext frameDmc = SyncUtil.getStackFrame(stoppedEvent.getDMContext(), 0);
+		assertEquals("10", getLocalsByDisplayName(frameDmc).get("x"));
+
+		stoppedEvent = runToTag("testShadowing_inner");
+		frameDmc = SyncUtil.getStackFrame(stoppedEvent.getDMContext(), 0);
+
+		Map<String, String> expected = new LinkedHashMap<>();
+		expected.put(argument, "10");
+		expected.put("x", "30");
+		expected.put(x20, "20");
+		expected.put("y", "11");
+		assertEquals(expected, getLocalsByDisplayName(frameDmc));
+
+		// Change the hidden variables
+		writeAndCheck(getLocalByDisplayName(frameDmc, x20), "25", IFormattedValues.DECIMAL_FORMAT, "25");
+		writeAndCheck(getLocalByDisplayName(frameDmc, argument), "7", IFormattedValues.DECIMAL_FORMAT, "7");
+
+		// The program uses the new values: y = 30 + 25
+		stoppedEvent = runToTag("testShadowing_outer");
+		frameDmc = SyncUtil.getStackFrame(stoppedEvent.getDMContext(), 0);
+
+		expected = new LinkedHashMap<>();
+		expected.put(argument, "7");
+		expected.put("x", "25");
+		expected.put("y", "55");
+		assertEquals(expected, getLocalsByDisplayName(frameDmc));
+	}
+
+	/**
+	 * Runs to a tag and returns the display name and value of each variable "x".
+	 */
+	private Map<String, String> getXVariablesAtTag(String tag) throws Throwable {
+		MIStoppedEvent stoppedEvent = runToTag(tag);
+		IFrameDMContext frameDmc = SyncUtil.getStackFrame(stoppedEvent.getDMContext(), 0);
+		Map<String, String> result = new HashMap<>();
+		for (Entry<String, String> entry : getLocalsByDisplayName(frameDmc).entrySet()) {
+			if (entry.getKey().equals("x") || entry.getKey().startsWith("x (")) {
+				result.put(entry.getKey(), entry.getValue());
+			}
+		}
+		return result;
+	}
+
+	/**
+	 * This test goes into two nested blocks that each declare a new "x", and out
+	 * of them again. At each stop, "x" must be the innermost variable, and each
+	 * hidden variable must show the line of its declaration and its own value.
+	 */
+	@Test
+	public void testShadowedVariablesWhileStepping() throws Throwable {
+		assumePython();
+		String x5 = "x (line " + getLineForTag("testShadowingSteps_x5") + ")";
+		String x6 = "x (line " + getLineForTag("testShadowingSteps_x6") + ")";
+
+		Map<String, String> expected = new HashMap<>();
+		expected.put("x", "5");
+		assertEquals(expected, getXVariablesAtTag("testShadowingSteps_1"));
+
+		expected = new HashMap<>();
+		expected.put("x", "6");
+		expected.put(x5, "5");
+		assertEquals(expected, getXVariablesAtTag("testShadowingSteps_2"));
+
+		expected = new HashMap<>();
+		expected.put("x", "7");
+		expected.put(x6, "6");
+		expected.put(x5, "5");
+		assertEquals(expected, getXVariablesAtTag("testShadowingSteps_3"));
+
+		// Out of the innermost block
+		expected = new HashMap<>();
+		expected.put("x", "6");
+		expected.put(x5, "5");
+		assertEquals(expected, getXVariablesAtTag("testShadowingSteps_4"));
+
+		// Out of both blocks
+		expected = new HashMap<>();
+		expected.put("x", "5");
+		assertEquals(expected, getXVariablesAtTag("testShadowingSteps_5"));
 	}
 
 	/**

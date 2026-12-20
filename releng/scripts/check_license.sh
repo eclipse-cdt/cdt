@@ -25,19 +25,19 @@ DIR=$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )
 
 tmpfile=$(mktemp /tmp/check_license.XXXXXX)
 git ls-files  -- \*\*/.project | while read i ; do
-    d=$(dirname $i);
-    natures=$(xmllint --xpath 'string(//projectDescription/natures)' $i)
+    d=`dirname "$i"`;
+    natures=$(xmllint --xpath 'string(//projectDescription/natures)' "$i")
 
     if [[ $natures == *"org.eclipse.pde.PluginNature"* ]]; then
         build_properties=$d/build.properties
         about_html=$d/about.html
 
-        cat $build_properties | sed -z '-es,\\\n,,g' > $tmpfile
-        if [ -z "$(grep bin.includes $tmpfile | grep about.html)" ]; then
+        cat "$build_properties" | sed -z '-es,\\\n,,g' > "$tmpfile"
+        if [ -z "$(grep bin.includes "$tmpfile" | grep about.html)" ]; then
             echo "$build_properties is missing bin.includes reference to about.html"
             exit 1
         fi
-        if [ -z "$(grep src.includes $tmpfile | grep about.html)" ]; then
+        if [ -z "$(grep src.includes "$tmpfile" | grep about.html)" ]; then
             echo "$build_properties is missing src.includes reference to about.html"
             exit 1
         fi
@@ -45,7 +45,7 @@ git ls-files  -- \*\*/.project | while read i ; do
         if [ ! -e "$about_html" ]; then
             echo "$about_html is missing"
             exit 1
-        elif ! cmp $COREPROJECT/about.html $about_html > /dev/null ; then
+        elif ! cmp "$COREPROJECT/about.html" "$about_html" > /dev/null ; then
             echo "$about_html differs from $COREPROJECT/about.html"
             exit 1
         fi

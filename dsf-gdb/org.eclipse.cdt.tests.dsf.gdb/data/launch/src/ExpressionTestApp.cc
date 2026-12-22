@@ -456,6 +456,38 @@ void testExistingChild() {
 	return;
 }
 
+int testShadowing(int x) { /* testShadowing_arg */
+	int y = x + 1; /* testShadowing_start */
+	{
+		int x = 20; /* testShadowing_x20 */
+		{
+			int x = 30;
+			/* testShadowing_inner */
+			y = x;
+		}
+		y = y + x;
+		/* testShadowing_outer */
+		y = y + 1;
+	}
+	return y;
+}
+
+int testShadowingSteps() {
+	int x = 5; /* testShadowingSteps_x5 */
+	int r = x; /* testShadowingSteps_1 */
+	{
+		int x = r + 1; /* testShadowingSteps_x6 */
+		r = x; /* testShadowingSteps_2 */
+		{
+			int x = r + 1; /* testShadowingSteps_x7 */
+			r = x; /* testShadowingSteps_3 */
+		}
+		r = x; /* testShadowingSteps_4 */
+	}
+	r = x; /* testShadowingSteps_5 */
+	return r;
+}
+
 int main() {
     printf("Running ExpressionTest App\n");
 
@@ -486,6 +518,8 @@ int main() {
     testCasting();
     testReturn();
     testExistingChild();
+    testShadowing(10);
+    testShadowingSteps();
     
     // For bug 320277
     BaseTest b; b.test();

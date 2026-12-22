@@ -37,6 +37,8 @@ import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Shell;
+import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.commands.ICommandService;
 import org.eclipse.ui.handlers.IHandlerService;
@@ -56,6 +58,7 @@ public class LaunchBarControl implements ILaunchBarListener {
 	private ModeSelector modeSelector;
 	private Label onLabel;
 	private TargetSelector targetSelector;
+	private SelectionLinker selectionLinker;
 
 	private static final int SELECTION_DELAY = 200;
 
@@ -109,6 +112,32 @@ public class LaunchBarControl implements ILaunchBarListener {
 		}
 
 		syncSelectors();
+
+		// The workbench window is not necessarily registered yet while the
+		// control is created, so look it up once creation has finished.
+		parent.getDisplay().asyncExec(this::startSelectionLinker);
+	}
+
+	private void startSelectionLinker() {
+		if (container == null || container.isDisposed() || selectionLinker != null) {
+			return;
+		}
+		IWorkbenchWindow window = findWorkbenchWindow(container.getShell());
+		if (window == null) {
+			return;
+		}
+		selectionLinker = new SelectionLinker(window.getSelectionService(), manager,
+				Activator.getDefault().getPreferenceStore());
+		selectionLinker.start();
+	}
+
+	private static IWorkbenchWindow findWorkbenchWindow(Shell shell) {
+		for (IWorkbenchWindow window : PlatformUI.getWorkbench().getWorkbenchWindows()) {
+			if (window.getShell() == shell) {
+				return window;
+			}
+		}
+		return null;
 	}
 
 	private void createTargetSelector() {
@@ -141,6 +170,10 @@ public class LaunchBarControl implements ILaunchBarListener {
 	@PreDestroy
 	public void dispose() {
 		manager.removeListener(this);
+		if (selectionLinker != null) {
+			selectionLinker.dispose();
+			selectionLinker = null;
+		}
 	}
 
 	private CLaunchButton createButton(Composite parent, Image image, String toolTipText, final String commandId) {

@@ -102,6 +102,8 @@ public class CPreprocessor implements ILexerLog, IScanner, IAdaptable {
 	private static final char[] CPP_IMPL_THREE_WAY_COMPARISON = "__cpp_impl_three_way_comparison".toCharArray(); //$NON-NLS-1$
 	private static final char[] CPP_CHAR8_T = "__cpp_char8_t".toCharArray(); //$NON-NLS-1$
 	private static final char[] CPP_CONCEPTS_T = "__cpp_concepts".toCharArray(); //$NON-NLS-1$
+	private static final char[] STDC_VERSION = "__STDC_VERSION__".toCharArray(); //$NON-NLS-1$
+	private static final long STDC_VERSION_C23 = 202311L;
 
 	// Standard built-ins
 	private static final ObjectStyleMacro __CDT_PARSER__ = new ObjectStyleMacro("__CDT_PARSER__".toCharArray(), //$NON-NLS-1$
@@ -365,6 +367,11 @@ public class CPreprocessor implements ILexerLog, IScanner, IAdaptable {
 			fKeywords.put(Keywords.cCONCEPT, IToken.t_concept);
 			fKeywords.put(Keywords.cREQUIRES, IToken.t_requires);
 		}
+		if (language == ParserLanguage.C && isC23OrLater()) {
+			fKeywords.put(Keywords.cBOOL, IToken.t_bool);
+			fKeywords.put(Keywords.cTRUE, IToken.t_true);
+			fKeywords.put(Keywords.cFALSE, IToken.t_false);
+		}
 
 		ILocationCtx ctx = fLocationMap.pushTranslationUnit(fRootContent.getFileLocation(), fRootContent.getSource());
 		Lexer lexer = new Lexer(fRootContent.getSource(), fLexOptions, this, this);
@@ -374,6 +381,22 @@ public class CPreprocessor implements ILexerLog, IScanner, IAdaptable {
 			fPreIncludedFiles = new String[][] { einfo.getMacroFiles(), einfo.getIncludeFiles() };
 		}
 		fFileContentProvider.resetForTranslationUnit();
+	}
+
+	private boolean isC23OrLater() {
+		PreprocessorMacro stdcVersion = fMacroDictionary.get(STDC_VERSION);
+		if (stdcVersion == null) {
+			return false;
+		}
+		char[] expansion = stdcVersion.getExpansion();
+		if (expansion == null || expansion.length == 0) {
+			return false;
+		}
+		try {
+			return ExpressionEvaluator.getNumber(expansion) >= STDC_VERSION_C23;
+		} catch (EvalException e) {
+			return false;
+		}
 	}
 
 	private char[] detectIncludeGuard(String filePath, AbstractCharArray source, ScannerContext ctx) {

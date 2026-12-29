@@ -799,6 +799,16 @@ public class GNUCSourceParser extends AbstractGNUSourceCodeParser {
 					t.getImage());
 			((ASTNode) literalExpression).setOffsetAndLength(t.getOffset(), t.getLength());
 			return literalExpression;
+		case IToken.t_true:
+			t = consume();
+			literalExpression = getNodeFactory().newLiteralExpression(IASTLiteralExpression.lk_true, t.getImage());
+			((ASTNode) literalExpression).setOffsetAndLength(t.getOffset(), t.getLength());
+			return literalExpression;
+		case IToken.t_false:
+			t = consume();
+			literalExpression = getNodeFactory().newLiteralExpression(IASTLiteralExpression.lk_false, t.getImage());
+			((ASTNode) literalExpression).setOffsetAndLength(t.getOffset(), t.getLength());
+			return literalExpression;
 		case IToken.tLPAREN:
 			if (supportStatementsInExpressions && LT(2) == IToken.tLBRACE) {
 				return compoundStatementExpression();
@@ -1087,6 +1097,7 @@ public class GNUCSourceParser extends AbstractGNUSourceCodeParser {
 					encounteredRawType = true;
 					endOffset = consume().getEndOffset();
 					break;
+				case IToken.t_bool:
 				case IToken.t__Bool:
 					if (encounteredTypename)
 						break declSpecifiers;

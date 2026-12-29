@@ -92,6 +92,24 @@ public class CoreBuildTab extends AbstractLaunchConfigurationTab {
 	}
 
 	@Override
+	public void activated(ILaunchConfigurationWorkingCopy workingCopy) {
+		if (activeTab != null) {
+			activeTab.activated(workingCopy);
+		} else {
+			super.activated(workingCopy);
+		}
+	}
+
+	@Override
+	public void deactivated(ILaunchConfigurationWorkingCopy workingCopy) {
+		if (activeTab != null) {
+			activeTab.deactivated(workingCopy);
+		} else {
+			super.deactivated(workingCopy);
+		}
+	}
+
+	@Override
 	public void performApply(ILaunchConfigurationWorkingCopy configuration) {
 		if (activeTab != null) {
 			activeTab.performApply(configuration);

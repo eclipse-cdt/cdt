@@ -11,19 +11,28 @@
 package org.eclipse.cdt.cmake.ui.internal;
 
 import java.text.MessageFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.eclipse.cdt.cmake.core.CMakeBuildConfiguration;
 import org.eclipse.cdt.cmake.core.CMakeBuildConfigurationProvider;
+import org.eclipse.cdt.cmake.core.internal.CMakeUtils;
 import org.eclipse.cdt.cmake.core.properties.CMakeGenerator;
+import org.eclipse.cdt.cmake.core.properties.ICMakeProperties;
 import org.eclipse.cdt.core.build.ICBuildConfiguration;
 import org.eclipse.cdt.launch.ui.corebuild.CommonBuildTab;
+import org.eclipse.core.resources.IProject;
+import org.eclipse.core.runtime.CoreException;
+import org.eclipse.core.runtime.ILog;
 import org.eclipse.debug.core.DebugPlugin;
 import org.eclipse.debug.core.ILaunchConfiguration;
 import org.eclipse.debug.core.ILaunchConfigurationWorkingCopy;
 import org.eclipse.debug.core.ILaunchManager;
 import org.eclipse.debug.core.ILaunchMode;
+import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.SelectionAdapter;
 import org.eclipse.swt.events.SelectionEvent;
@@ -33,6 +42,7 @@ import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Group;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Text;
@@ -55,6 +65,7 @@ public class CMakeBuildTab extends CommonBuildTab {
 	private Combo buildTypeCombo;
 	private Label buildTypeLabel;
 	private Label usedForLaunchModeLabel;
+	private ICBuildConfiguration initialBuildConfig;
 
 	@Override
 	protected String getBuildConfigProviderId() {
@@ -83,7 +94,7 @@ public class CMakeBuildTab extends CommonBuildTab {
 			public void widgetSelected(SelectionEvent e) {
 				showDefaultsInUi();
 				updateEnablement();
-				updateLaunchConfigurationDialog();
+				updateMessages();
 			}
 
 		});
@@ -97,11 +108,11 @@ public class CMakeBuildTab extends CommonBuildTab {
 		generatorCombo.setToolTipText(Messages.CMakeBuildTab_GeneratorComboTooltip);
 		generatorCombo.setItems(generatorNames);
 		generatorCombo.select(0);
-		generatorCombo.addModifyListener(e -> updateLaunchConfigurationDialog());
+		generatorCombo.addModifyListener(e -> updateMessages());
 		generatorCombo.addSelectionListener(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent e) {
-				updateLaunchConfigurationDialog();
+				updateMessages();
 			}
 		});
 
@@ -112,7 +123,7 @@ public class CMakeBuildTab extends CommonBuildTab {
 		cmakeArgsText = new Text(cmakeGroup, SWT.BORDER);
 		cmakeArgsText.setToolTipText(Messages.CMakeBuildTab_cmakeArgsTooltip);
 		cmakeArgsText.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-		cmakeArgsText.addModifyListener(e -> updateLaunchConfigurationDialog());
+		cmakeArgsText.addModifyListener(e -> updateMessages());
 
 		buildCommandLabel = new Label(cmakeGroup, SWT.NONE);
 		buildCommandLabel.setText(Messages.CMakeBuildTab_BuildCommand);
@@ -121,7 +132,7 @@ public class CMakeBuildTab extends CommonBuildTab {
 		buildCommandText = new Text(cmakeGroup, SWT.BORDER);
 		buildCommandText.setToolTipText(Messages.CMakeBuildTab_buildCommandTooltip);
 		buildCommandText.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-		buildCommandText.addModifyListener(e -> updateLaunchConfigurationDialog());
+		buildCommandText.addModifyListener(e -> updateMessages());
 
 		allTargetLabel = new Label(cmakeGroup, SWT.NONE);
 		allTargetLabel.setText(Messages.CMakeBuildTab_AllTarget);
@@ -130,7 +141,7 @@ public class CMakeBuildTab extends CommonBuildTab {
 		allTargetText = new Text(cmakeGroup, SWT.BORDER);
 		allTargetText.setToolTipText(Messages.CMakeBuildTab_allTargetTooltip);
 		allTargetText.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-		allTargetText.addModifyListener(e -> updateLaunchConfigurationDialog());
+		allTargetText.addModifyListener(e -> updateMessages());
 
 		cleanTargetLabel = new Label(cmakeGroup, SWT.NONE);
 		cleanTargetLabel.setText(Messages.CMakeBuildTab_CleanTarget);
@@ -139,7 +150,7 @@ public class CMakeBuildTab extends CommonBuildTab {
 		cleanTargetText = new Text(cmakeGroup, SWT.BORDER);
 		cleanTargetText.setToolTipText(Messages.CMakeBuildTab_cleanTargetTooltip);
 		cleanTargetText.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-		cleanTargetText.addModifyListener(e -> updateLaunchConfigurationDialog());
+		cleanTargetText.addModifyListener(e -> updateMessages());
 
 		Composite buildTypeComp = new Composite(cmakeGroup, SWT.NONE);
 		buildTypeComp.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
@@ -152,14 +163,54 @@ public class CMakeBuildTab extends CommonBuildTab {
 		buildTypeCombo = new Combo(buildTypeComp, SWT.DROP_DOWN);
 		buildTypeCombo.setItems(buildTypes);
 		buildTypeCombo.setToolTipText(Messages.CMakeBuildTab_BuildTypeCombo_Tooltip);
-		buildTypeCombo.addModifyListener(e -> updateLaunchConfigurationDialog());
+		buildTypeCombo.addModifyListener(e -> updateMessages());
 		buildTypeCombo.addSelectionListener(new SelectionAdapter() {
 			@Override
 			public void widgetSelected(SelectionEvent e) {
-				updateLaunchConfigurationDialog();
+				updateMessages();
 			}
 		});
 		usedForLaunchModeLabel = new Label(buildTypeComp, SWT.NONE);
+	}
+
+	private List<Object> getCMakeConfigureValues(ICBuildConfiguration config) {
+		List<Object> values = new ArrayList<>();
+		try {
+			if (config instanceof CMakeBuildConfiguration cmakeConfig) {
+				values.add(cmakeConfig.getToolChain());
+				ICMakeProperties properties = cmakeConfig.getCMakeProperties();
+				values.add(properties.getGenerator().getCMakeName());
+				values.add(properties.getExtraArguments());
+				values.add(properties.getBuildType());
+				values.add(properties.getCommand());
+			}
+		} catch (CoreException e) {
+			ILog.of(getClass()).error(Messages.CMakeBuildTab_FailedToGetCMakeProperties, e);
+		}
+		return values;
+	}
+
+	/**
+	 * Once the dialog has closed with OK and CMake settings are changed, Configure files
+	 * are now assumed out-dated. Asks whether to re-configure from scratch.
+	 */
+	private void scheduleConfigure() {
+		if (!CMakeUtils.isAutoConfigureEnabled()
+				|| !(getBuildConfiguration() instanceof CMakeBuildConfiguration config)) {
+			return;
+		}
+		IProject prj = config.getProject();
+		Display display = Display.getCurrent();
+		display.asyncExec(() -> {
+			try {
+				if (MessageDialog.openQuestion(display.getActiveShell(), Messages.CMakeAutoConfigure_PromptTitle,
+						MessageFormat.format(Messages.CMakeAutoConfigure_PromptMessage, prj.getName()))) {
+					config.scheduleConfigure(true);
+				}
+			} catch (CoreException e) {
+				ILog.of(getClass()).error(MessageFormat.format(Messages.CMakeAutoConfigure_Error, prj.getName()), e);
+			}
+		});
 	}
 
 	/**
@@ -208,6 +259,16 @@ public class CMakeBuildTab extends CommonBuildTab {
 	}
 
 	@Override
+	public void activated(ILaunchConfigurationWorkingCopy workingCopy) {
+		// Upon being activate, keep the user's pending edits
+	}
+
+	@Override
+	public void deactivated(ILaunchConfigurationWorkingCopy workingCopy) {
+		// Upon being deactivate, keep the user's pending edits
+	}
+
+	@Override
 	public void initializeFrom(ILaunchConfiguration configuration) {
 		super.initializeFrom(configuration);
 
@@ -215,6 +276,10 @@ public class CMakeBuildTab extends CommonBuildTab {
 		if (buildConfig == null) {
 			updateEnablement();
 			return;
+		}
+		// Grab the initial build configuration for later check whether settings are changed
+		if (initialBuildConfig == null) {
+			initialBuildConfig = buildConfig;
 		}
 
 		boolean isDefaultCMakeProperties = Boolean
@@ -234,11 +299,11 @@ public class CMakeBuildTab extends CommonBuildTab {
 	public void performApply(ILaunchConfigurationWorkingCopy configuration) {
 		super.performApply(configuration);
 
+		List<Object> before = getCMakeConfigureValues(initialBuildConfig);
 		ICBuildConfiguration buildConfig = getBuildConfiguration();
 		if (buildConfig == null) {
 			return;
 		}
-
 		String generator = generatorCombo.getText().trim();
 		buildConfig.setProperty(CMakeBuildConfiguration.CMAKE_GENERATOR, generator);
 
@@ -279,6 +344,12 @@ public class CMakeBuildTab extends CommonBuildTab {
 			buildConfig.setProperty(CMakeBuildConfiguration.CMAKE_BUILD_TYPE, buildType);
 		} else {
 			buildConfig.removeProperty(CMakeBuildConfiguration.CMAKE_BUILD_TYPE);
+		}
+
+		// If settings are changed, schedule Configure if needed
+		List<Object> after = getCMakeConfigureValues(buildConfig);
+		if (!Objects.equals(before, after)) {
+			scheduleConfigure();
 		}
 	}
 
@@ -340,6 +411,18 @@ public class CMakeBuildTab extends CommonBuildTab {
 	private String getDefaultBuildType() {
 		return ILaunchManager.DEBUG_MODE.equals(getBuildConfiguration().getLaunchMode()) ? buildTypes[0]
 				: buildTypes[1];
+	}
+
+	/**
+	 * Validates without applying.
+	 * <p>
+	 * Avoid calling to {@link #updateLaunchConfigurationDialog()} as it calls updateButtons(),
+	 * which applies the tab and writes to the build configuration before OK is pressed.
+	 */
+	private void updateMessages() {
+		if (getLaunchConfigurationDialog() != null) {
+			getLaunchConfigurationDialog().updateMessage();
+		}
 	}
 
 }

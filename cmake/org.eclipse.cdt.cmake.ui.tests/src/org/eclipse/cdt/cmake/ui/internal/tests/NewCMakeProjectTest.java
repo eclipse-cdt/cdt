@@ -27,6 +27,7 @@ import org.eclipse.cdt.core.CCorePlugin;
 import org.eclipse.cdt.core.index.IIndexManager;
 import org.eclipse.cdt.core.model.CoreModel;
 import org.eclipse.cdt.core.model.ICProject;
+import org.eclipse.cdt.internal.core.pdom.PDOMManager;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IWorkspace;
 import org.eclipse.core.resources.ResourcesPlugin;
@@ -57,6 +58,12 @@ import org.osgi.framework.Bundle;
 import org.osgi.framework.FrameworkUtil;
 
 public class NewCMakeProjectTest {
+
+	/**
+	 * Time to wait for the natures and indexing, including the CMake configure run before indexing
+	 */
+	private static final long INDEX_TIMEOUT_MS = 30000;
+	private static final long INDEX_INTERVAL_MS = 1000;
 
 	private static SWTWorkbenchBot bot;
 
@@ -208,14 +215,18 @@ public class NewCMakeProjectTest {
 				int natures = project.getDescription().getNatureIds().length;
 				ICProject cproject = CoreModel.getDefault().create(project);
 				IIndexManager indexManager = CCorePlugin.getIndexManager();
-				return natures > 0 && indexManager.isProjectContentSynced(cproject);
+				// This is a workaround for #1630.
+				// Uses PDOMManager.getProjectContentSyncState().isOK() instead of
+				// IIndexManager.isProjectContentSynced() and verifies the return status's state
+				return natures > 0 && indexManager instanceof PDOMManager mgr
+						&& mgr.getProjectContentSyncState(cproject).isOK();
 			}
 
 			@Override
 			public String getFailureMessage() {
 				return "Indexer never finished or natures never assigned for project " + project.getName();
 			}
-		});
+		}, INDEX_TIMEOUT_MS, INDEX_INTERVAL_MS);
 
 		// Make sure it has the right nature
 		assertTrue(project.hasNature(CMakeNature.ID), "Project does not have expected nature");

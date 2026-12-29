@@ -15,6 +15,7 @@ import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Plugin;
 import org.eclipse.core.runtime.Status;
+import org.eclipse.launchbar.core.ILaunchBarManager;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
 
@@ -22,16 +23,24 @@ public class Activator extends Plugin {
 
 	private static Activator plugin;
 
+	private CMakeLaunchBarListener launchBarListener;
+	private ILaunchBarManager launchBarManager;
+
 	@Override
 	public void start(BundleContext bundleContext) throws Exception {
 		super.start(bundleContext);
 		Activator.plugin = this;
+		launchBarManager = getService(ILaunchBarManager.class);
 		bundleContext.registerService(ICMakeToolChainManager.class, new CMakeToolChainManager(), null);
+		launchBarListener = new CMakeLaunchBarListener();
+		launchBarManager.addListener(launchBarListener);
 	}
 
 	@Override
 	public void stop(BundleContext bundleContext) throws Exception {
+		launchBarManager.removeListener(launchBarListener);
 		super.stop(bundleContext);
+		launchBarListener = null;
 		Activator.plugin = null;
 	}
 

@@ -112,6 +112,9 @@ public class CASTLiteralExpression extends ASTNode implements IASTLiteralExpress
 			return classifyTypeOfFloatLiteral();
 		case IASTLiteralExpression.lk_integer_constant:
 			return classifyTypeOfIntLiteral();
+		case IASTLiteralExpression.lk_true:
+		case IASTLiteralExpression.lk_false:
+			return new CBasicType(IBasicType.Kind.eBoolean, 0, this);
 		case IASTLiteralExpression.lk_string_literal:
 			IType type = new CBasicType(IBasicType.Kind.eChar, 0, this);
 			type = new CQualifierType(type, true, false, false);

@@ -2,6 +2,10 @@
 
 name: License check
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 on:
   push:
   pull_request:
@@ -14,10 +18,11 @@ on:
 
 jobs:
   call:
-    if: github.event_name == 'pull_request' || github.event_name == 'issue_comment' || github.repository_owner == 'eclipse-cdt'
+    if: github.event_name == 'pull_request' || github.event_name == 'issue_comment' || (github.event_name == 'push' && github.repository_owner == 'eclipse-cdt' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/cdt_')))
     uses: eclipse-dash/dash-licenses/.github/workflows/mavenLicenseCheck.yml@master
     with:
       projectId: tools.cdt
+      javaVersion: 25
     secrets:
       gitlabAPIToken: ${{ secrets.GITLAB_API_TOKEN }}
     permissions:

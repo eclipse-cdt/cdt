@@ -48,23 +48,26 @@ public class TypeTraitsTests extends AST2TestBase {
 		return scannerInfo;
 	}
 
-	//	struct A {
-	//	  A(const A& a);
-	//	};
-	//
-	//	class B {
-	//	public:
-	//	  B();
-	//	  int x;
-	//	  A* y;
-	//	  const A& z;
-	//    static A s;
-	//	};
-	//
-	//	class C {
-	//	public:
-	//	  A a;
-	//	};
+	private static final String testHasTrivialCopyCtor_data = """
+				struct A {
+				  A(const A& a);
+				};
+
+				class B {
+				public:
+				  B();
+				  int x;
+				  A* y;
+				  const A& z;
+			    static A s;
+				};
+
+				class C {
+				public:
+				  A a;
+				};
+			""";
+
 	@Test
 	public void testHasTrivialCopyCtor() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -76,24 +79,27 @@ public class TypeTraitsTests extends AST2TestBase {
 		assertFalse(TypeTraits.hasTrivialCopyCtor(classC));
 	}
 
-	//	struct A {
-	//	  ~A();
-	//	};
-	//
-	//	class B {
-	//	public:
-	//	  B();
-	//	  B(const B& a);
-	//	  int x;
-	//	  B* y;
-	//	  const B& z;
-	//	  static A s;
-	//	};
-	//
-	//	class C {
-	//	public:
-	//	  A a;
-	//	};
+	private static final String testHasTrivialDestructor_data = """
+				struct A {
+				  ~A();
+				};
+
+				class B {
+				public:
+				  B();
+				  B(const B& a);
+				  int x;
+				  B* y;
+				  const B& z;
+				  static A s;
+				};
+
+				class C {
+				public:
+				  A a;
+				};
+			""";
+
 	@Test
 	public void testHasTrivialDestructor() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -105,37 +111,40 @@ public class TypeTraitsTests extends AST2TestBase {
 		assertFalse(TypeTraits.hasTrivialDestructor(classC));
 	}
 
-	//	struct A {
-	//	  static int x;
-	//	  ~A();
-	//	};
-	//
-	//	class B : public A {
-	//	};
-	//
-	//	struct C {
-	//	  A a;
-	//	};
-	//
-	//	struct D : public A, C {
-	//	};
-	//
-	//	struct E {
-	//	  virtual ~E();
-	//	};
-	//
-	//	struct F {
-	//	  virtual void m();
-	//	};
-	//
-	//	struct G : public virtual A {
-	//	};
-	//
-	//	typedef const A H;
-	//
-	//	typedef A* I;
-	//
-	//	typedef A J[0];
+	private static final String testIsEmpty_data = """
+				struct A {
+				  static int x;
+				  ~A();
+				};
+
+				class B : public A {
+				};
+
+				struct C {
+				  A a;
+				};
+
+				struct D : public A, C {
+				};
+
+				struct E {
+				  virtual ~E();
+				};
+
+				struct F {
+				  virtual void m();
+				};
+
+				struct G : public virtual A {
+				};
+
+				typedef const A H;
+
+				typedef A* I;
+
+				typedef A J[0];
+			""";
+
 	@Test
 	public void testIsEmpty() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -161,22 +170,25 @@ public class TypeTraitsTests extends AST2TestBase {
 		assertFalse(TypeTraits.isEmpty(typeJ));
 	}
 
-	//	struct A {
-	//	  virtual void m();
-	//	};
-	//
-	//	class B {
-	//	public:
-	//	  B();
-	//	  B(const B& a);
-	//	  void m();
-	//	  int x;
-	//	  B* y;
-	//	  const B& z;
-	//	};
-	//
-	//	class C : public A {
-	//	};
+	private static final String testIsPolymorphic_data = """
+				struct A {
+				  virtual void m();
+				};
+
+				class B {
+				public:
+				  B();
+				  B(const B& a);
+				  void m();
+				  int x;
+				  B* y;
+				  const B& z;
+				};
+
+				class C : public A {
+				};
+			""";
+
 	@Test
 	public void testIsPolymorphic() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -188,43 +200,46 @@ public class TypeTraitsTests extends AST2TestBase {
 		assertTrue(TypeTraits.isPolymorphic(classC));
 	}
 
-	//	struct A {
-	//	  A* a;
-	//	  int b;
-	//	  A(A* a, int b);
-	//	  A(A& a);
-	//	  ~A();
-	//	};
-	//
-	//	class B : public A {
-	//	  static int c;
-	//	  void m(A* a);
-	//	};
-	//
-	//	class C : public A {
-	//	  int c;
-	//	};
-	//
-	//	struct D {
-	//	  C c;
-	//	};
-	//
-	//	struct E : public C {
-	//	};
-	//
-	//	struct F : public B {
-	//	  virtual ~F();
-	//	};
-	//
-	//	struct G {
-	//	  int a;
-	//	private:
-	//	  int b;
-	//	};
-	//
-	//	struct H {
-	//	  int& a;
-	//	};
+	private static final String testIsStandardLayout_data = """
+				struct A {
+				  A* a;
+				  int b;
+				  A(A* a, int b);
+				  A(A& a);
+				  ~A();
+				};
+
+				class B : public A {
+				  static int c;
+				  void m(A* a);
+				};
+
+				class C : public A {
+				  int c;
+				};
+
+				struct D {
+				  C c;
+				};
+
+				struct E : public C {
+				};
+
+				struct F : public B {
+				  virtual ~F();
+				};
+
+				struct G {
+				  int a;
+				private:
+				  int b;
+				};
+
+				struct H {
+				  int& a;
+				};
+			""";
+
 	@Test
 	public void testIsStandardLayout() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -246,44 +261,47 @@ public class TypeTraitsTests extends AST2TestBase {
 		assertFalse(TypeTraits.isStandardLayout(classH));
 	}
 
-	//	struct A {
-	//	  A* a;
-	//	  int b;
-	//	  A(char* s);
-	//	  A(const A& a, int b);
-	//	  A& operator =(const A& a, A* b);
-	//	};
-	//
-	//	class B : public A {
-	//	  A a;
-	//	};
-	//
-	//	struct C {
-	//	  C(char* s = 0);
-	//	};
-	//
-	//	struct D {
-	//	  D(const D& a, int b = 1);
-	//	};
-	//
-	//	struct E {
-	//	  E& operator =(const E& a, E* b = nullptr);
-	//	};
-	//
-	//	struct F {
-	//	  ~F();
-	//	};
-	//
-	//	struct G {
-	//	  C c;
-	//	};
-	//
-	//	struct H : public C {
-	//	};
-	//
-	//	struct I {
-	//	  virtual void m();
-	//	};
+	private static final String testIsTrivial_data = """
+				struct A {
+				  A* a;
+				  int b;
+				  A(char* s);
+				  A(const A& a, int b);
+				  A& operator =(const A& a, A* b);
+				};
+
+				class B : public A {
+				  A a;
+				};
+
+				struct C {
+				  C(char* s = 0);
+				};
+
+				struct D {
+				  D(const D& a, int b = 1);
+				};
+
+				struct E {
+				  E& operator =(const E& a, E* b = nullptr);
+				};
+
+				struct F {
+				  ~F();
+				};
+
+				struct G {
+				  C c;
+				};
+
+				struct H : public C {
+				};
+
+				struct I {
+				  virtual void m();
+				};
+			""";
+
 	@Test
 	public void testIsTrivial() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -307,20 +325,23 @@ public class TypeTraitsTests extends AST2TestBase {
 		assertFalse(TypeTraits.isTrivial(classI));
 	}
 
-	//	int a;
-	//	char* const b;
-	//	void* volatile c;
-	//	char* const d[42];
-	//	enum E {} e;
-	//	struct F {
-	//		int x, y;
-	//		F();
-	//	} f;
-	//	struct G {
-	//		int x, y;
-	//		G();
-	//		G(const G&);
-	//	} g;
+	private static final String testIsTriviallyCopyable_data = """
+				int a;
+				char* const b;
+				void* volatile c;
+				char* const d[42];
+				enum E {} e;
+				struct F {
+					int x, y;
+					F();
+				} f;
+				struct G {
+					int x, y;
+					G();
+					G(const G&);
+				} g;
+			""";
+
 	@Test
 	public void testIsTriviallyCopyable() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -340,42 +361,45 @@ public class TypeTraitsTests extends AST2TestBase {
 		assertFalse(TypeTraits.isTriviallyCopyable(g.getType()));
 	}
 
-	//	class Foo
-	//	{
-	//	public:
-	//	void func();
-	//	};
-	//
-	//	template<typename>
-	//	struct PM_traits {};
-	//
-	//	template<class T, class U>
-	//	struct PM_traits<U T::*> {
-	//	    using member_type = U;
-	//	};
-	//
-	//	template<bool>
-	//	struct Test {
-	//	  static const bool false_var = true;
-	//	};
-	//
-	//	template<>
-	//	struct Test<true> {
-	//	  static const bool true_var = true;
-	//	};
-	//
-	//	int main()
-	//	{
-	//	    Test<__is_function(PM_traits<decltype(&Foo::func)>::member_type)>::true_var;
-	//
-	//	    auto lambda = [](){};
-	//	    Test<__is_function(decltype(lambda))>::false_var;
-	//	    void (*funcPtr);
-	//	    Test<__is_function(decltype(funcPtr))>::false_var;
-	//	    Test<__is_function(int)>::false_var;
-	//	    Test<__is_function(Foo)>::false_var;
-	//	    return 0;
-	//	}
+	private static final String testIsFunction_data = """
+				class Foo
+				{
+				public:
+				void func();
+				};
+
+				template<typename>
+				struct PM_traits {};
+
+				template<class T, class U>
+				struct PM_traits<U T::*> {
+				    using member_type = U;
+				};
+
+				template<bool>
+				struct Test {
+				  static const bool false_var = true;
+				};
+
+				template<>
+				struct Test<true> {
+				  static const bool true_var = true;
+				};
+
+				int main()
+				{
+				    Test<__is_function(PM_traits<decltype(&Foo::func)>::member_type)>::true_var;
+
+				    auto lambda = [](){};
+				    Test<__is_function(decltype(lambda))>::false_var;
+				    void (*funcPtr);
+				    Test<__is_function(decltype(funcPtr))>::false_var;
+				    Test<__is_function(int)>::false_var;
+				    Test<__is_function(Foo)>::false_var;
+				    return 0;
+				}
+			""";
+
 	@Test
 	public void testIsFunction() throws Exception {
 		fUseClang = true;

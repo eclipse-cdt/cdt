@@ -43,29 +43,33 @@ public class CHExtensionTest extends CallHierarchyBaseTest {
 		return new TestSuite(CHExtensionTest.class);
 	}
 
-	//  {CallHierarchy_main.c}
-	//	extern void function_c(void);
-	//	extern void function_dsl(void);
-	//
-	//	void main(void)
-	//	{
-	//	    function_c();
-	//	    function_dsl();
-	//	}
+	private static final String CallHierarchy_main_c = """
+				extern void function_c(void);
+				extern void function_dsl(void);
 
-	//	{CallHierarchy_test.c}
-	//	void function_c(void)
-	//	{
-	//	    printf("Hello, world!\n");
-	//	}
+				void main(void)
+				{
+				    function_c();
+				    function_dsl();
+				}
+			""";
 
-	//	{CallHierarchy_test.java}
-	//	/** Suppose this code is written in a different custom programming language, any DSL, e.g. Java*/
-	//	class CallHierarchy_test {
-	//		public static void function_dsl() {
-	//			System.out.println("Hello, world!");
-	//		}
-	//	}
+	private static final String CallHierarchy_test_c = """
+				void function_c(void)
+				{
+				    printf("Hello, world!\\n");
+				}
+			""";
+
+	private static final String CallHierarchy_test_java = """
+				/** Suppose this code is written in a different custom programming language, any DSL, e.g. Java*/
+				class CallHierarchy_test {
+					public static void function_dsl() {
+						System.out.println("Hello, world!");
+					}
+				}
+			""";
+
 	public void testCallHierarchy() throws Exception {
 
 		assertNotNull(Platform.getExtensionRegistry().getExtensionPoint("org.eclipse.cdt.ui.CCallHierarchy"));

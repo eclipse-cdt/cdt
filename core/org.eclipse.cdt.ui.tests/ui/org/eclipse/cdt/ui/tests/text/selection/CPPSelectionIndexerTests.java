@@ -95,33 +95,38 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertEquals(loc.getNodeLength(), name.length());
 	}
 
-	// // header
-	// class Point{
-	//  public:
-	//     Point(): xCoord(0){}
-	//     Point& operator=(const Point &rhs){return *this;}
-	//     void* operator new [ ] (unsigned int);
-	//  private:
-	//     int xCoord;
-	//  };
+	private static final String[] testBug93281_data = new String[] { //
+			"""
+					 // header
+					 class Point{
+					  public:
+					     Point(): xCoord(0){}
+					     Point& operator=(const Point &rhs){return *this;}
+					     void* operator new [ ] (unsigned int);
+					  private:
+					     int xCoord;
+					  };
+					""", //
+			"""
+					 // source
+					 #include "test93281.h"
+					 static const Point zero;
+					 int main(int argc, char **argv) {
+					    Point *p2 = new Point();
+					    p2->    operator // /* operator */ // F3 in the middle
+					    // of "operator" should work
+					    // \\
+					    /* */
+					    =(zero);           // line B
+					    p2->operator /* oh yeah */ new // F3 in the middle of "operator"
+					    // should work
+					    //
+					    [ /* sweet */ ] //
+					    (2);
+					    return (0);
+					 }
+					""" };
 
-	// // source
-	// #include "test93281.h"
-	// static const Point zero;
-	// int main(int argc, char **argv) {
-	//    Point *p2 = new Point();
-	//    p2->    operator // /* operator */ // F3 in the middle
-	//    // of "operator" should work
-	//    // \
-	//    /* */
-	//    =(zero);           // line B
-	//    p2->operator /* oh yeah */ new // F3 in the middle of "operator"
-	//    // should work
-	//    //
-	//    [ /* sweet */ ] //
-	//    (2);
-	//    return (0);
-	// }
 	public void testBug93281() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -147,23 +152,28 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertEquals(((ASTNode) node).getLength(), 9);
 	}
 
-	//	template <class T>
-	//	inline void testTemplate(T& aRef);
-	//
-	//	class Temp {
-	//	};
+	private static final String[] testBug207320_data = new String[] { //
+			"""
+						template <class T>
+						inline void testTemplate(T& aRef);
 
-	//	#include <stdio.h>
-	//	#include <stdlib.h>
-	//	#include "test.h"
-	//	int main(void) {
-	//	        puts("Hello World!!!");
-	//
-	//	        Temp testFile;
-	//	        testTemplate(testFile);
-	//
-	//	        return EXIT_SUCCESS;
-	//	}
+						class Temp {
+						};
+					""", //
+			"""
+						#include <stdio.h>
+						#include <stdlib.h>
+						#include "test.h"
+						int main(void) {
+						        puts("Hello World!!!");
+
+						        Temp testFile;
+						        testTemplate(testFile);
+
+						        return EXIT_SUCCESS;
+						}
+					""" };
+
 	public void testBug207320() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -181,16 +191,21 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertEquals(12, ((ASTNode) def).getLength());
 	}
 
-	// template<typename T>
-	// class C {
-	//   public: void assign(const T* s) {}
-	// };
+	private static final String[] testTemplateClassMethod_207320_data = new String[] { //
+			"""
+					 template<typename T>
+					 class C {
+					   public: void assign(const T* s) {}
+					 };
+					""", //
+			"""
+					 #include "testTemplateClassMethod.h"
+					 void main() {
+					   C<char> a;
+					   a.assign("aaa");
+					 }
+					""" };
 
-	// #include "testTemplateClassMethod.h"
-	// void main() {
-	//   C<char> a;
-	//   a.assign("aaa");
-	// }
 	public void testTemplateClassMethod_207320() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -208,20 +223,25 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertEquals(6, ((ASTNode) def).getLength());
 	}
 
-	// // the header
-	// extern int MyInt;       // MyInt is in another file
-	// extern const int MyConst;   // MyConst is in another file
-	// void MyFunc(int);       // often used in header files
-	// typedef int NewInt;     // a normal typedef statement
-	// struct MyStruct { int Member1; int Member2; };
-	// class MyClass { int MemberVar; };
+	private static final String[] testBasicDefinition_data = new String[] { //
+			"""
+					 // the header
+					 extern int MyInt;       // MyInt is in another file
+					 extern const int MyConst;   // MyConst is in another file
+					 void MyFunc(int);       // often used in header files
+					 typedef int NewInt;     // a normal typedef statement
+					 struct MyStruct { int Member1; int Member2; };
+					 class MyClass { int MemberVar; };
+					""", //
+			"""
+					 #include "basicDefinition.h"
+					 int MyInt;
+					 extern const int MyConst = 42;
+					 void MyFunc(int a) { cout << a << endl; }
+					 class MyClass;
+					 struct MyStruct;
+					""" };
 
-	// #include "basicDefinition.h"
-	// int MyInt;
-	// extern const int MyConst = 42;
-	// void MyFunc(int a) { cout << a << endl; }
-	// class MyClass;
-	// struct MyStruct;
 	public void testBasicDefinition() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -296,13 +316,18 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertEquals(7, ((ASTNode) def).getLength());
 	}
 
-	// // the header
-	// namespace N {
-	//    template < class T > class AAA { T _t; };
-	// };
+	private static final String[] testBasicTemplateInstance_207320_data = new String[] { //
+			"""
+					 // the header
+					 namespace N {
+					    template < class T > class AAA { T _t; };
+					 };
+					""", //
+			"""
+					 #include "testBasicTemplateInstance.h"
+					 N::AAA<int> a;
+					""" };
 
-	// #include "testBasicTemplateInstance.h"
-	// N::AAA<int> a;
 	public void testBasicTemplateInstance_207320() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -325,18 +350,23 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertEquals(3, ((ASTNode) decl2).getLength());
 	}
 
-	// // the header
-	// class X {
-	// public:
-	//    X(int); // openReferences fails to find the constructor in g()
-	// };
+	private static final String[] testBug86829A_data = new String[] { //
+			"""
+					 // the header
+					 class X {
+					 public:
+					    X(int); // openReferences fails to find the constructor in g()
+					 };
+					""", //
+			"""
+					 #include "testBug86829A.h"
+					 X f(X);
+					 void g()
+					 {
+					    X b = f(X(2)); // openDeclarations on X(int) shall find constructor
+					 }
+					""" };
 
-	// #include "testBug86829A.h"
-	// X f(X);
-	// void g()
-	// {
-	//    X b = f(X(2)); // openDeclarations on X(int) shall find constructor
-	// }
 	public void testBug86829A() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -354,21 +384,26 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertEquals(1, ((ASTNode) decl).getLength());
 	}
 
-	// // the header
-	// class X {
-	// public:
-	//    operator int();
-	// };
-	// class Y {
-	// public:
-	//    operator X();
-	// };
+	private static final String[] _testBug86829B_data = new String[] { //
+			"""
+					 // the header
+					 class X {
+					 public:
+					    operator int();
+					 };
+					 class Y {
+					 public:
+					    operator X();
+					 };
+					""", //
+			"""
+					 #include "testBug86829B.h"
+					 void testfunc() {
+					 Y a;
+					 int c = X(a); // OK: a.operator X().operator int()
+					 }
+					""" };
 
-	// #include "testBug86829B.h"
-	// void testfunc() {
-	// Y a;
-	// int c = X(a); // OK: a.operator X().operator int()
-	// }
 	public void _testBug86829B() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -386,32 +421,37 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertEquals(1, ((ASTNode) decl).getLength());
 	}
 
-	// // the header
-	// extern int a; 				// declares
-	// extern const int c = 1; 		// defines
-	// struct S {int a; int b;}; 	// defines
-	// struct X { 					// defines
-	//    int x; 					// defines nonstatic data member
-	//    static int y; 			// declares static data member
-	//    X(): x(0) { } 			// defines a constructor of
-	// };
-	// enum E {up, down}; 			// defines
-	// namespace N {int d;} 		// defines
-	// namespace N1 = N; 			// defines
-	// int f(int);  				// declares
-	// extern X anotherX; 			// declares
+	private static final String[] testCPPSpecDeclsDefs_data = new String[] { //
+			"""
+					 // the header
+					 extern int a; 				// declares
+					 extern const int c = 1; 		// defines
+					 struct S {int a; int b;}; 	// defines
+					 struct X { 					// defines
+					    int x; 					// defines nonstatic data member
+					    static int y; 			// declares static data member
+					    X(): x(0) { } 			// defines a constructor of
+					 };
+					 enum E {up, down}; 			// defines
+					 namespace N {int d;} 		// defines
+					 namespace N1 = N; 			// defines
+					 int f(int);  				// declares
+					 extern X anotherX; 			// declares
+					""", //
+			"""
+					 #include "testCPPSpecDeclsDefs.h"
+					 int a; 						// defines
+					 int X::y = 1; 				// defines
+					 X anX; 						// defines variable, implicitly calls ctor
+					 extern const int c; 			// declares
+					 int f(int x) {return x+a;}   // defines
+					 struct S; 					// declares
+					 typedef int Int; 			// declares
+					 using N::d; 					// declares
+					 S s;
+					 Int lhs= s.a+s.b+up+down+anX+0;
+					""" };
 
-	// #include "testCPPSpecDeclsDefs.h"
-	// int a; 						// defines
-	// int X::y = 1; 				// defines
-	// X anX; 						// defines variable, implicitly calls ctor
-	// extern const int c; 			// declares
-	// int f(int x) {return x+a;}   // defines
-	// struct S; 					// declares
-	// typedef int Int; 			// declares
-	// using N::d; 					// declares
-	// S s;
-	// Int lhs= s.a+s.b+up+down+anX+0;
 	public void testCPPSpecDeclsDefs() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -557,12 +597,17 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertNode("Int", offset0, decl);
 	}
 
-	// // the header
-	// namespace N {int d;} 		// defines
+	private static final String[] testBug168533_data = new String[] { //
+			"""
+					 // the header
+					 namespace N {int d;} 		// defines
+					""", //
+			"""
+					 #include "testBug168533.h"
+					 using N::d; 					// declares
+					 int a= d;
+					""" };
 
-	// #include "testBug168533.h"
-	// using N::d; 					// declares
-	// int a= d;
 	public void testBug168533() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -582,23 +627,28 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertNode("d", offset0, decl);
 	}
 
-	// class Overflow {
-	// public:
-	//    Overflow(char,double,double);
-	// };
+	private static final String[] testBug95225_data = new String[] { //
+			"""
+					 class Overflow {
+					 public:
+					    Overflow(char,double,double);
+					 };
+					""", //
+			"""
+					 #include "testBug95225.h"
+					 void f(double x) {
+					    throw Overflow('+',x,3.45e107);
+					 }
+					 int foo() {
+					    try {
+					       f(1.2);
+					    }
+					    catch(Overflow& oo) {
+					 				// handle exceptions of type Overflow here
+					    }
+					 }
+					""" };
 
-	// #include "testBug95225.h"
-	// void f(double x) {
-	//    throw Overflow('+',x,3.45e107);
-	// }
-	// int foo() {
-	//    try {
-	//       f(1.2);
-	//    }
-	//    catch(Overflow& oo) {
-	// 				// handle exceptions of type Overflow here
-	//    }
-	// }
 	public void testBug95225() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -631,16 +681,21 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertNode("x", offset0, decl);
 	}
 
-	// struct A { }; // implicitly declared A::operator=
-	// struct B : A {
-	//    B& operator=(const B &);
-	// };
+	private static final String[] testBug95202_data = new String[] { //
+			"""
+					 struct A { }; // implicitly declared A::operator=
+					 struct B : A {
+					    B& operator=(const B &);
+					 };
+					""", //
+			"""
+					 #include "testBug95202.h"
+					 B& B::operator=(const B& s) {
+					    this->B::operator=(s); // wellformed
+					    return *this;
+					 }
+					""" };
 
-	// #include "testBug95202.h"
-	// B& B::operator=(const B& s) {
-	//    this->B::operator=(s); // wellformed
-	//    return *this;
-	// }
 	public void testBug95202() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -659,12 +714,17 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertNode("s", offset0, decl);
 	}
 
-	// extern int abc;
+	private static final String[] testBug101287_data = new String[] { //
+			"""
+					 extern int abc;
+					""", //
+			"""
+					 #include "testBug101287.h"
+					 int main(int argc, char **argv) {
+					    abc;
+					 }
+					""" };
 
-	// #include "testBug101287.h"
-	// int main(int argc, char **argv) {
-	//    abc;
-	// }
 	public void testBug101287() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -683,14 +743,19 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertNode("abc", offset0, decl);
 	}
 
-	// struct RTBindingEnd
-	// {
-	//    int index;
-	// };
+	private static final String[] testBug102258_data = new String[] { //
+			"""
+					 struct RTBindingEnd
+					 {
+					    int index;
+					 };
+					""", //
+			"""
+					 #include "testBug102258.h"
+					 void f(RTBindingEnd & end) {
+					 }
+					""" };
 
-	// #include "testBug102258.h"
-	// void f(RTBindingEnd & end) {
-	// }
 	public void testBug102258() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -709,16 +774,21 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertNode("RTBindingEnd", offset0, decl);
 	}
 
-	// namespace foo {
-	//    int g() {
-	//       return 0;
-	//    }
-	// }
+	private static final String[] testBug103323_data = new String[] { //
+			"""
+					 namespace foo {
+					    int g() {
+					       return 0;
+					    }
+					 }
+					""", //
+			"""
+					 #include "testBug103323.h"
+					 int f() {
+					    return foo::g();
+					 }
+					""" };
 
-	// #include "testBug103323.h"
-	// int f() {
-	//    return foo::g();
-	// }
 	public void testBug103323() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -739,16 +809,21 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		testSimple_Ctrl_G_Selection(file, offset1, 1, 1);
 	}
 
-	// typedef int TestTypeOne;
-	// typedef int TestTypeTwo;
+	private static final String[] testBug78354_data = new String[] { //
+			"""
+					 typedef int TestTypeOne;
+					 typedef int TestTypeTwo;
+					""", //
+			"""
+					 #include "testBug78354.h"
+					 int main()
+					 {
+					    TestTypeOne myFirstLink = 5;
+					    TestTypeTwo mySecondLink = 6;
+					    return 0;
+					 }
+					""" };
 
-	// #include "testBug78354.h"
-	// int main()
-	// {
-	//    TestTypeOne myFirstLink = 5;
-	//    TestTypeTwo mySecondLink = 6;
-	//    return 0;
-	// }
 	public void testBug78354() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -801,15 +876,20 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertNode("x", offset0, decl);
 	}
 
-	// class __attribute__((visibility("default"))) FooClass
-	// {
-	//    int foo();
-	// };
+	private static final String[] testBug108202_data = new String[] { //
+			"""
+					 class __attribute__((visibility("default"))) FooClass
+					 {
+					    int foo();
+					 };
+					""", //
+			"""
+					 #include "testBug108202.h"
+					 int FooClass::foo() {
+					    return 0;
+					 }
+					""" };
 
-	// #include "testBug108202.h"
-	// int FooClass::foo() {
-	//    return 0;
-	// }
 	public void testBug108202() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -828,15 +908,22 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertNode("foo", offset0, decl);
 	}
 
-	// void c();
+	private static final String[] testCNavigationInCppProject_bug183973_data = new String[] { //
+			"""
+					 void c();
+					""", //
+			"""
+					 #include "c.h"
+					 void c() {}
+					""", //
+			"""
+					 void cpp();
+					""", //
+			"""
+					 #include "cpp.h"
+					 void cpp() {}
+					""" };
 
-	// #include "c.h"
-	// void c() {}
-
-	// void cpp();
-
-	// #include "cpp.h"
-	// void cpp() {}
 	public void testCNavigationInCppProject_bug183973() throws Exception {
 		StringBuilder[] buffers = getContents(4);
 		String hccode = buffers[0].toString();
@@ -869,14 +956,19 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertNode("c", offset0, decl);
 	}
 
-	// typedef struct {
-	//    int a;
-	// } usertype;
-	// void func(usertype t);
+	private static final String[] testFuncWithTypedefForAnonymousStruct_190730_data = new String[] { //
+			"""
+					 typedef struct {
+					    int a;
+					 } usertype;
+					 void func(usertype t);
+					""", //
+			"""
+					 #include "testBug190730.h"
+					 void func(usertype t) {
+					 }
+					""" };
 
-	// #include "testBug190730.h"
-	// void func(usertype t) {
-	// }
 	public void testFuncWithTypedefForAnonymousStruct_190730() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -895,14 +987,19 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertNode("func", offset0, decl);
 	}
 
-	// typedef enum {
-	//    int eitem
-	// } userEnum;
-	// void func(userEnum t);
+	private static final String[] testFuncWithTypedefForAnonymousEnum_190730_data = new String[] { //
+			"""
+					 typedef enum {
+					    int eitem
+					 } userEnum;
+					 void func(userEnum t);
+					""", //
+			"""
+					 #include "testBug190730_2.h"
+					 void func(userEnum t) {
+					 }
+					""" };
 
-	// #include "testBug190730_2.h"
-	// void func(userEnum t) {
-	// }
 	public void testFuncWithTypedefForAnonymousEnum_190730() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -921,16 +1018,21 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertNode("func", offset0, decl);
 	}
 
-	//    #define MY_MACRO 0xDEADBEEF
-	//    #define MY_FUNC() 00
-	//    #define MY_PAR( aRef );
+	private static final String[] testMacroNavigation_data = new String[] { //
+			"""
+					    #define MY_MACRO 0xDEADBEEF
+					    #define MY_FUNC() 00
+					    #define MY_PAR( aRef );
+					""", //
+			"""
+					  #include "macrodef.h"
+						int basictest(void){
+						   int tester = MY_MACRO;  //OK: F3 works
+						   int xx= MY_FUNC();
+					     MY_PAR(0);
+					  }
+					""" };
 
-	//  #include "macrodef.h"
-	//	int basictest(void){
-	//	   int tester = MY_MACRO;  //OK: F3 works
-	//	   int xx= MY_FUNC();
-	//     MY_PAR(0);
-	//  }
 	public void testMacroNavigation() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -957,15 +1059,20 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertNode("MY_PAR", offset0, decl);
 	}
 
-	//  #define MY_MACRO 0xDEADBEEF
-	//  #define MY_PAR( aRef ) aRef;
-	//  int gvar;
+	private static final String[] testMacroNavigation_Bug208300_data = new String[] { //
+			"""
+					  #define MY_MACRO 0xDEADBEEF
+					  #define MY_PAR( aRef ) aRef;
+					  int gvar;
+					""", //
+			"""
+					  #include "macrodef.h"
+						int basictest(void){
+						   int tester = MY_PAR(MY_MACRO);
+					     tester= MY_PAR(gvar);
+					  }
+					""" };
 
-	//  #include "macrodef.h"
-	//	int basictest(void){
-	//	   int tester = MY_PAR(MY_MACRO);
-	//     tester= MY_PAR(gvar);
-	//  }
 	public void testMacroNavigation_Bug208300() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -992,9 +1099,14 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertNode("gvar", offset0, decl);
 	}
 
-	//	#define MYMACRO
+	private static final String[] testUndef_312399_data = new String[] { //
+			"""
+						#define MYMACRO
+					""", //
+			"""
+						#undef MYMACRO
+					""" };
 
-	//	#undef MYMACRO
 	public void testUndef_312399() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -1010,9 +1122,14 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertEquals("MYMACRO".length(), ((ASTNode) target).getLength());
 	}
 
-	//  int wurscht;
+	private static final String[] testIncludeNavigation_data = new String[] { //
+			"""
+					  int wurscht;
+					""", //
+			"""
+					  #include "aheader.h"
+					""" };
 
-	//  #include "aheader.h"
 	public void testIncludeNavigation() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -1030,15 +1147,20 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertEquals("aheader.h", ((FileEditorInput) input).getFile().getName());
 	}
 
-	// void cfunc();
-	// void cxcpp() {
-	//    cfunc();
-	// }
+	private static final String[] testNavigationCppCallsC_data = new String[] { //
+			"""
+					 void cfunc();
+					 void cxcpp() {
+					    cfunc();
+					 }
+					""", //
+			"""
+					 extern "C" void cxcpp();
+					 void cppfunc() {
+					    cxcpp();
+					 }
+					""" };
 
-	// extern "C" void cxcpp();
-	// void cppfunc() {
-	//    cxcpp();
-	// }
 	public void testNavigationCppCallsC() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String ccode = buffers[0].toString();
@@ -1068,15 +1190,20 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertEquals("s.cpp", ((FileEditorInput) input).getFile().getName());
 	}
 
-	// void cxcpp();
-	// void cfunc() {
-	//    cxcpp();
-	// }
+	private static final String[] testNavigationCCallsCpp_data = new String[] { //
+			"""
+					 void cxcpp();
+					 void cfunc() {
+					    cxcpp();
+					 }
+					""", //
+			"""
+					 void cppfunc() {}
+					 extern "C" {void cxcpp() {
+					    cppfunc();
+					 }}
+					""" };
 
-	// void cppfunc() {}
-	// extern "C" {void cxcpp() {
-	//    cppfunc();
-	// }}
 	public void testNavigationCCallsCpp() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String ccode = buffers[0].toString();
@@ -1106,12 +1233,15 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertEquals("s.c", ((FileEditorInput) input).getFile().getName());
 	}
 
-	//    #define ADD_TEXT(txt1,txt2) txt1" "txt2
-	//    #define ADD(a,b) (a + b)
-	//    void main(void) {
-	//    #if defined(ADD_TEXT) && defined(ADD)
-	//    #endif
-	//    }
+	private static final String testNavigationInDefinedExpression_215906_data = """
+			    #define ADD_TEXT(txt1,txt2) txt1" "txt2
+			    #define ADD(a,b) (a + b)
+			    void main(void) {
+			    #if defined(ADD_TEXT) && defined(ADD)
+			    #endif
+			    }
+			""";
+
 	public void testNavigationInDefinedExpression_215906() throws Exception {
 		StringBuilder[] buffers = getContents(1);
 		String code = buffers[0].toString();
@@ -1131,18 +1261,21 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertNode("ADD", offset1, decl);
 	}
 
-	//  struct X {
-	//		int operator +(X);
-	//      int operator [](int);
-	//		~X();
-	//	};
-	//
-	//	int test(X x) {
-	//		x + x;
-	//		x[6];
-	//		X* xx = new X();
-	//		delete xx;
-	//	}
+	private static final String testNavigationToImplicitNames_data = """
+			  struct X {
+					int operator +(X);
+			      int operator [](int);
+					~X();
+				};
+
+				int test(X x) {
+					x + x;
+					x[6];
+					X* xx = new X();
+					delete xx;
+				}
+			""";
+
 	public void testNavigationToImplicitNames() throws Exception {
 		StringBuilder[] buffers = getContents(1);
 		String code = buffers[0].toString();
@@ -1172,17 +1305,22 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertNode("~X", offset1, decl);
 	}
 
-	// template<typename T>
-	// class C {
-	// public:
-	//    T operator+(int);
-	// };
+	private static final String[] testBug272744_data = new String[] { //
+			"""
+					 template<typename T>
+					 class C {
+					 public:
+					    T operator+(int);
+					 };
+					""", //
+			"""
+					 #include "test.h"
+					 void main() {
+					   C<char> a;
+					   a + 2;
+					 }
+					""" };
 
-	// #include "test.h"
-	// void main() {
-	//   C<char> a;
-	//   a + 2;
-	// }
 	public void testBug272744() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -1200,11 +1338,14 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertEquals(9, ((ASTNode) def).getLength());
 	}
 
-	//    void  test(ABC* p);
-	//    void  test(ABC* q) {}
-	//    void call_test(){
-	//    	test(0);
-	//    }
+	private static final String testBug305487_data = """
+			    void  test(ABC* p);
+			    void  test(ABC* q) {}
+			    void call_test(){
+			    	test(0);
+			    }
+			""";
+
 	public void testBug305487() throws Exception {
 		String code = getAboveComment();
 		IFile file = importFile("testBug305487.cpp", code);
@@ -1215,20 +1356,25 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertTrue(def instanceof IASTName);
 	}
 
-	//	struct A {
-	//	  A();
-	//	  A(int x);
-	//	};
+	private static final String[] testImplicitConstructorCall_248855_data = new String[] { //
+			"""
+						struct A {
+						  A();
+						  A(int x);
+						};
+					""", //
+			"""
+						#include "testImplicitConstructorCall_248855.h"
+						void func() {
+						  A a1;
+						  A a2(5);
+						}
+						struct B {
+						  B() : a3(1) {}
+						  A a3;
+						};
+					""" };
 
-	//	#include "testImplicitConstructorCall_248855.h"
-	//	void func() {
-	//	  A a1;
-	//	  A a2(5);
-	//	}
-	//	struct B {
-	//	  B() : a3(1) {}
-	//	  A a3;
-	//	};
 	public void testImplicitConstructorCall_248855() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -1257,16 +1403,21 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		}
 	}
 
-	// namespace ns {
-	// void func();
-	// }
+	private static final String[] testBug380197_data = new String[] { //
+			"""
+					 namespace ns {
+					 void func();
+					 }
+					""", //
+			"""
+					 #include "test.h"
+					 using ns::func;
 
-	// #include "test.h"
-	// using ns::func;
-	//
-	// void test() {
-	//   func();
-	// }
+					 void test() {
+					   func();
+					 }
+					""" };
+
 	public void testBug380197() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String hcode = buffers[0].toString();
@@ -1285,7 +1436,10 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertEquals(hoffset, location.getNodeOffset());
 	}
 
-	//	int waldo(int a, decltype(a) b);
+	private static final String testFunctionParameterReferencingPreviousParameter_432703_data = """
+				int waldo(int a, decltype(a) b);
+			""";
+
 	public void testFunctionParameterReferencingPreviousParameter_432703() throws Exception {
 		String code = getAboveComment();
 		IFile file = importFile("test.cpp", code);
@@ -1296,12 +1450,18 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertTrue(def instanceof IASTName);
 	}
 
-	//  #define WALDO 42
+	private static final String[] testTwoMacrosWithSameName_440940_data = new String[] { //
+			"""
+					  #define WALDO 42
+					""", //
+			"""
+					  #define WALDO 98
+					""", //
+			"""
+					  #include "a.hpp"
+					  int x = WALDO;
+					""" };
 
-	//  #define WALDO 98
-
-	//  #include "a.hpp"
-	//  int x = WALDO;
 	public void testTwoMacrosWithSameName_440940() throws Exception {
 		StringBuilder[] buffers = getContents(3);
 		String aHpp = buffers[0].toString();
@@ -1320,15 +1480,18 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertTrue(expansion.contains("42"));
 	}
 
-	//    #define DEFINE_FUNC(...) void foo() { __VA_ARGS__ }
-	//    struct Waldo {
-	//        void find();
-	//    };
-	//    DEFINE_FUNC
-	//    (
-	//        Waldo waldo;
-	//        waldo.find();
-	//    )
+	private static final String testDeclarationInMacroArgment_509733_data = """
+			    #define DEFINE_FUNC(...) void foo() { __VA_ARGS__ }
+			    struct Waldo {
+			        void find();
+			    };
+			    DEFINE_FUNC
+			    (
+			        Waldo waldo;
+			        waldo.find();
+			    )
+			""";
+
 	public void testDeclarationInMacroArgment_509733() throws Exception {
 		String code = getAboveComment();
 		IFile file = importFile("test.cpp", code);
@@ -1339,12 +1502,17 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertTrue(def instanceof IASTName);
 	}
 
-	//	class Waldo {
-	//	    void find();
-	//	};
+	private static final String[] testNavigationToDefinitionWithWrongSignature_525739_data = new String[] { //
+			"""
+						class Waldo {
+						    void find();
+						};
+					""", //
+			"""
+						#include "test.hpp"
+						int Waldo::find() {}
+					""" };
 
-	//	#include "test.hpp"
-	//	int Waldo::find() {}
 	public void testNavigationToDefinitionWithWrongSignature_525739() throws Exception {
 		StringBuilder[] buffers = getContents(3);
 		String hpp = buffers[0].toString();
@@ -1359,13 +1527,18 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertEquals(IASTNameOwner.r_definition, ((IASTName) target).getRoleOfName(false));
 	}
 
-	//	class Waldo {
-	//	    void find();
-	//	};
+	private static final String[] testNavigationPrefersCorrectDefinition_525739_data = new String[] { //
+			"""
+						class Waldo {
+						    void find();
+						};
+					""", //
+			"""
+						#include "test.hpp"
+						void Waldo::find() {}
+						int Waldo::find() {}
+					""" };
 
-	//	#include "test.hpp"
-	//	void Waldo::find() {}
-	//	int Waldo::find() {}
 	public void testNavigationPrefersCorrectDefinition_525739() throws Exception {
 		StringBuilder[] buffers = getContents(3);
 		String hpp = buffers[0].toString();
@@ -1381,17 +1554,22 @@ public class CPPSelectionIndexerTests extends BaseSelectionTestsIndexer {
 		assertEquals(IASTNameOwner.r_definition, ((IASTName) target).getRoleOfName(false));
 	}
 
-	//	template <typename E>
-	//	struct Node {
-	//		Node * next;
-	//		E value;
-	//	};
-	//	Node<int> head{nullptr, 42};
-	//	auto [h, v] = head;
+	private static final String[] testNavigationToStructuredBinding_522200_data = new String[] { //
+			"""
+						template <typename E>
+						struct Node {
+							Node * next;
+							E value;
+						};
+						Node<int> head{nullptr, 42};
+						auto [h, v] = head;
+					""", //
+			"""
+						#include "SBTestHeader.hpp"
+						auto myH = h;
+						auto myV = v;
+					""" };
 
-	//	#include "SBTestHeader.hpp"
-	//	auto myH = h;
-	//	auto myV = v;
 	public void testNavigationToStructuredBinding_522200() throws Exception {
 		StringBuilder[] buffers = getContents(2);
 		String header = buffers[0].toString();

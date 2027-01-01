@@ -395,11 +395,14 @@ public class GCCCompleteParseExtensionsTest extends AST2TestBase {
 		parseGPP(code);
 	}
 
-	// typedef int size_t;  // will be defined in <stddef.h>
-	// struct S {int m;};
-	// void test() {
-	//    int a= __builtin_offsetof(struct S, m);
-	// };
+	private static final String test__builtinOffsetof_Bug265001_data = """
+			 typedef int size_t;  // will be defined in <stddef.h>
+			 struct S {int m;};
+			 void test() {
+			    int a= __builtin_offsetof(struct S, m);
+			 };
+			""";
+
 	@Test
 	public void test__builtinOffsetof_Bug265001() throws Exception {
 		// gcc with __GNUC__ >= 4 defines:
@@ -410,10 +413,13 @@ public class GCCCompleteParseExtensionsTest extends AST2TestBase {
 		parseGPP(code);
 	}
 
-	// typedef struct S {int m;} T;
-	// void test() {
-	//    int a= __offsetof__(1);
-	// };
+	private static final String test__offsetof__Bug265001_data = """
+			 typedef struct S {int m;} T;
+			 void test() {
+			    int a= __offsetof__(1);
+			 };
+			""";
+
 	@Test
 	public void test__offsetof__Bug265001() throws Exception {
 		// gcc with __GNUC__ < 4 defines:
@@ -424,32 +430,38 @@ public class GCCCompleteParseExtensionsTest extends AST2TestBase {
 		parseGPP(getAboveComment());
 	}
 
-	//	void test(){
-	//		bool b;
-	//		b= __has_nothrow_assign (int);
-	//		b= __has_nothrow_copy (int);
-	//		b= __has_nothrow_constructor (int);
-	//		b= __has_trivial_assign (int);
-	//		b= __has_trivial_copy (int);
-	//		b= __has_trivial_constructor (int);
-	//		b= __has_trivial_destructor (int);
-	//		b= __has_virtual_destructor (int);
-	//		b= __is_abstract (int);
-	//		b= __is_base_of (char, int);
-	//		b= __is_class (int);
-	//		b= __is_empty (int);
-	//		b= __is_enum (int);
-	//		b= __is_pod (int);
-	//		b= __is_polymorphic (int);
-	//		b= __is_union (int);
-	//	}
+	private static final String testTypeTraits_Bug342683_data = """
+				void test(){
+					bool b;
+					b= __has_nothrow_assign (int);
+					b= __has_nothrow_copy (int);
+					b= __has_nothrow_constructor (int);
+					b= __has_trivial_assign (int);
+					b= __has_trivial_copy (int);
+					b= __has_trivial_constructor (int);
+					b= __has_trivial_destructor (int);
+					b= __has_virtual_destructor (int);
+					b= __is_abstract (int);
+					b= __is_base_of (char, int);
+					b= __is_class (int);
+					b= __is_empty (int);
+					b= __is_enum (int);
+					b= __is_pod (int);
+					b= __is_polymorphic (int);
+					b= __is_union (int);
+				}
+			""";
+
 	@Test
 	public void testTypeTraits_Bug342683() throws Exception {
 		parseGPP(getAboveComment());
 	}
 
-	// __int128 a;
-	// unsigned __int128 b;
+	private static final String test__int128_data = """
+			 __int128 a;
+			 unsigned __int128 b;
+			""";
+
 	@Test
 	public void test__int128() throws Exception {
 		String code = getAboveComment();
@@ -457,7 +469,10 @@ public class GCCCompleteParseExtensionsTest extends AST2TestBase {
 		parseGPP(code);
 	}
 
-	// __float128 f;
+	private static final String test__float128_data = """
+			 __float128 f;
+			""";
+
 	@Test
 	public void test__float128() throws Exception {
 		String code = getAboveComment();
@@ -465,7 +480,10 @@ public class GCCCompleteParseExtensionsTest extends AST2TestBase {
 		parseGPP(code);
 	}
 
-	// _Decimal32 x;
+	private static final String test_Decimal32_data = """
+			 _Decimal32 x;
+			""";
+
 	@Test
 	public void test_Decimal32() throws Exception {
 		String code = getAboveComment();
@@ -473,7 +491,10 @@ public class GCCCompleteParseExtensionsTest extends AST2TestBase {
 		parseGPP(code);
 	}
 
-	// _Decimal64 x;
+	private static final String test_Decimal64_data = """
+			 _Decimal64 x;
+			""";
+
 	@Test
 	public void test_Decimal64() throws Exception {
 		String code = getAboveComment();
@@ -481,7 +502,10 @@ public class GCCCompleteParseExtensionsTest extends AST2TestBase {
 		parseGPP(code);
 	}
 
-	// _Decimal128 x;
+	private static final String test_Decimal128_data = """
+			 _Decimal128 x;
+			""";
+
 	@Test
 	public void test_Decimal128() throws Exception {
 		String code = getAboveComment();
@@ -489,8 +513,11 @@ public class GCCCompleteParseExtensionsTest extends AST2TestBase {
 		parseGPP(code);
 	}
 
-	//	struct waldo {
-	//	} __attribute__((__aligned__((1))));
+	private static final String test__attribute__aligned_bug400204_data = """
+				struct waldo {
+				} __attribute__((__aligned__((1))));
+			""";
+
 	@Test
 	public void test__attribute__aligned_bug400204() throws Exception {
 		String code = getAboveComment();
@@ -498,9 +525,12 @@ public class GCCCompleteParseExtensionsTest extends AST2TestBase {
 		parseGPP(code);
 	}
 
-	// void test() {
-	//   !__builtin_add_overflow_p(1,2,3);
-	// }
+	private static final String testIntegerOverflowBuiltin_bug271_data = """
+			 void test() {
+			   !__builtin_add_overflow_p(1,2,3);
+			 }
+			""";
+
 	@Test
 	public void testIntegerOverflowBuiltin_bug271() throws Exception {
 		String code = getAboveComment();

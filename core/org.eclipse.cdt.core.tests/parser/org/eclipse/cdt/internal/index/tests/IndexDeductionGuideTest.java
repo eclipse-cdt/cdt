@@ -42,31 +42,36 @@ public abstract class IndexDeductionGuideTest extends IndexBindingResolutionTest
 		}
 	}
 
-	//  template<typename T> struct S {
-	//    template<typename U> S(S<U> s) : value(s.value) {}
-	//    S(T v) : value(v) {}
-	//    T value;
-	//  };
-	//
-	//  //template<typename T> S(T t) -> S<double>;
-	//  template<typename T> S(char) -> S<char>; // invalid candidate, T cannot be deduced
-	//  S(int) -> S<double>;
+	private static final String[] testDeductionGuideBasicHeader_data = new String[] { //
+			"""
+					  template<typename T> struct S {
+					    template<typename U> S(S<U> s) : value(s.value) {}
+					    S(T v) : value(v) {}
+					    T value;
+					  };
 
-	//  void f() {
-	//    auto dchar = S('1').value;
-	//    auto dint = S(1).value;
-	//    double dv = S<double>(1).value;
-	//    int iv = S(1).value;
-	//
-	//    auto sdouble = S<double>();
-	//    auto ddouble = S(1);
-	//
-	//    S copy = ddouble;
-	//    S init{ddouble};
-	//    S convert(ddouble);
-	//  }
-	//
-	//  constexpr size_t value = sizeof(ddouble.value);
+					  //template<typename T> S(T t) -> S<double>;
+					  template<typename T> S(char) -> S<char>; // invalid candidate, T cannot be deduced
+					  S(int) -> S<double>;
+					""", //
+			"""
+					  void f() {
+					    auto dchar = S('1').value;
+					    auto dint = S(1).value;
+					    double dv = S<double>(1).value;
+					    int iv = S(1).value;
+
+					    auto sdouble = S<double>();
+					    auto ddouble = S(1);
+
+					    S copy = ddouble;
+					    S init{ddouble};
+					    S convert(ddouble);
+					  }
+
+					  constexpr size_t value = sizeof(ddouble.value);
+					""" };
+
 	@Test
 	public void testDeductionGuideBasicHeader() throws Exception {
 		assertType(getBindingFromASTName("dchar = S", 5), char_);
@@ -84,39 +89,44 @@ public abstract class IndexDeductionGuideTest extends IndexBindingResolutionTest
 		assertType(getBindingFromASTName("convert(", 7), varDouble.getType());
 	}
 
-	//	#pragma once
-	//
-	//	namespace test
-	//	{
-	//	typedef double result_t;
-	//	template<typename _Tp = void> struct Dependent;
-	//	}
-	//
-	//	template<typename _Key, typename _Equal> struct Intermediate
-	//	{
-	//	public:
-	//	    typedef test::result_t result_type;
-	//	};
-	//
-	//	template<typename _Key, typename _Dependent = test::Dependent<_Key>>
-	//	class Base {
-	//	    typedef Intermediate<_Key, _Dependent> _Intermediate;
-	//
-	//	public:
-	//	    typedef typename _Intermediate::result_type result_type;
-	//	};
+	private static final String[] testDeductionGuideTemplateIssue438_data = new String[] { //
+			"""
+						#pragma once
 
-	//	using BaseType = Base<int>::result_type; // test marker
-	//
-	//	namespace test_std_alternative {
-	//	template<typename A, typename B>
-	//	class Unrelated;
-	//
-	//	  using namespace test;
-	//	  template<typename _KeyInUnrelated>
-	//	  Unrelated(_KeyInUnrelated)
-	//	    -> Unrelated<_KeyInUnrelated, Dependent<_KeyInUnrelated>>;
-	//	}
+						namespace test
+						{
+						typedef double result_t;
+						template<typename _Tp = void> struct Dependent;
+						}
+
+						template<typename _Key, typename _Equal> struct Intermediate
+						{
+						public:
+						    typedef test::result_t result_type;
+						};
+
+						template<typename _Key, typename _Dependent = test::Dependent<_Key>>
+						class Base {
+						    typedef Intermediate<_Key, _Dependent> _Intermediate;
+
+						public:
+						    typedef typename _Intermediate::result_type result_type;
+						};
+					""", //
+			"""
+						using BaseType = Base<int>::result_type; // test marker
+
+						namespace test_std_alternative {
+						template<typename A, typename B>
+						class Unrelated;
+
+						  using namespace test;
+						  template<typename _KeyInUnrelated>
+						  Unrelated(_KeyInUnrelated)
+						    -> Unrelated<_KeyInUnrelated, Dependent<_KeyInUnrelated>>;
+						}
+					""" };
+
 	@Test
 	public void testDeductionGuideTemplateIssue438() throws Exception {
 		getBindingFromASTName("Base<int>::result_type; // test marker", 22);

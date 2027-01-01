@@ -69,19 +69,24 @@ public class DefinitionFinderTest extends RefactoringTestBase {
 		return new DummyRefactoring(getSelectedTranslationUnit(), getSelection(), getCProject());
 	}
 
-	//A.h
-	//#ifndef A_H_
-	//#define A_H_
-	//
-	//void foo();
-	//
-	//#endif /*A_H_*/
+	private static final String[] testFindFunctionDefinition_data = new String[] { //
+			"""
+					A.h
+					#ifndef A_H_
+					#define A_H_
 
-	//A.cpp
-	//#include "A.h"
-	//
-	//void foo() {
-	//}
+					void foo();
+
+					#endif /*A_H_*/
+					""", //
+			"""
+					A.cpp
+					#include "A.h"
+
+					void foo() {
+					}
+					""" };
+
 	public void testFindFunctionDefinition() throws Exception {
 		CRefactoringContext refactoringContext = new CRefactoringContext(createRefactoring());
 		try {

@@ -34,52 +34,72 @@ public class CommentCheckerLineTests extends CheckerTestCase {
 		return true;
 	}
 
-	//	void foo() {
-	//	  return; // error
-	//	}
+	private static final String testLineComment_data = """
+				void foo() {
+				  return; // error
+				}
+			""";
+
 	@Test
 	public void testLineComment() throws Exception {
 		checkSampleAboveC();
 	}
 
-	//	void foo() {
-	//	  return;
-	//	}
+	private static final String testNoLineComment_data = """
+				void foo() {
+				  return;
+				}
+			""";
+
 	@Test
 	public void testNoLineComment() throws Exception {
 		checkSampleAboveC();
 	}
 
-	//	char * foo() {
-	//	  return "// this is a string";
-	//	}
+	private static final String testNoLineCommentInString_data = """
+				char * foo() {
+				  return "// this is a string";
+				}
+			""";
+
 	@Test
 	public void testNoLineCommentInString() throws Exception {
 		checkSampleAboveC();
 	}
 
-	//	void foo() {
-	//	  return; // not an error in c++
-	//	}
+	private static final String testLineCommentCpp_data = """
+				void foo() {
+				  return; // not an error in c++
+				}
+			""";
+
 	@Test
 	public void testLineCommentCpp() throws Exception {
 		checkSampleAboveCpp();
 	}
 
-	//	#define AAA // error even in prepro
+	private static final String testLineCommentInPrepro_data = """
+				#define AAA // error even in prepro
+			""";
+
 	@Test
 	public void testLineCommentInPrepro() throws Exception {
 		checkSampleAboveC();
 	}
 
-	// @file:test.h
-	// int foo();// error too
+	private static final String[] testHeader_data = new String[] { //
+			"""
+					 @file:test.h
+					 int foo();// error too
+					""", //
+			"""
+					 @file:test.c
+					 #include "test.h"
+					 int bar() {
+					    foo();
+					 }
+					""" };
 
-	// @file:test.c
-	// #include "test.h"
-	// int bar() {
-	//    foo();
-	// }
 	public void testHeader() throws Exception {
 		loadcode(getContents(2));
 		runOnProject();

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?fileVersion 3.0.0?>
+
+<ManagedProjectBuildInfo>
+<project id="preAndPostBuildSteps.cdt.managedbuild.target.gnu30.exe.1224368052" name="MBS30TargetName.gnu.exe" projectType="cdt.managedbuild.target.gnu30.exe">
+<configuration artifactName="preAndPostBuildSteps" cleanCommand="rm -rf" errorParsers="org.eclipse.cdt.core.MakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser" id="cdt.managedbuild.config.testgnu30.exe.debug.2126872023" name="MBS30ConfigName.Dbg" parent="cdt.managedbuild.config.testgnu30.exe.debug" postannouncebuildStep="Post-announce Build Step" postbuildStep="echo 'executing Post-Build Step'" preannouncebuildStep="Pre-announce Build Step" prebuildStep="echo 'executing Pre-Build Step'">
+<toolChain id="cdt.managedbuild.toolchain.testgnu30.exe.debug.830684337" name="MBS30ToolChainName.Dbg" superClass="cdt.managedbuild.toolchain.testgnu30.exe.debug">
+<tool id="cdt.managedbuild.tool.testgnu30.c.compiler.exe.debug.917566476" name="MBS30.compiler.gnu.c" superClass="cdt.managedbuild.tool.testgnu30.c.compiler.exe.debug"/>
+<tool id="cdt.managedbuild.tool.testgnu30.cpp.compiler.exe.debug.2078526531" name="MBS30.compiler.gnu.cpp" superClass="cdt.managedbuild.tool.testgnu30.cpp.compiler.exe.debug"/>
+<tool id="cdt.managedbuild.tool.testgnu30.c.linker.exe.debug.1263025349" name="MBS30.linker.gnu.c" superClass="cdt.managedbuild.tool.testgnu30.c.linker.exe.debug"/>
+<tool id="cdt.managedbuild.tool.testgnu30.cpp.linker.exe.debug.1750412738" name="MBS30.linker.gnu.cpp" superClass="cdt.managedbuild.tool.testgnu30.cpp.linker.exe.debug"/>
+</toolChain>
+</configuration>
+<configuration artifactName="preAndPostBuildSteps" cleanCommand="rm -rf" errorParsers="org.eclipse.cdt.core.MakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser" id="cdt.managedbuild.config.testgnu30.exe.release.740118396" name="MBS30ConfigName.Rel" parent="cdt.managedbuild.config.testgnu30.exe.release">
+<toolChain id="cdt.managedbuild.toolchain.testgnu30.exe.release.1174674234" name="MBS30ToolChainName.Rel" superClass="cdt.managedbuild.toolchain.testgnu30.exe.release">
+<tool id="cdt.managedbuild.tool.testgnu30.c.compiler.exe.release.139249764" name="MBS30.compiler.gnu.c" superClass="cdt.managedbuild.tool.testgnu30.c.compiler.exe.release"/>
+<tool id="cdt.managedbuild.tool.testgnu30.cpp.compiler.exe.release.1785777809" name="MBS30.compiler.gnu.cpp" superClass="cdt.managedbuild.tool.testgnu30.cpp.compiler.exe.release"/>
+<tool id="cdt.managedbuild.tool.testgnu30.c.linker.exe.release.796034658" name="MBS30.linker.gnu.c" superClass="cdt.managedbuild.tool.testgnu30.c.linker.exe.release"/>
+<tool id="cdt.managedbuild.tool.testgnu30.cpp.linker.exe.release.623174096" name="MBS30.linker.gnu.cpp" superClass="cdt.managedbuild.tool.testgnu30.cpp.linker.exe.release"/>
+</toolChain>
+</configuration>
+</project>
+</ManagedProjectBuildInfo>

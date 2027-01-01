@@ -44,9 +44,14 @@ public abstract class IndexCPPVariableTemplateResolutionTest extends IndexBindin
 		setStrategy(new ReferencedProject(true));
 	}
 
-	// template<typename T> constexpr T pi = T(3);
+	private static final String[] testVariableTemplateReference_data = new String[] { //
+			"""
+					 template<typename T> constexpr T pi = T(3);
+					""", //
+			"""
+					 int f(){ return pi<int>; };
+					""" };
 
-	// int f(){ return pi<int>; };
 	@Test
 	public void testVariableTemplateReference() {
 		checkBindings();
@@ -56,11 +61,16 @@ public abstract class IndexCPPVariableTemplateResolutionTest extends IndexBindin
 		assertEquals(pi, piOfInt.getSpecializedBinding());
 	}
 
-	// struct S {
-	//   template<typename T> static constexpr T pi = T(3);
-	// };
+	private static final String[] testFieldTemplateReference_data = new String[] { //
+			"""
+					 struct S {
+					   template<typename T> static constexpr T pi = T(3);
+					 };
+					""", //
+			"""
+					 int f(){ return S::pi<int>; };
+					""" };
 
-	// int f(){ return S::pi<int>; };
 	@Test
 	public void testFieldTemplateReference() {
 		checkBindings();
@@ -70,10 +80,15 @@ public abstract class IndexCPPVariableTemplateResolutionTest extends IndexBindin
 		assertEquals(pi, piOfInt.getSpecializedBinding());
 	}
 
-	// template<typename T> constexpr T pi = T(3);
-	// template constexpr int pi<int>;
+	private static final String[] testExplicitVariableInstance_data = new String[] { //
+			"""
+					 template<typename T> constexpr T pi = T(3);
+					 template constexpr int pi<int>;
+					""", //
+			"""
+					 int f(){ return pi<int>; }
+					""" };
 
-	// int f(){ return pi<int>; }
 	@Test
 	public void testExplicitVariableInstance() {
 		checkBindings();
@@ -84,12 +99,17 @@ public abstract class IndexCPPVariableTemplateResolutionTest extends IndexBindin
 		assertEquals(pi, piOfInt.getSpecializedBinding());
 	}
 
-	// struct S {
-	//   template<typename T> static constexpr T pi = T(3);
-	// };
-	// template constexpr double S::pi<double>;
+	private static final String[] testExplicitFieldInstance_data = new String[] { //
+			"""
+					 struct S {
+					   template<typename T> static constexpr T pi = T(3);
+					 };
+					 template constexpr double S::pi<double>;
+					""", //
+			"""
+					 double f(){ return S::pi<double>; }
+					""" };
 
-	// double f(){ return S::pi<double>; }
 	@Test
 	public void testExplicitFieldInstance() {
 		checkBindings();
@@ -100,10 +120,15 @@ public abstract class IndexCPPVariableTemplateResolutionTest extends IndexBindin
 		assertEquals(pi, piOfDouble.getSpecializedBinding());
 	}
 
-	// template<typename T> constexpr T pi = T(3);
-	// template<> constexpr int pi<int> = 4;
+	private static final String[] testVariableSpecialization_data = new String[] { //
+			"""
+					 template<typename T> constexpr T pi = T(3);
+					 template<> constexpr int pi<int> = 4;
+					""", //
+			"""
+					 int f(){ return pi<int>; }
+					""" };
 
-	// int f(){ return pi<int>; }
 	@Test
 	public void testVariableSpecialization() {
 		checkBindings();
@@ -114,12 +139,17 @@ public abstract class IndexCPPVariableTemplateResolutionTest extends IndexBindin
 		assertEquals(pi, piOfInt.getSpecializedBinding());
 	}
 
-	// struct S {
-	//   template<typename T> static constexpr T pi = T(3);
-	// };
-	// template<> constexpr double S::pi<double> = 4;
+	private static final String[] testFieldSpecialization_data = new String[] { //
+			"""
+					 struct S {
+					   template<typename T> static constexpr T pi = T(3);
+					 };
+					 template<> constexpr double S::pi<double> = 4;
+					""", //
+			"""
+					 double f(){ return S::pi<double>; }
+					""" };
 
-	// double f(){ return S::pi<double>; }
 	@Test
 	public void testFieldSpecialization() {
 		checkBindings();
@@ -130,11 +160,16 @@ public abstract class IndexCPPVariableTemplateResolutionTest extends IndexBindin
 		assertEquals(pi, piOfDouble.getSpecializedBinding());
 	}
 
-	// struct S {
-	//   template<typename T> static constexpr T pi = T(3);
-	// };
+	private static final String[] testFieldSpecializationInRef_data = new String[] { //
+			"""
+					 struct S {
+					   template<typename T> static constexpr T pi = T(3);
+					 };
+					""", //
+			"""
+					 template<> constexpr double S::pi<double> = 4;
+					""" };
 
-	// template<> constexpr double S::pi<double> = 4;
 	@Test
 	public void testFieldSpecializationInRef() {
 		checkBindings();
@@ -142,10 +177,15 @@ public abstract class IndexCPPVariableTemplateResolutionTest extends IndexBindin
 				ICPPField.class);
 	}
 
-	// template<typename T, int I> T c = T(I);
-	// template<int I> float c<float, I> = float(I);
+	private static final String[] testVariableTemplatePartialSpecialization_data = new String[] { //
+			"""
+					 template<typename T, int I> T c = T(I);
+					 template<int I> float c<float, I> = float(I);
+					""", //
+			"""
+					 float f() { return c<float, 100>; }
+					""" };
 
-	// float f() { return c<float, 100>; }
 	@Test
 	public void testVariableTemplatePartialSpecialization() {
 		checkBindings();
@@ -160,10 +200,15 @@ public abstract class IndexCPPVariableTemplateResolutionTest extends IndexBindin
 				((ICPPVariableTemplatePartialSpecialization) cOfFloat.getSpecializedBinding()).getPrimaryTemplate());
 	}
 
-	// template<typename T> T c = T(1);
-	// template<typename T> T* c<T*> = T(10);
+	private static final String[] testVariableTemplatePartialSpecialization2_data = new String[] { //
+			"""
+					 template<typename T> T c = T(1);
+					 template<typename T> T* c<T*> = T(10);
+					""", //
+			"""
+					 float f() { return c<int*>; }
+					""" };
 
-	// float f() { return c<int*>; }
 	@Test
 	public void testVariableTemplatePartialSpecialization2() {
 		checkBindings();
@@ -178,12 +223,17 @@ public abstract class IndexCPPVariableTemplateResolutionTest extends IndexBindin
 				((ICPPVariableTemplatePartialSpecialization) cOfIntPtr.getSpecializedBinding()).getPrimaryTemplate());
 	}
 
-	// struct S {
-	//   template<typename T, int I> static constexpr T c = T(I);
-	// };
-	// template<int I> constexpr float S::c<float, I> = float(I);
+	private static final String[] testFieldTemplatePartialSpecialization_data = new String[] { //
+			"""
+					 struct S {
+					   template<typename T, int I> static constexpr T c = T(I);
+					 };
+					 template<int I> constexpr float S::c<float, I> = float(I);
+					""", //
+			"""
+					 float f() { return S::c<float, 100>; }
+					""" };
 
-	// float f() { return S::c<float, 100>; }
 	@Test
 	public void testFieldTemplatePartialSpecialization() {
 		checkBindings();
@@ -199,11 +249,16 @@ public abstract class IndexCPPVariableTemplateResolutionTest extends IndexBindin
 				.getPrimaryTemplate().getClass());
 	}
 
-	//  template <typename T>
-	//  constexpr bool templ = true;
+	private static final String[] testStorageOfUninstantiatedValue_bug486671_data = new String[] { //
+			"""
+					  template <typename T>
+					  constexpr bool templ = true;
+					""", //
+			"""
+					  struct A {};
+					  constexpr bool waldo = templ<A>;
+					""" };
 
-	//  struct A {};
-	//  constexpr bool waldo = templ<A>;
 	@Test
 	public void testStorageOfUninstantiatedValue_bug486671() {
 		checkBindings();

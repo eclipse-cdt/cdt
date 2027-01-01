@@ -820,11 +820,14 @@ public class DOMLocationTests extends AST2TestBase {
 		assertSoleLocation(statement, code.indexOf(rawDeclarator), rawDeclarator.length());
 	}
 
-	// int main(void){
-	// 	#define one 1
-	//	int integer = one;
-	//	return integer;
-	// }
+	private static final String testRawSignature_Bug117029_data = """
+			 int main(void){
+			 	#define one 1
+				int integer = one;
+				return integer;
+			 }
+			""";
+
 	@Test
 	public void testRawSignature_Bug117029() throws Exception {
 		String content = getContents(1)[0].toString();
@@ -850,18 +853,21 @@ public class DOMLocationTests extends AST2TestBase {
 		assertEquals("test", templateIdName.getRawSignature()); //$NON-NLS-1$
 	}
 
-	// struct Base {
-	//   virtual void func1();
-	//   virtual void func2();
-	//   virtual void func3();
-	//   virtual void func4();
-	// };
-	// struct Sub : Base {
-	//   void func1() final;
-	//   void func2() override;
-	//   void func3() final override;
-	//   void func4() override final;
-	// };
+	private static final String testFunctionDeclaratorLocationContainsVirtualSpecifiers_Bug518628_data = """
+			 struct Base {
+			   virtual void func1();
+			   virtual void func2();
+			   virtual void func3();
+			   virtual void func4();
+			 };
+			 struct Sub : Base {
+			   void func1() final;
+			   void func2() override;
+			   void func3() final override;
+			   void func4() override final;
+			 };
+			""";
+
 	@Test
 	public void testFunctionDeclaratorLocationContainsVirtualSpecifiers_Bug518628() throws Exception {
 		String testCode = getAboveComment();

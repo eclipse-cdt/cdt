@@ -21,9 +21,12 @@ import org.junit.jupiter.api.Test;
  * AST tests for C++14 generic lambdas.
  */
 public class GenericLambdaTests extends AST2CPPTestBase {
-	//	auto Identity = [](auto a){ return a; };
-	//	auto three = Identity(3);
-	//	auto hello = Identity("hello");
+	private static final String testBasicCall_data = """
+				auto Identity = [](auto a){ return a; };
+				auto three = Identity(3);
+				auto hello = Identity("hello");
+			""";
+
 	@Test
 	public void testBasicCall() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -31,22 +34,25 @@ public class GenericLambdaTests extends AST2CPPTestBase {
 		helper.assertVariableType("hello", CommonCPPTypes.pointerToConstChar);
 	}
 
-	//	// Adapted from the example in [expr.prim.lambda] p7 in the standard.
-	//	auto Identity = [](auto a){ return a; };
-	//	void f1(int(*)(int));
-	//	void f2(char(*)(int));
-	//	void g(int(*)(int));
-	//	void g(char(*)(char));
-	//	void h(int(*)(int));   // #1
-	//	void h(char(*)(int));  // #2
-	//	void j(int&(*)(int*));
-	//	int main() {
-	//		f1(Identity);  // ok
-	//		f2(Identity);  // error: not convertible
-	//		g(Identity);   // error: ambiguous
-	//		h(Identity);   // ok: calls #1
-	//		j([](auto* a) -> auto& { return *a; });  // ok
-	//	}
+	private static final String testConversionToFunctionPointer_data = """
+				// Adapted from the example in [expr.prim.lambda] p7 in the standard.
+				auto Identity = [](auto a){ return a; };
+				void f1(int(*)(int));
+				void f2(char(*)(int));
+				void g(int(*)(int));
+				void g(char(*)(char));
+				void h(int(*)(int));   // #1
+				void h(char(*)(int));  // #2
+				void j(int&(*)(int*));
+				int main() {
+					f1(Identity);  // ok
+					f2(Identity);  // error: not convertible
+					g(Identity);   // error: ambiguous
+					h(Identity);   // ok: calls #1
+					j([](auto* a) -> auto& { return *a; });  // ok
+				}
+			""";
+
 	@Test
 	public void testConversionToFunctionPointer() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -59,54 +65,60 @@ public class GenericLambdaTests extends AST2CPPTestBase {
 		helper.assertNonProblem("j([]", "j");
 	}
 
-	//	template <typename... T>
-	//	struct tuple {};
-	//
-	//	template <typename... T>
-	//	tuple<T...> make_tuple(T...);
-	//
-	//	auto L = [](auto... args) { return make_tuple(args...); };
-	//
-	//	struct Cat { void meow(); };
-	//
-	//	Cat foo(tuple<int, char>);
-	//	Cat bar(tuple<int, char, float>);
-	//
-	//	void waldo(Cat);
-	//
-	//	int main() {
-	//	    waldo(foo(L(42, 'x')));
-	//	    waldo(bar(L(42, 'x', 42.0f)));
-	//	}
+	private static final String testVariadicAutoParameter_data = """
+				template <typename... T>
+				struct tuple {};
+
+				template <typename... T>
+				tuple<T...> make_tuple(T...);
+
+				auto L = [](auto... args) { return make_tuple(args...); };
+
+				struct Cat { void meow(); };
+
+				Cat foo(tuple<int, char>);
+				Cat bar(tuple<int, char, float>);
+
+				void waldo(Cat);
+
+				int main() {
+				    waldo(foo(L(42, 'x')));
+				    waldo(bar(L(42, 'x', 42.0f)));
+				}
+			""";
+
 	@Test
 	public void testVariadicAutoParameter() throws Exception {
 		parseAndCheckBindings();
 	}
 
-	//	// Adapted from the example in [expr.prim.lambda] p6 in the standard.
-	//	namespace std {
-	//		struct ostream {
-	//			template <typename T>
-	//			ostream& operator<<(const T&);
-	//		};
-	//		ostream cout;
-	//	}
-	//	auto vglambda = [](auto printer) {
-	//		return [=](auto&&... ts) {
-	//			return [=]() {
-	//				return printer(ts...);
-	//			};
-	//		};
-	//	};
-	//	auto p = vglambda(
-	//		[](auto v1, auto v2, auto v3) {
-	//			return std::cout << v1 << v2 << v3;
-	//		});
-	//	auto q = p(1, 'a', 3.14);
-	//	void waldo(const std::ostream&);
-	//	int main() {
-	//		waldo(q());
-	//	}
+	private static final String testNestedGenericLambdas_data = """
+				// Adapted from the example in [expr.prim.lambda] p6 in the standard.
+				namespace std {
+					struct ostream {
+						template <typename T>
+						ostream& operator<<(const T&);
+					};
+					ostream cout;
+				}
+				auto vglambda = [](auto printer) {
+					return [=](auto&&... ts) {
+						return [=]() {
+							return printer(ts...);
+						};
+					};
+				};
+				auto p = vglambda(
+					[](auto v1, auto v2, auto v3) {
+						return std::cout << v1 << v2 << v3;
+					});
+				auto q = p(1, 'a', 3.14);
+				void waldo(const std::ostream&);
+				int main() {
+					waldo(q());
+				}
+			""";
+
 	@Test
 	public void testNestedGenericLambdas() throws Exception {
 		parseAndCheckBindings();

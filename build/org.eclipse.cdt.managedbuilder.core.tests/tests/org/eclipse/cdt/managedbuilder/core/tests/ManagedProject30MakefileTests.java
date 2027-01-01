@@ -121,9 +121,9 @@ public class ManagedProject30MakefileTests extends BaseTestCase {
 			File projectZips[] = testDir.listFiles(new FileFilter() {
 				@Override
 				public boolean accept(File pathname) {
-					if (pathname.isDirectory())
-						return false;
-					return true;
+					if (pathname.isDirectory() && pathname.getName().endsWith(".unzipped"))
+						return true;
+					return false;
 				}
 			});
 
@@ -131,10 +131,10 @@ public class ManagedProject30MakefileTests extends BaseTestCase {
 			for (int i = 0; i < projectZips.length; i++) {
 				try {
 					String projectName = projectZips[i].getName();
-					if (!projectName.endsWith(".zip"))
+					if (!projectName.endsWith(".unzipped"))
 						continue;
 
-					projectName = projectName.substring(0, projectName.length() - ".zip".length());
+					projectName = projectName.substring(0, projectName.length() - ".unzipped".length());
 					if (projectName.length() == 0)
 						continue;
 					IProject project = ManagedBuildTestHelper.createProject(projectName, projectZips[i], location,

@@ -28,11 +28,16 @@ public class StructuredBindingIndexTests extends IndexBindingResolutionTestBase 
 		setStrategy(new SinglePDOMTestStrategy(true));
 	}
 
-	//struct S {
-	//  int i;
-	//} s{};
+	private static final String[] testLocalStructuredBindingFromMemberOfBasicType_data = new String[] { //
+			"""
+					struct S {
+					  int i;
+					} s{};
+					""", //
+			"""
+					auto [z] = s;
+					""" };
 
-	//auto [z] = s;
 	@Test
 	public void testLocalStructuredBindingFromMemberOfBasicType() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -40,12 +45,17 @@ public class StructuredBindingIndexTests extends IndexBindingResolutionTestBase 
 		assertType(helper.assertNonProblem("z"), int_);
 	}
 
-	//struct S {
-	//  int i;
-	//} s{};
-	//auto [z] = s;
+	private static final String[] testExternalStructuredBindingFromMemberOfBasicType_data = new String[] { //
+			"""
+					struct S {
+					  int i;
+					} s{};
+					auto [z] = s;
+					""", //
+			"""
+					auto x = z;
+					""" };
 
-	//auto x = z;
 	@Test
 	public void testExternalStructuredBindingFromMemberOfBasicType() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -53,14 +63,19 @@ public class StructuredBindingIndexTests extends IndexBindingResolutionTestBase 
 		assertType(helper.assertNonProblem("z"), int_);
 	}
 
-	//struct T {
-	//};
-	//struct S {
-	//  T t;
-	//} s{};
+	private static final String[] testLocalStructuredBindingFromMemberOfUserDefinedType_data = new String[] { //
+			"""
+					struct T {
+					};
+					struct S {
+					  T t;
+					} s{};
+					""", //
+			"""
+					auto [z] = s;
+					T localT{};
+					""" };
 
-	//auto [z] = s;
-	//T localT{};
 	@Test
 	public void testLocalStructuredBindingFromMemberOfUserDefinedType() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -74,15 +89,20 @@ public class StructuredBindingIndexTests extends IndexBindingResolutionTestBase 
 		assertSameType(typeT, variableType);
 	}
 
-	//struct T {
-	//};
-	//struct S {
-	//  T t;
-	//} s{};
-	//auto [z] = s;
+	private static final String[] testExternalStructuredBindingFromMemberOfUserDefinedType_data = new String[] { //
+			"""
+					struct T {
+					};
+					struct S {
+					  T t;
+					} s{};
+					auto [z] = s;
+					""", //
+			"""
+					auto x = z;
+					T localT{};
+					""" };
 
-	//auto x = z;
-	//T localT{};
 	@Test
 	public void testExternalStructuredBindingFromMemberOfUserDefinedType() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -96,21 +116,26 @@ public class StructuredBindingIndexTests extends IndexBindingResolutionTestBase 
 		assertSameType(typeT, variableType);
 	}
 
-	//struct T {
-	//};
-	//struct Base1 {
-	//};
-	//struct Base2 {
-	//  T t;
-	//  int i;
-	//  double d;
-	//  char c;
-	//};
-	//struct S : Base1, Base2 {
-	//} s{};
+	private static final String[] testMultipleVariablesInStructuredBindingFromMembers_data = new String[] { //
+			"""
+					struct T {
+					};
+					struct Base1 {
+					};
+					struct Base2 {
+					  T t;
+					  int i;
+					  double d;
+					  char c;
+					};
+					struct S : Base1, Base2 {
+					} s{};
+					""", //
+			"""
+					auto [t, i, d, c] = s;
+					T localT{};
+					""" };
 
-	//auto [t, i, d, c] = s;
-	//T localT{};
 	@Test
 	public void testMultipleVariablesInStructuredBindingFromMembers() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -126,21 +151,26 @@ public class StructuredBindingIndexTests extends IndexBindingResolutionTestBase 
 		assertType(helper.assertNonProblem("c]", 1), char_);
 	}
 
-	//struct T {
-	//};
-	//struct Base1 {
-	//  T t;
-	//  int i;
-	//  double d;
-	//  char c;
-	//};
-	//struct Base2 : Base1 {
-	//};
-	//struct S : Base2 {
-	//} s{};
+	private static final String[] testMultipleVariablesDeepBaseStructure_data = new String[] { //
+			"""
+					struct T {
+					};
+					struct Base1 {
+					  T t;
+					  int i;
+					  double d;
+					  char c;
+					};
+					struct Base2 : Base1 {
+					};
+					struct S : Base2 {
+					} s{};
+					""", //
+			"""
+					auto [t, i, d, c] = s;
+					T localT{};
+					""" };
 
-	//auto [t, i, d, c] = s;
-	//T localT{};
 	@Test
 	public void testMultipleVariablesDeepBaseStructure() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -156,13 +186,18 @@ public class StructuredBindingIndexTests extends IndexBindingResolutionTestBase 
 		assertType(helper.assertNonProblem("c]", 1), char_);
 	}
 
-	//struct S {
-	//  int i;
-	//  static float f;
-	//  double d;
-	//} s{};
+	private static final String[] testStaticFieldsAreNotConsidered_data = new String[] { //
+			"""
+					struct S {
+					  int i;
+					  static float f;
+					  double d;
+					} s{};
+					""", //
+			"""
+					auto [i, d] = s;
+					""" };
 
-	//auto [i, d] = s;
 	@Test
 	public void testStaticFieldsAreNotConsidered() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -171,27 +206,32 @@ public class StructuredBindingIndexTests extends IndexBindingResolutionTestBase 
 		assertType(helper.assertNonProblem("d]", 1), double_);
 	}
 
-	//namespace std {
-	//  using size_t = unsigned long long;
-	//  template <typename T, size_t N>
-	//  struct array {
-	//    T elements[N];
-	//  };
-	//  template <typename T>
-	//  struct tuple_size;
-	//  template <typename T, size_t N>
-	//  struct tuple_size<array<T, N>> {
-	//    constexpr static size_t value = N;
-	//  };
-	//  template <size_t I, typename T>
-	//  struct tuple_element;
-	//  template <size_t I, typename T, size_t N>
-	//  struct tuple_element<I, array<T, N>> {
-	//    using type = T;
-	//  };
-	//}
+	private static final String[] testStandardArray_data = new String[] { //
+			"""
+					namespace std {
+					  using size_t = unsigned long long;
+					  template <typename T, size_t N>
+					  struct array {
+					    T elements[N];
+					  };
+					  template <typename T>
+					  struct tuple_size;
+					  template <typename T, size_t N>
+					  struct tuple_size<array<T, N>> {
+					    constexpr static size_t value = N;
+					  };
+					  template <size_t I, typename T>
+					  struct tuple_element;
+					  template <size_t I, typename T, size_t N>
+					  struct tuple_element<I, array<T, N>> {
+					    using type = T;
+					  };
+					}
+					""", //
+			"""
+					auto [f, s, t] = std::array<int, 3>{1, 2, 3};
+					""" };
 
-	//auto [f, s, t] = std::array<int, 3>{1, 2, 3};
 	@Test
 	public void testStandardArray() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -203,42 +243,47 @@ public class StructuredBindingIndexTests extends IndexBindingResolutionTestBase 
 		assertType(helper.assertNonProblem("t]", 1), int_);
 	}
 
-	//namespace std {
-	//  using size_t = unsigned long long;
-	//  template <typename T1, typename T2>
-	//  struct pair {
-	//    T1 t1;
-	//    T2 t2;
-	//  };
-	//  template <typename T>
-	//  struct tuple_size;
-	//  template <typename T1, typename T2>
-	//  struct tuple_size<pair<T1, T2>> {
-	//    constexpr static size_t value = 2;
-	//  };
-	//  template <size_t I, typename T>
-	//  struct tuple_element;
-	//  template <typename T>
-	//  struct tuple_element_base {
-	//    using type = T;
-	//  };
-	//  template <typename T1, typename T2>
-	//  struct tuple_element<0, pair<T1, T2>> : tuple_element_base<T1> {
-	//  };
-	//  template <typename T1, typename T2>
-	//  struct tuple_element<1, pair<T1, T2>> : tuple_element_base<T2> {
-	//  };
-	//  template <size_t I, typename T1, typename T2>
-	//  auto get(pair<T1, T2> const & p) {
-	//    if constexpr (I == 0) {
-	//      return p.t1;
-	//    } else {
-	//      return p.t2;
-	//    }
-	//  }
-	//}
+	private static final String[] testRecursiveTupleElement_data = new String[] { //
+			"""
+					namespace std {
+					  using size_t = unsigned long long;
+					  template <typename T1, typename T2>
+					  struct pair {
+					    T1 t1;
+					    T2 t2;
+					  };
+					  template <typename T>
+					  struct tuple_size;
+					  template <typename T1, typename T2>
+					  struct tuple_size<pair<T1, T2>> {
+					    constexpr static size_t value = 2;
+					  };
+					  template <size_t I, typename T>
+					  struct tuple_element;
+					  template <typename T>
+					  struct tuple_element_base {
+					    using type = T;
+					  };
+					  template <typename T1, typename T2>
+					  struct tuple_element<0, pair<T1, T2>> : tuple_element_base<T1> {
+					  };
+					  template <typename T1, typename T2>
+					  struct tuple_element<1, pair<T1, T2>> : tuple_element_base<T2> {
+					  };
+					  template <size_t I, typename T1, typename T2>
+					  auto get(pair<T1, T2> const & p) {
+					    if constexpr (I == 0) {
+					      return p.t1;
+					    } else {
+					      return p.t2;
+					    }
+					  }
+					}
+					""", //
+			"""
+					auto [a, b] = std::pair<int, double>{42, 3.14};
+					""" };
 
-	//auto [a, b] = std::pair<int, double>{42, 3.14};
 	@Test
 	public void testRecursiveTupleElement() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -247,36 +292,41 @@ public class StructuredBindingIndexTests extends IndexBindingResolutionTestBase 
 		assertType(helper.assertNonProblem("b]", 1), double_);
 	}
 
-	//namespace std {
-	//  using size_t = unsigned long long;
-	//  template <typename T, size_t N>
-	//  struct array {
-	//    T elements[N];
-	//  };
-	//  template <typename T>
-	//  struct tuple_size;
-	//  template <typename T, size_t N>
-	//  struct tuple_size<array<T, N>> {
-	//    constexpr static size_t value = N;
-	//  };
-	//  template <size_t I, typename T>
-	//  struct tuple_element;
-	//  template <size_t I, typename T, size_t N>
-	//  struct tuple_element<I, array<T, N>> {
-	//    using type = T;
-	//  };
-	//}
-	//struct X {
-	//  int first;
-	//  int second;
-	//};
+	private static final String[] testStandardArrayInLoop_data = new String[] { //
+			"""
+					namespace std {
+					  using size_t = unsigned long long;
+					  template <typename T, size_t N>
+					  struct array {
+					    T elements[N];
+					  };
+					  template <typename T>
+					  struct tuple_size;
+					  template <typename T, size_t N>
+					  struct tuple_size<array<T, N>> {
+					    constexpr static size_t value = N;
+					  };
+					  template <size_t I, typename T>
+					  struct tuple_element;
+					  template <size_t I, typename T, size_t N>
+					  struct tuple_element<I, array<T, N>> {
+					    using type = T;
+					  };
+					}
+					struct X {
+					  int first;
+					  int second;
+					};
+					""", //
+			"""
+					int main() {
+					  auto arr = std::array<X, 3>{X{1,2}, X{3,4}, X{5,6}};
+					  for (auto [firstX, secondX] : arr.elements) {
+					    auto sum = firstX + secondX;
+					  }
+					}
+					""" };
 
-	//int main() {
-	//  auto arr = std::array<X, 3>{X{1,2}, X{3,4}, X{5,6}};
-	//  for (auto [firstX, secondX] : arr.elements) {
-	//    auto sum = firstX + secondX;
-	//  }
-	//}
 	@Test
 	public void testStandardArrayInLoop() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -288,15 +338,20 @@ public class StructuredBindingIndexTests extends IndexBindingResolutionTestBase 
 		assertType(helper.assertNonProblem("sum", 3), int_);
 	}
 
-	//struct X {
-	//  int first;
-	//  int second;
-	//  void fun();
-	//};
+	private static final String[] testBindStarThis_data = new String[] { //
+			"""
+					struct X {
+					  int first;
+					  int second;
+					  void fun();
+					};
+					""", //
+			"""
+					void X::fun() {
+					  auto [f, s] = *this;
+					}
+					""" };
 
-	//void X::fun() {
-	//  auto [f, s] = *this;
-	//}
 	@Test
 	public void testBindStarThis() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();

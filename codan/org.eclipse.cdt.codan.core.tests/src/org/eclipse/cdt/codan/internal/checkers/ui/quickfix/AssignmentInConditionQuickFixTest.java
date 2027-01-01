@@ -22,11 +22,14 @@ public class AssignmentInConditionQuickFixTest extends QuickFixTestCase {
 		return new QuickFixAssignmentInCondition();
 	}
 
-	//	void func() {
-	//		int a, b;
-	//		if (a == 1 && b = 2) {
-	//		}
-	//	}
+	private static final String testComparisonAndAssignment_bug352267_data = """
+				void func() {
+					int a, b;
+					if (a == 1 && b = 2) {
+					}
+				}
+			""";
+
 	public void testComparisonAndAssignment_bug352267() throws Exception {
 		loadcode(getAboveComment());
 		String result = runQuickFixOneFile();

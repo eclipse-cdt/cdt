@@ -33,10 +33,13 @@ public class QuickFixCStyleCastTest extends QuickFixTestCase {
 		return true;
 	}
 
-	//void func() {
-	//	int a;
-	//	double b = (double) a;
-	//}
+	private static final String testStaticCast_data = """
+			void func() {
+				int a;
+				double b = (double) a;
+			}
+			""";
+
 	public void testStaticCast() throws Exception {
 		setQuickFix(new QuickFixCppCastStatic());
 		loadcode(getAboveComment(), true);
@@ -44,11 +47,14 @@ public class QuickFixCStyleCastTest extends QuickFixTestCase {
 		assertContainedIn("double b = static_cast<double>(a);", result);
 	}
 
-	//typedef int MyInt;
-	//void func() {
-	//	MyInt a;
-	//	double b = (MyInt) a;
-	//}
+	private static final String testStaticCastTypedef_data = """
+			typedef int MyInt;
+			void func() {
+				MyInt a;
+				double b = (MyInt) a;
+			}
+			""";
+
 	public void testStaticCastTypedef() throws Exception {
 		setQuickFix(new QuickFixCppCastStatic());
 		loadcode(getAboveComment(), true);
@@ -56,11 +62,14 @@ public class QuickFixCStyleCastTest extends QuickFixTestCase {
 		assertContainedIn("double b = static_cast<MyInt>(a);", result);
 	}
 
-	//using MyInt = int;
-	//void func() {
-	//	MyInt a;
-	//	double b = (MyInt) a;
-	//}
+	private static final String testStaticCastTypeAlias_data = """
+			using MyInt = int;
+			void func() {
+				MyInt a;
+				double b = (MyInt) a;
+			}
+			""";
+
 	public void testStaticCastTypeAlias() throws Exception {
 		setQuickFix(new QuickFixCppCastStatic());
 		loadcode(getAboveComment(), true);
@@ -68,10 +77,13 @@ public class QuickFixCStyleCastTest extends QuickFixTestCase {
 		assertContainedIn("double b = static_cast<MyInt>(a);", result);
 	}
 
-	//void func() {
-	//	int *a;
-	//	double b = (double) a;
-	//}
+	private static final String testReinterpretCast_data = """
+			void func() {
+				int *a;
+				double b = (double) a;
+			}
+			""";
+
 	public void testReinterpretCast() throws Exception {
 		setQuickFix(new QuickFixCppCastReinterpret());
 		loadcode(getAboveComment(), true);
@@ -79,10 +91,13 @@ public class QuickFixCStyleCastTest extends QuickFixTestCase {
 		assertContainedIn("double b = reinterpret_cast<double>(a);", result);
 	}
 
-	//void func() {
-	//	const int a;
-	//	int b = (int) a;
-	//}
+	private static final String testConstCast_data = """
+			void func() {
+				const int a;
+				int b = (int) a;
+			}
+			""";
+
 	public void testConstCast() throws Exception {
 		setQuickFix(new QuickFixCppCastConst());
 		loadcode(getAboveComment(), true);
@@ -90,12 +105,15 @@ public class QuickFixCStyleCastTest extends QuickFixTestCase {
 		assertContainedIn("int b = const_cast<int>(a);", result);
 	}
 
-	//class Base {}
-	//class Child1: public Base {}
-	//void func() {
-	//	Base* b = new Child1();
-	//	Child1 *c = (Child1*) b;
-	//}
+	private static final String testDynamicCast_data = """
+			class Base {}
+			class Child1: public Base {}
+			void func() {
+				Base* b = new Child1();
+				Child1 *c = (Child1*) b;
+			}
+			""";
+
 	public void testDynamicCast() throws Exception {
 		setQuickFix(new QuickFixCppCastDynamic());
 		loadcode(getAboveComment(), true);

@@ -28,45 +28,52 @@ public class IndexUpdateMultiFileTest extends IndexBindingResolutionTestBase {
 		setStrategy(new SinglePDOMTestNamedFilesStrategy(true));
 	}
 
-	// A.h
-	//	#if !defined(MACRO2)
-	//	#define MACRO1
-	//	#endif
+	private static final String[] testMacroRemoval_450888_data = new String[] { //
+			"""
+					 A.h
+						#if !defined(MACRO2)
+						#define MACRO1
+						#endif
+					""", //
+			"""
+					 B.h
+						template <class T>
+						struct A {
+						};
 
-	// B.h
-	//	template <class T>
-	//	struct A {
-	//	};
-	//
-	//	template <class U>
-	//	struct B : public A<typename U::t> {
-	//	};
-	//
-	//	template <typename T>
-	//	struct C {
-	//	  typedef T t;
-	//	  void waldo(A<t>* p);
-	//	};
+						template <class U>
+						struct B : public A<typename U::t> {
+						};
 
-	// test.cpp
-	//	#include "A.h"
-	//	#include "B.h"
-	//
-	//	struct E : public C<int> {
-	//	  void test() {
-	//	    waldo(new B<E>());
-	//	  }
-	//	};
+						template <typename T>
+						struct C {
+						  typedef T t;
+						  void waldo(A<t>* p);
+						};
+					""", //
+			"""
+					 test.cpp
+						#include "A.h"
+						#include "B.h"
 
-	// test.cpp *
-	//	//#include "A.h"
-	//	#include "B.h"
-	//
-	//	struct E : public C<int> {
-	//	  void test() {
-	//	    waldo(new B<E>());
-	//	  }
-	//	};
+						struct E : public C<int> {
+						  void test() {
+						    waldo(new B<E>());
+						  }
+						};
+					""", //
+			"""
+					 test.cpp *
+						//#include "A.h"
+						#include "B.h"
+
+						struct E : public C<int> {
+						  void test() {
+						    waldo(new B<E>());
+						  }
+						};
+					""" };
+
 	@Test
 	public void testMacroRemoval_450888() throws Exception {
 		checkBindings();

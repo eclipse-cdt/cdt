@@ -19,12 +19,17 @@ public class ReturnTypeDeductionIndexTests extends IndexBindingResolutionTestBas
 		setStrategy(new SinglePDOMTestStrategy(true));
 	}
 
-	//	struct A {
-	//		auto f();
-	//	};
-	//	auto A::f() { return 42; }
+	private static final String[] testOutOfLineMethod1_data = new String[] { //
+			"""
+						struct A {
+							auto f();
+						};
+						auto A::f() { return 42; }
+					""", //
+			"""
+						auto waldo = A().f();
+					""" };
 
-	//	auto waldo = A().f();
 	@Test
 	public void testOutOfLineMethod1() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();

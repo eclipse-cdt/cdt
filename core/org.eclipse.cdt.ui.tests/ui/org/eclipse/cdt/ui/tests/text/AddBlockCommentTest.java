@@ -147,189 +147,264 @@ public class AddBlockCommentTest extends BaseUITestCase {
 		assertEquals(expected, fDocument.get());
 	}
 
-	//int i, j, k;
+	private static final String[] testCommentPlain_data = new String[] { //
+			"""
+					int i, j, k;
+					""", //
+			"""
+					int i, /*j,*/ k;
+					""" };
 
-	//int i, /*j,*/ k;
 	public void testCommentPlain() throws Exception {
 		LinePosition startSelection = new LinePosition(1, 8, fDocument);
 		LinePosition endSelection = new LinePosition(1, 10, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//int i,
-	//    j,
-	//    k;
+	private static final String[] testCommentPartialLines1_data = new String[] { //
+			"""
+					int i,
+					    j,
+					    k;
+					""", //
+			"""
+					int /*i,
+					    j,*/
+					    k;
+					""" };
 
-	//int /*i,
-	//    j,*/
-	//    k;
 	public void testCommentPartialLines1() throws Exception {
 		LinePosition startSelection = new LinePosition(1, 5, fDocument);
 		LinePosition endSelection = new LinePosition(2, 7, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//int i,
-	//    j,
-	//    k;
+	private static final String[] testCommentPartialLines2_data = new String[] { //
+			"""
+					int i,
+					    j,
+					    k;
+					""", //
+			"""
+					int i,
+					/*    j,
+					    k*/;
+					""" };
 
-	//int i,
-	///*    j,
-	//    k*/;
 	public void testCommentPartialLines2() throws Exception {
 		LinePosition startSelection = new LinePosition(2, 1, fDocument);
 		LinePosition endSelection = new LinePosition(3, 6, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//int i;
-	//int j;
-	//int k;
+	private static final String[] testCommentExactlyOneLine_data = new String[] { //
+			"""
+					int i;
+					int j;
+					int k;
+					""", //
+			"""
+					int i;
+					/*int j;*/
+					int k;
+					""" };
 
-	//int i;
-	///*int j;*/
-	//int k;
 	public void testCommentExactlyOneLine() throws Exception {
 		LinePosition startSelection = new LinePosition(2, 1, fDocument);
 		LinePosition endSelection = new LinePosition(3, 1, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//int i;
-	//int j;
-	//int k;
-	//int l;
+	private static final String[] testCommentTwoOrMoreLines_data = new String[] { //
+			"""
+					int i;
+					int j;
+					int k;
+					int l;
+					""", //
+			"""
+					int i;
+					/*
+					int j;
+					int k;
+					*/
+					int l;
+					""" };
 
-	//int i;
-	///*
-	//int j;
-	//int k;
-	//*/
-	//int l;
 	public void testCommentTwoOrMoreLines() throws Exception {
 		LinePosition startSelection = new LinePosition(2, 1, fDocument);
 		LinePosition endSelection = new LinePosition(4, 1, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//const int i;
+	private static final String[] testCommentFirstCharacterInFile_data = new String[] { //
+			"""
+					const int i;
+					""", //
+			"""
+					/*const*/ int i;
+					""" };
 
-	///*const*/ int i;
 	public void testCommentFirstCharacterInFile() throws Exception {
 		LinePosition startSelection = new LinePosition(1, 1, fDocument);
 		LinePosition endSelection = new LinePosition(1, 6, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//#include <x>
-	//#include <y>
+	private static final String[] testCommentPreprocessorFirstLine_data = new String[] { //
+			"""
+					#include <x>
+					#include <y>
+					""", //
+			"""
+					/*#include <x>*/
+					#include <y>
+					""" };
 
-	///*#include <x>*/
-	//#include <y>
 	public void testCommentPreprocessorFirstLine() throws Exception {
 		LinePosition startSelection = new LinePosition(1, 1, fDocument);
 		LinePosition endSelection = new LinePosition(1, 6, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//int i; // comment
-	//int j;
+	private static final String[] testCommentCppComment_data = new String[] { //
+			"""
+					int i; // comment
+					int j;
+					""", //
+			"""
+					int i; /*// comment*/
+					int j;
+					""" };
 
-	//int i; /*// comment*/
-	//int j;
 	public void testCommentCppComment() throws Exception {
 		LinePosition startSelection = new LinePosition(1, 10, fDocument);
 		LinePosition endSelection = new LinePosition(1, 12, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//#include <x>
-	//#include <y>
-	//#include <z>
+	private static final String[] testCommentSpecialPartition_data = new String[] { //
+			"""
+					#include <x>
+					#include <y>
+					#include <z>
+					""", //
+			"""
+					#include <x>
+					/*#include <y>*/
+					#include <z>
+					""" };
 
-	//#include <x>
-	///*#include <y>*/
-	//#include <z>
 	public void testCommentSpecialPartition() throws Exception {
 		LinePosition startSelection = new LinePosition(2, 1, fDocument);
 		LinePosition endSelection = new LinePosition(3, 1, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//#include <x>
-	//   #include \
-	//      <y>
-	//#include <z>
+	private static final String[] testCommentSpecialPartitionExtra_data = new String[] { //
+			"""
+					#include <x>
+					   #include \\
+					      <y>
+					#include <z>
+					""", //
+			"""
+					#include <x>
+					/*
+					   #include \\
+					      <y>
+					*/
+					#include <z>
+					""" };
 
-	//#include <x>
-	///*
-	//   #include \
-	//      <y>
-	//*/
-	//#include <z>
 	public void testCommentSpecialPartitionExtra() throws Exception {
 		LinePosition startSelection = new LinePosition(2, 8, fDocument);
 		LinePosition endSelection = new LinePosition(2, 10, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	///*comment*/
-	//int i;
+	private static final String[] testCommentCommentNoScrewUp_data = new String[] { //
+			"""
+					/*comment*/
+					int i;
+					""", //
+			"""
+					/*comment*/
+					int i;
+					""" };
 
-	///*comment*/
-	//int i;
 	public void testCommentCommentNoScrewUp() throws Exception {
 		LinePosition startSelection = new LinePosition(1, 1, fDocument);
 		LinePosition endSelection = new LinePosition(2, 1, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//int i;
-	///*comment*/
-	//int j;
+	private static final String[] testCommentMergeUp_data = new String[] { //
+			"""
+					int i;
+					/*comment*/
+					int j;
+					""", //
+			"""
+					/*int i;
+					comment*/
+					int j;
+					""" };
 
-	///*int i;
-	//comment*/
-	//int j;
 	public void testCommentMergeUp() throws Exception {
 		LinePosition startSelection = new LinePosition(1, 1, fDocument);
 		LinePosition endSelection = new LinePosition(2, 5, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//int i;
-	///*comment*/
-	//int j;
+	private static final String[] testCommentMergeDown_data = new String[] { //
+			"""
+					int i;
+					/*comment*/
+					int j;
+					""", //
+			"""
+					int i;
+					/*comment
+					int j;*/
+					""" };
 
-	//int i;
-	///*comment
-	//int j;*/
 	public void testCommentMergeDown() throws Exception {
 		LinePosition startSelection = new LinePosition(2, 5, fDocument);
 		LinePosition endSelection = new LinePosition(3, 7, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	///*comment1*/
-	///*comment2*/
-	//int i;
+	private static final String[] testCommentMergeComments_data = new String[] { //
+			"""
+					/*comment1*/
+					/*comment2*/
+					int i;
+					""", //
+			"""
+					/*comment1
+					comment2*/
+					int i;
+					""" };
 
-	///*comment1
-	//comment2*/
-	//int i;
 	public void testCommentMergeComments() throws Exception {
 		LinePosition startSelection = new LinePosition(1, 5, fDocument);
 		LinePosition endSelection = new LinePosition(2, 5, fDocument);
 		assertFormatterResult(startSelection, endSelection);
 	}
 
-	//
-	//
+	private static final String[] testCommentEndOfFileNoLoopingPlease_data = new String[] { //
+			"""
 
-	//
-	///*
-	//
-	//*/
+
+					""", //
+			"""
+
+					/*
+
+					*/
+					""" };
+
 	public void testCommentEndOfFileNoLoopingPlease() throws Exception {
 		// Don't care much about formatting but no looping please
 		LinePosition startSelection = new LinePosition(2, 1, fDocument);

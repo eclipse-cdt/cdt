@@ -888,11 +888,16 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		assertEquals(1, ((ASTNode) decl).getLength());
 	}
 
-	//  typedef int (*functionPointer)(int);
-	//  functionPointer fctVariable;
+	private static final String[] testBug195822_data = new String[] { //
+			"""
+					  typedef int (*functionPointer)(int);
+					  functionPointer fctVariable;
+					""", //
+			"""
+					  typedef int (functionPointerArray[2])(int);
+					  functionPointerArray fctVariablArray;
+					""" };
 
-	//  typedef int (functionPointerArray[2])(int);
-	//  functionPointerArray fctVariablArray;
 	public void testBug195822() throws Exception {
 		StringBuilder[] contents = getContentsForTest(2);
 		String code = contents[0].toString();
@@ -924,8 +929,11 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		}
 	}
 
-	// #define EMPTY
-	// EMPTY void foo() {}
+	private static final String testEmptyMacro_Bug198649_data = """
+			 #define EMPTY
+			 EMPTY void foo() {}
+			""";
+
 	public void testEmptyMacro_Bug198649() throws Exception {
 		String code = getContentsForTest(1)[0].toString();
 		String[] filenames = { "testBug198649.c", "testBug198649.cpp" };
@@ -941,8 +949,11 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		}
 	}
 
-	// static int myFunc(int) {}
-	// #define USE_FUNC(x) (myFunc(x) == 0)
+	private static final String testFallBackForStaticFuncs_Bug252549_data = """
+			 static int myFunc(int) {}
+			 #define USE_FUNC(x) (myFunc(x) == 0)
+			""";
+
 	public void testFallBackForStaticFuncs_Bug252549() throws Exception {
 		String code = getContentsForTest(1)[0].toString();
 		String[] filenames = { "testBug252549.c", "testBug252549.cpp" };
@@ -957,16 +968,19 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		}
 	}
 
-	// struct A {
-	//   void method(int p) {}
-	// };
-	//
-	// void test(A* a) {
-	//   a->method();
-	//   a.method(0);
-	// }
-	// void A::method(int a, int b) {}
-	// void B::method(int b) {}
+	private static final String testUnresolvedMethod_278337_data = """
+			 struct A {
+			   void method(int p) {}
+			 };
+
+			 void test(A* a) {
+			   a->method();
+			   a.method(0);
+			 }
+			 void A::method(int a, int b) {}
+			 void B::method(int b) {}
+			""";
+
 	public void testUnresolvedMethod_278337() throws Exception {
 		String code = getContentsForTest(1)[0].toString();
 		IFile file = importFile("testBug278337.cpp", code);
@@ -981,11 +995,14 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		assertContents(code, node.getFileLocation().getNodeOffset(), "method(int b)");
 	}
 
-	// class A {
-	//   class B {};
-	// };
-	//
-	// B b;
+	private static final String testUnresolvedType_data = """
+			 class A {
+			   class B {};
+			 };
+
+			 B b;
+			""";
+
 	public void testUnresolvedType() throws Exception {
 		String code = getContentsForTest(1)[0].toString();
 		IFile file = importFile("testUndefinedType.cpp", code);
@@ -994,12 +1011,15 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		assertNull(node);
 	}
 
-	// void func(int a);
-	// void func(float a);
-	// void func(int* a);
-	// void test() {
-	//   func();
-	// }
+	private static final String testUnresolvedOverloadedFunction_data = """
+			 void func(int a);
+			 void func(float a);
+			 void func(int* a);
+			 void test() {
+			   func();
+			 }
+			""";
+
 	public void testUnresolvedOverloadedFunction() throws Exception {
 		String code = getContentsForTest(1)[0].toString();
 		IFile file = importFile("testUnresolvedOverloadFunction.cpp", code);
@@ -1012,13 +1032,16 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		}
 	}
 
-	// namespace nm {
-	//   template<typename T> void func(T a, T b){}
-	// }
-	// template<typename Tmp> void testFunc() {
-	//   Tmp val;
-	//   nm::func(val, val);
-	// }
+	private static final String testDependentNameInNamespace_281736_data = """
+			 namespace nm {
+			   template<typename T> void func(T a, T b){}
+			 }
+			 template<typename Tmp> void testFunc() {
+			   Tmp val;
+			   nm::func(val, val);
+			 }
+			""";
+
 	public void testDependentNameInNamespace_281736() throws Exception {
 		String code = getContentsForTest(1)[0].toString();
 		IFile file = importFile("testDependentNameInNamespace.cpp", code);
@@ -1027,13 +1050,16 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		assertContents(code, node.getFileLocation().getNodeOffset(), "func(T a, T b)");
 	}
 
-	//	template<typename T>  void func(T a){}
-	//	template<typename T>  void func(T a, T b){}
-	//
-	//	template<typename Tmp> void testFunc() {
-	//	  Tmp val;
-	//	  func(val, val);  // F3 could know that 'func(T a)' cannot be a correct match.
-	//	}
+	private static final String testDependentNameTwoChoices_281736_data = """
+				template<typename T>  void func(T a){}
+				template<typename T>  void func(T a, T b){}
+
+				template<typename Tmp> void testFunc() {
+				  Tmp val;
+				  func(val, val);  // F3 could know that 'func(T a)' cannot be a correct match.
+				}
+			""";
+
 	public void testDependentNameTwoChoices_281736() throws Exception {
 		String code = getContentsForTest(1)[0].toString();
 		IFile file = importFile("testDependentNameTwoChoices_281736.cpp", code);
@@ -1042,10 +1068,13 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		assertContents(code, node.getFileLocation().getNodeOffset(), "func(T a, T b)");
 	}
 
-	//    namespace N {
-	//    	template <typename T> class AAA { T _t; };
-	//    }
-	//    N::AAA<int> a;
+	private static final String testBug92632_data = """
+			    namespace N {
+			    	template <typename T> class AAA { T _t; };
+			    }
+			    N::AAA<int> a;
+			""";
+
 	public void testBug92632() throws Exception {
 		String code = getContentsForTest(1)[0].toString();
 		IFile file = importFile("testBug92632.cpp", code);
@@ -1056,10 +1085,13 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		assertContents(code, node.getFileLocation().getNodeOffset(), "AAA");
 	}
 
-	//	void bug(int var) {
-	//		int foo = var;
-	//		int foo2(var);
-	//	}
+	private static final String testBug325135a_data = """
+				void bug(int var) {
+					int foo = var;
+					int foo2(var);
+				}
+			""";
+
 	public void testBug325135a() throws Exception {
 		String code = getAboveComment();
 		IFile file = importFile("testBug325135a.cpp", code); //$NON-NLS-1$
@@ -1080,12 +1112,15 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		assertEquals(3, ((ASTNode) decl).getLength());
 	}
 
-	//	template<typename T> class C {
-	//		template<typename V> void f(V v) {
-	//			T t;
-	//			V s;
-	//		}
-	//	};
+	private static final String testBug325135b_data = """
+				template<typename T> class C {
+					template<typename V> void f(V v) {
+						T t;
+						V s;
+					}
+				};
+			""";
+
 	public void testBug325135b() throws Exception {
 		String code = getAboveComment();
 		IFile file = importFile("testBug325135b.cpp", code); //$NON-NLS-1$
@@ -1106,16 +1141,19 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		assertEquals(offsetV, ((ASTNode) decl).getOffset());
 	}
 
-	//	template <typename>
-	//	struct A {
-	//	    struct S {
-	//	        void foo();
-	//	    };
-	//	    void test() {
-	//	        S s;
-	//	        s.foo();
-	//	    }
-	//	};
+	private static final String testBug399142_data = """
+				template <typename>
+				struct A {
+				    struct S {
+				        void foo();
+				    };
+				    void test() {
+				        S s;
+				        s.foo();
+				    }
+				};
+			""";
+
 	public void testBug399142() throws Exception {
 		String code = getAboveComment();
 		IFile file = importFile("testBug399142.cpp", code); //$NON-NLS-1$
@@ -1125,10 +1163,13 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		assertTrue(decl instanceof IASTName);
 	}
 
-	//	int waldo;
-	//	void foo() {
-	//		extern int waldo;
-	//	}
+	private static final String testLocallyDeclaredExternVariable_372004_data = """
+				int waldo;
+				void foo() {
+					extern int waldo;
+				}
+			""";
+
 	public void testLocallyDeclaredExternVariable_372004() throws Exception {
 		String code = getAboveComment();
 		IFile file = importFile("testBug372004.cpp", code);
@@ -1137,18 +1178,21 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		assertTrue(testF3(file, offset) instanceof IASTName);
 	}
 
-	//	template <typename>
-	//	struct A {
-	//	    int waldo;
-	//	};
-	//
-	//	template <typename T>
-	//	struct B {
-	//	    A<T> obj;
-	//	    void foo() {
-	//	        obj.waldo;
-	//	    }
-	//	};
+	private static final String testDependentMemberAccess_448764_data = """
+				template <typename>
+				struct A {
+				    int waldo;
+				};
+
+				template <typename T>
+				struct B {
+				    A<T> obj;
+				    void foo() {
+				        obj.waldo;
+				    }
+				};
+			""";
+
 	public void testDependentMemberAccess_448764() throws Exception {
 		String code = getAboveComment();
 		IFile file = importFile("testBug448764.cpp", code);
@@ -1157,21 +1201,24 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		assertTrue(testF3(file, offset) instanceof IASTName);
 	}
 
-	//	struct A {
-	//	    A();
-	//	};
-	//
-	//	template <class>
-	//	struct B {
-	//	    B() {}
-	//	};
-	//
-	//	struct C {
-	//	    C();
-	//	    B<A>* b;
-	//	};
-	//
-	//	C::C() : b(new B<A>()) {}
+	private static final String testAmbiguityWithImplicitName_463234_data = """
+				struct A {
+				    A();
+				};
+
+				template <class>
+				struct B {
+				    B() {}
+				};
+
+				struct C {
+				    C();
+				    B<A>* b;
+				};
+
+				C::C() : b(new B<A>()) {}
+			""";
+
 	public void testAmbiguityWithImplicitName_463234() throws Exception {
 		String code = getAboveComment();
 		IFile file = importFile("testBug463234.cpp", code);
@@ -1184,22 +1231,25 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		assertEquals("A", ((IASTName) target).toString());
 	}
 
-	//	class Other {
-	//	  int foo();
-	//	};
-	//
-	//	template<class X>
-	//	class Base {
-	//	  Other *other;
-	//	};
-	//
-	//	template<class X>
-	//	class Child : public Base<X> {
-	//	  void bar() {
-	//	    this->other->foo();		// can't find other and foo
-	//	    Base<X>::other->foo();	// can find other can't find foo
-	//	  }
-	//	};
+	private static final String testMemberOfDependentBase_421823_data = """
+				class Other {
+				  int foo();
+				};
+
+				template<class X>
+				class Base {
+				  Other *other;
+				};
+
+				template<class X>
+				class Child : public Base<X> {
+				  void bar() {
+				    this->other->foo();		// can't find other and foo
+				    Base<X>::other->foo();	// can find other can't find foo
+				  }
+				};
+			""";
+
 	public void testMemberOfDependentBase_421823() throws Exception {
 		String code = getAboveComment();
 		IFile file = importFile("testBug421823.cpp", code);
@@ -1214,9 +1264,12 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		assertTrue(testF3(file, offset) instanceof IASTName);
 	}
 
-	//	struct Duration {};
-	//	Duration operator "" _d(unsigned long long);
-	//	Duration dur = 42_d;
+	private static final String testUserDefinedLiteralSuffix_484618_data = """
+				struct Duration {};
+				Duration operator "" _d(unsigned long long);
+				Duration dur = 42_d;
+			""";
+
 	public void testUserDefinedLiteralSuffix_484618() throws Exception {
 		String code = getAboveComment();
 		IFile file = importFile("testBug484618.cpp", code);
@@ -1225,13 +1278,16 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		assertTrue(testF3(file, offset) instanceof IASTName);
 	}
 
-	//	struct Base {
-	//	    Base(int, int);
-	//	};
-	//
-	//	struct Derived : Base {
-	//	    using Base::Base;
-	//	};
+	private static final String testInheritedConstructor_484899_data = """
+				struct Base {
+				    Base(int, int);
+				};
+
+				struct Derived : Base {
+				    using Base::Base;
+				};
+			""";
+
 	public void testInheritedConstructor_484899() throws Exception {
 		String code = getAboveComment();
 		IFile file = importFile("testBug484899.cpp", code);
@@ -1243,11 +1299,14 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		assertInstance(targetBinding, ICPPConstructor.class);
 	}
 
-	//	template <typename = short>
-	//	struct waldo;
-	//
-	//	template <typename>
-	//	struct waldo {};
+	private static final String testNavigationToTemplateForwardDecl_483048_data = """
+				template <typename = short>
+				struct waldo;
+
+				template <typename>
+				struct waldo {};
+			""";
+
 	public void testNavigationToTemplateForwardDecl_483048() throws Exception {
 		String code = getAboveComment();
 		IFile file = importFile("testBug483048.cpp", code);
@@ -1260,11 +1319,14 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		assertInstance(target.getParent(), IASTElaboratedTypeSpecifier.class);
 	}
 
-	//	struct Waldo {};
-	//	Waldo find();
-	//	int main() {
-	//		auto waldo = find();
-	//	}
+	private static final String testAutoType_511522_data = """
+				struct Waldo {};
+				Waldo find();
+				int main() {
+					auto waldo = find();
+				}
+			""";
+
 	public void testAutoType_511522() throws Exception {
 		String code = getAboveComment();
 		IFile file = importFile("testBug511522.cpp", code);
@@ -1274,16 +1336,19 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		assertInstance(target, IASTName.class);
 	}
 
-	//	struct Waldo {};
-	//  template<typename T>
-	//  struct Basket{};
-	//	Waldo find();
-	//	Waldo myFriend;
-	//	int main(decltype(myFriend) p) {
-	//		auto waldo = find();
-	//      Basket<typeof(waldo)> basket;
-	//      decltype(waldo) wuff;
-	//	}
+	private static final String testDeclType_520913_data = """
+				struct Waldo {};
+			  template<typename T>
+			  struct Basket{};
+				Waldo find();
+				Waldo myFriend;
+				int main(decltype(myFriend) p) {
+					auto waldo = find();
+			      Basket<typeof(waldo)> basket;
+			      decltype(waldo) wuff;
+				}
+			""";
+
 	public void testDeclType_520913() throws Exception {
 		String code = getAboveComment();
 		IFile file = importFile("testBug520913.cpp", code);
@@ -1302,16 +1367,19 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		assertInstance(target, IASTName.class);
 	}
 
-	//	template<typename T>
-	//	struct A {
-	//	  struct AA{};
-	//
-	//	  auto test() {
-	//	    auto test = A<T>::AA();
-	//	    return test;
-	//	  }
-	//
-	//	};
+	private static final String testDependentAutoType_520913_data = """
+				template<typename T>
+				struct A {
+				  struct AA{};
+
+				  auto test() {
+				    auto test = A<T>::AA();
+				    return test;
+				  }
+
+				};
+			""";
+
 	public void testDependentAutoType_520913() throws Exception {
 		String code = getAboveComment();
 		IFile file = importFile("testBug520913a.cpp", code);
@@ -1327,16 +1395,19 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		assertEquals("AA", ((IASTName) target).toString());
 	}
 
-	// template<char T>
-	// struct A {};
-	//
-	// template<>
-	// struct A<0> {};
-	//
-	// void test(){
-	//   A<0> a0;
-	//   A<1> a1;
-	// }
+	private static final String testPartialSpecializationResolution_525288_data = """
+			 template<char T>
+			 struct A {};
+
+			 template<>
+			 struct A<0> {};
+
+			 void test(){
+			   A<0> a0;
+			   A<1> a1;
+			 }
+			""";
+
 	public void testPartialSpecializationResolution_525288() throws Exception {
 		CPPASTNameBase.sAllowNameComputation = true;
 		String code = getAboveComment();
@@ -1353,9 +1424,12 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		assertEquals("A", ((IASTName) target).toString());
 	}
 
-	// void npeTest() {
-	//     auto i = 1;
-	// }
+	private static final String testEmptySpace_525794_data = """
+			 void npeTest() {
+			     auto i = 1;
+			 }
+			""";
+
 	public void testEmptySpace_525794() throws Exception {
 		String code = getAboveComment();
 		IFile file = importFile("testBug525794.cpp", code);
@@ -1364,10 +1438,13 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		IASTNode target = testF3(file, offset);
 	}
 
-	//	class Waldo {
-	//	    void find();
-	//	};
-	//	int Waldo::find() {}
+	private static final String testNavigationToDefinitionWithWrongSignature_525739_data = """
+				class Waldo {
+				    void find();
+				};
+				int Waldo::find() {}
+			""";
+
 	public void testNavigationToDefinitionWithWrongSignature_525739() throws Exception {
 		String code = getAboveComment();
 		IFile file = importFile("testBug525739.cpp", code);
@@ -1378,10 +1455,13 @@ public class CPPSelectionNoIndexerTests extends BaseSelectionTests {
 		assertEquals(IASTNameOwner.r_definition, ((IASTName) target).getRoleOfName(false));
 	}
 
-	//int arr[2]{1, 2};
-	//auto [e1, e2] = arr;
-	//auto r1 = e1;
-	//auto r2 = e2;
+	private static final String testOpenDeclarationForStructuredBinding_522200_data = """
+			int arr[2]{1, 2};
+			auto [e1, e2] = arr;
+			auto r1 = e1;
+			auto r2 = e2;
+			""";
+
 	public void testOpenDeclarationForStructuredBinding_522200() throws Exception {
 		String code = getAboveComment();
 		IFile file = importFile("testSB_.cpp", code); //$NON-NLS-1$

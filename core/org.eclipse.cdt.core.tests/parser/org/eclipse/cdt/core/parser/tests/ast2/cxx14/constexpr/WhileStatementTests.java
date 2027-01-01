@@ -27,89 +27,119 @@ public abstract class WhileStatementTests extends TestBase {
 		}
 	}
 
-	// constexpr int f(int n) {
-	//   int sum { 0 };
-	//   while (n > 0) {
-	//     sum += n;
-	// 	   n--;
-	// 	 }
-	//   return sum;
-	// }
+	private static final String[] testWhileLoopWithConditionalExpression_data = new String[] { //
+			"""
+					 constexpr int f(int n) {
+					   int sum { 0 };
+					   while (n > 0) {
+					     sum += n;
+					 	   n--;
+					 	 }
+					   return sum;
+					 }
+					""", //
+			"""
+					 constexpr int x = f(10);
+					""" };
 
-	// constexpr int x = f(10);
 	@Test
 	public void testWhileLoopWithConditionalExpression() throws Exception {
 		assertEvaluationEquals(55);
 	}
 
-	// constexpr int f(int n) {
-	//   int sum { 0 };
-	//   while (true) {
-	//     sum += n;
-	// 	   n--;
-	// 	 }
-	//   return sum;
-	// }
+	private static final String[] testEvalShouldAbortOnWhileWitInfiniteLoop_data = new String[] { //
+			"""
+					 constexpr int f(int n) {
+					   int sum { 0 };
+					   while (true) {
+					     sum += n;
+					 	   n--;
+					 	 }
+					   return sum;
+					 }
+					""", //
+			"""
+					 constexpr int x = f(10);
+					""" };
 
-	// constexpr int x = f(10);
 	@Test
 	public void testEvalShouldAbortOnWhileWitInfiniteLoop() throws Exception {
 		assertEvaluationEquals(IntegralValue.ERROR);
 	}
 
-	// constexpr int f(int n) {
-	//   int sum { 0 };
-	//   while (true) {
-	//     sum += n;
-	// 	   return 42;
-	// 	 }
-	//   return sum;
-	// }
+	private static final String[] testReturnInWhileStatement_data = new String[] { //
+			"""
+					 constexpr int f(int n) {
+					   int sum { 0 };
+					   while (true) {
+					     sum += n;
+					 	   return 42;
+					 	 }
+					   return sum;
+					 }
+					""", //
+			"""
+					 constexpr int x = f(10);
+					""" };
 
-	// constexpr int x = f(10);
 	@Test
 	public void testReturnInWhileStatement() throws Exception {
 		assertEvaluationEquals(42);
 	}
 
-	// constexpr int f(int n) {
-	//   int sum { 0 };
-	//   while (n > 0)
-	// 	   sum += n--;
-	//   return sum;
-	// }
+	private static final String[] testWhileLoopWithNonCompoundBodyStatement_data = new String[] { //
+			"""
+					 constexpr int f(int n) {
+					   int sum { 0 };
+					   while (n > 0)
+					 	   sum += n--;
+					   return sum;
+					 }
+					""", //
+			"""
+					 constexpr int x = f(10);
+					""" };
 
-	// constexpr int x = f(10);
 	@Test
 	public void testWhileLoopWithNonCompoundBodyStatement() throws Exception {
 		assertEvaluationEquals(55);
 	}
 
-	// constexpr int f(int n) {
-	//   int sum { 0 };
-	//   while (n > 0)
-	//		return 42;
-	//   return sum;
-	// }
+	private static final String[] testWhileLoopWithReturnInNonCompoundBodyStatement_data = new String[] { //
+			"""
+					 constexpr int f(int n) {
+					   int sum { 0 };
+					   while (n > 0)
+							return 42;
+					   return sum;
+					 }
+					""", //
+			"""
+					 constexpr int x = f(10);
+					""" };
 
-	// constexpr int x = f(10);
 	@Test
 	public void testWhileLoopWithReturnInNonCompoundBodyStatement() throws Exception {
 		assertEvaluationEquals(42);
 	}
 
-	//	constexpr int triple(int x) {
-	//	  return x * 3;
-	//	}
-	//	constexpr int f(int y) {
-	//	  int sum = 0;
-	//	  while(int x = triple(y--)) {
-	//	    sum += x;
-	//	  }
-	//	  return sum;
-	//	}
+	private static final String[] testDeclarationInWhileStatementCondition1_data = new String[] { //
+			"""
+						constexpr int triple(int x) {
+						  return x * 3;
+						}
+						constexpr int f(int y) {
+						  int sum = 0;
+						  while(int x = triple(y--)) {
+						    sum += x;
+						  }
+						  return sum;
+						}
+					""", //
+			"""
+						constexpr int x = f(4);
+					""" };
 
-	//	constexpr int x = f(4);
 	@Test
 	public void testDeclarationInWhileStatementCondition1() throws Exception {
 		assertEvaluationEquals(30);

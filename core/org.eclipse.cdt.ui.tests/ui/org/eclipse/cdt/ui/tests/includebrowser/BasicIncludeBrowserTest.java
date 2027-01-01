@@ -39,10 +39,12 @@ public class BasicIncludeBrowserTest extends IncludeBrowserBaseTest {
 		return suite(BasicIncludeBrowserTest.class);
 	}
 
-	// // source
-	// #include "user.h"
-	// #include <system.h>
-	// #include "user.h"
+	private static final String testSimpleInclusion_data = """
+			 // source
+			 #include "user.h"
+			 #include <system.h>
+			 #include "user.h"
+			""";
 
 	public void testSimpleInclusion() throws Exception {
 		TestScannerProvider.sIncludes = new String[] { getProject().getProject().getLocation().toOSString() };
@@ -71,9 +73,11 @@ public class BasicIncludeBrowserTest extends IncludeBrowserBaseTest {
 		checkTreeNode(tree, 0, 0, "source.cpp");
 	}
 
-	// // source
-	// #include "user.h"
-	// #include <system.h>
+	private static final String testInclusionAccrossProjects_data = """
+			 // source
+			 #include "user.h"
+			 #include <system.h>
+			""";
 
 	public void testInclusionAccrossProjects() throws Exception {
 		ICProject op = CProjectHelper.createCCProject("__ibTest_other__", "bin", IPDOMManager.ID_FAST_INDEXER);
@@ -108,8 +112,11 @@ public class BasicIncludeBrowserTest extends IncludeBrowserBaseTest {
 		}
 	}
 
-	// // source
-	// #include "user.h"
+	private static final String testInclusionOutsideSourceFolder_data = """
+			 // source
+			 #include "user.h"
+			""";
+
 	public void testInclusionOutsideSourceFolder() throws Exception {
 		ICProject cproject = CProjectHelper.createCCProject("__ibTest_outside_src__", "bin",
 				IPDOMManager.ID_FAST_INDEXER);

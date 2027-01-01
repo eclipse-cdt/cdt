@@ -1,13 +1,20 @@
 name: Code Cleanliness Checks
 
-on: [push, pull_request]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+on:
+  push:
+  pull_request:
 
 jobs:
   build:
+    if: github.event_name != 'push' || github.repository != 'eclipse-cdt/cdt' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/cdt_')
     runs-on: ubuntu-24.04
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Run Check Code Cleanliness with Docker
@@ -22,7 +29,7 @@ jobs:
             ./releng/scripts/check_bundle_versions.sh
             ./releng/scripts/check_bundle_versions_report.sh
       - name: Upload Logs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: success() || failure()
         with:
           name: Code Cleanliness Detailed Logs

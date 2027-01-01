@@ -68,12 +68,15 @@ public class ChangeConfigurationTests extends PDOMTestBase {
 		}
 	}
 
-	//#ifdef MACRO1
-	//void testFunc1();
-	//#endif
-	//#ifdef MACRO2
-	//void testFunc2();
-	//#endif
+	private static final String testRepeatedlyChangeConfig_bug375226_data = """
+			#ifdef MACRO1
+			void testFunc1();
+			#endif
+			#ifdef MACRO2
+			void testFunc2();
+			#endif
+			""";
+
 	@Test
 	public void testRepeatedlyChangeConfig_bug375226() throws Exception {
 		ModelJoiner mj = new ModelJoiner();

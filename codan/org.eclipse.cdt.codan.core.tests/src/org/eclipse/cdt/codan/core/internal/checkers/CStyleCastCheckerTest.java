@@ -38,37 +38,49 @@ public class CStyleCastCheckerTest extends CheckerTestCase {
 		return true;
 	}
 
-	//void bar() {
-	//	int* p = (int*) malloc(10);
-	//};
+	private static final String testUsingInGlobalNamespace_data = """
+			void bar() {
+				int* p = (int*) malloc(10);
+			};
+			""";
+
 	public void testUsingInGlobalNamespace() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(2, ERR_ID);
 	}
 
-	//void bar() {
-	//	int* p = static_cast<int*>(malloc(10));
-	//};
+	private static final String testUsingInNamespace_data = """
+			void bar() {
+				int* p = static_cast<int*>(malloc(10));
+			};
+			""";
+
 	public void testUsingInNamespace() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrorsOfKind(ERR_ID);
 	}
 
-	//#define CAST(X) (void)X
-	//void bar() {
-	//  int b;
-	//	CAST(b);
-	//};
+	private static final String testInMacro_data = """
+			#define CAST(X) (void)X
+			void bar() {
+			  int b;
+				CAST(b);
+			};
+			""";
+
 	public void testInMacro() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(4, ERR_ID);
 	}
 
-	//#define CAST(X) (void)X
-	//void bar() {
-	//  int b;
-	//	CAST(b);
-	//};
+	private static final String testInMacroOptionOff_data = """
+			#define CAST(X) (void)X
+			void bar() {
+			  int b;
+				CAST(b);
+			};
+			""";
+
 	public void testInMacroOptionOff() throws Exception {
 		setCheckInMacro(false);
 		loadCodeAndRun(getAboveComment());

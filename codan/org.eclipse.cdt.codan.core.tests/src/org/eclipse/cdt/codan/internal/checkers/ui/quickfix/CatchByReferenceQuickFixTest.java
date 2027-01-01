@@ -51,13 +51,16 @@ public class CatchByReferenceQuickFixTest extends QuickFixTestCase {
 		return null; // quick fix to be chosen per test
 	}
 
-	// struct C {
-	// };
-	// void foo() {
-	//    try {
-	//    } catch (C exception) {
-	//    }
-	// }
+	private static final String testCatchByReference_data = """
+			 struct C {
+			 };
+			 void foo() {
+			    try {
+			    } catch (C exception) {
+			    }
+			 }
+			""";
+
 	public void testCatchByReference() throws Exception {
 		setQuickFix(new CatchByReferenceQuickFix());
 		loadcode(getAboveComment());
@@ -65,13 +68,16 @@ public class CatchByReferenceQuickFixTest extends QuickFixTestCase {
 		assertContainedIn("catch (C &exception)", result); //$NON-NLS-1$
 	}
 
-	// struct C {
-	// };
-	// void foo() {
-	//    try {
-	//    } catch (C) {
-	//    }
-	// }
+	private static final String testCatchByReferenceNoDeclName_data = """
+			 struct C {
+			 };
+			 void foo() {
+			    try {
+			    } catch (C) {
+			    }
+			 }
+			""";
+
 	public void testCatchByReferenceNoDeclName() throws Exception {
 		setQuickFix(new CatchByReferenceQuickFix());
 		loadcode(getAboveComment());
@@ -79,13 +85,16 @@ public class CatchByReferenceQuickFixTest extends QuickFixTestCase {
 		assertContainedIn("catch (C&)", result); //$NON-NLS-1$
 	}
 
-	// struct C {
-	// };
-	// void foo() {
-	//    try {
-	//    } catch (C exception) {
-	//    }
-	// }
+	private static final String testCatchByConstReference_data = """
+			 struct C {
+			 };
+			 void foo() {
+			    try {
+			    } catch (C exception) {
+			    }
+			 }
+			""";
+
 	public void testCatchByConstReference() throws Exception {
 		setQuickFix(new CatchByConstReferenceQuickFix());
 		loadcode(getAboveComment());
@@ -93,13 +102,16 @@ public class CatchByReferenceQuickFixTest extends QuickFixTestCase {
 		assertContainedIn("catch (const C &exception)", result); //$NON-NLS-1$
 	}
 
-	// struct C {
-	// };
-	// void foo() {
-	//    try {
-	//    } catch (C exception) {
-	//    }
-	// }
+	private static final String testCatchByConstReferenceHonorsConstPlacementSettings_532120_data = """
+			 struct C {
+			 };
+			 void foo() {
+			    try {
+			    } catch (C exception) {
+			    }
+			 }
+			""";
+
 	public void testCatchByConstReferenceHonorsConstPlacementSettings_532120() throws Exception {
 		setQuickFix(new CatchByConstReferenceQuickFix());
 		loadcode(getAboveComment());
@@ -111,13 +123,16 @@ public class CatchByReferenceQuickFixTest extends QuickFixTestCase {
 		assertContainedIn("catch (C const &exception)", result); //$NON-NLS-1$
 	}
 
-	// struct C {
-	// };
-	// void foo() {
-	//    try {
-	//    } catch (C) {
-	//    }
-	// }
+	private static final String testCatchByConstReferenceNoDeclName_data = """
+			 struct C {
+			 };
+			 void foo() {
+			    try {
+			    } catch (C) {
+			    }
+			 }
+			""";
+
 	public void testCatchByConstReferenceNoDeclName() throws Exception {
 		setQuickFix(new CatchByConstReferenceQuickFix());
 		loadcode(getAboveComment());
@@ -125,13 +140,16 @@ public class CatchByReferenceQuickFixTest extends QuickFixTestCase {
 		assertContainedIn("catch (const C&)", result); //$NON-NLS-1$
 	}
 
-	// struct C {
-	// };
-	// void foo() {
-	//    try {
-	//    } catch (C) {
-	//    }
-	// }
+	private static final String testCatchByConstReferenceNoDeclNameHonorsConstPlacementSettings_532120_data = """
+			 struct C {
+			 };
+			 void foo() {
+			    try {
+			    } catch (C) {
+			    }
+			 }
+			""";
+
 	public void testCatchByConstReferenceNoDeclNameHonorsConstPlacementSettings_532120() throws Exception {
 		setQuickFix(new CatchByConstReferenceQuickFix());
 		loadcode(getAboveComment());

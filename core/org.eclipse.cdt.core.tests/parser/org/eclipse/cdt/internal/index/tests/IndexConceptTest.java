@@ -48,11 +48,16 @@ public abstract class IndexConceptTest extends IndexBindingResolutionTestBase {
 		super.setUpStrategy();
 	}
 
-	//  template<typename T>
-	//  concept A = true;
+	private static final String[] testConceptDefinitionFromHeader_data = new String[] { //
+			"""
+					  template<typename T>
+					  concept A = true;
+					""", //
+			"""
+					  template<typename T>
+					  concept B = A<T>;
+					""" };
 
-	//  template<typename T>
-	//  concept B = A<T>;
 	@Test
 	public void testConceptDefinitionFromHeader() throws Exception {
 		checkBindings();

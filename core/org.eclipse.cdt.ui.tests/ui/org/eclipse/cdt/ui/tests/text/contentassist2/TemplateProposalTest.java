@@ -111,9 +111,12 @@ public class TemplateProposalTest extends AbstractContentAssistTest {
 		assertContentAssistResults(fSelectionOffset, fSelectionLength, expected, DEFAULT_FLAGS, CompareType.ID);
 	}
 
-	//void func() {
-	///*sel-start*/test foo bar/*sel-end*/
-	//}
+	private static final String testFullLineSelection_data = """
+			void func() {
+			/*sel-start*/test foo bar/*sel-end*/
+			}
+			""";
+
 	public void testFullLineSelection() throws Exception {
 		addLineSelectionTemplate();
 		addWordSelectionTemplate();
@@ -121,10 +124,13 @@ public class TemplateProposalTest extends AbstractContentAssistTest {
 		assertCompletionResults(expected);
 	}
 
-	//void func() {
-	///*sel-start*/test foo bar
-	//test foo bar/*sel-end*/
-	//}
+	private static final String testMultiLineSelection_data = """
+			void func() {
+			/*sel-start*/test foo bar
+			test foo bar/*sel-end*/
+			}
+			""";
+
 	public void testMultiLineSelection() throws Exception {
 		addLineSelectionTemplate();
 		addWordSelectionTemplate();
@@ -132,9 +138,12 @@ public class TemplateProposalTest extends AbstractContentAssistTest {
 		assertCompletionResults(expected);
 	}
 
-	//void func() {
-	//foo /*sel-start*/test/*sel-end*/
-	//}
+	private static final String testWordSelection_data = """
+			void func() {
+			foo /*sel-start*/test/*sel-end*/
+			}
+			""";
+
 	public void testWordSelection() throws Exception {
 		addLineSelectionTemplate();
 		addWordSelectionTemplate();
@@ -142,9 +151,12 @@ public class TemplateProposalTest extends AbstractContentAssistTest {
 		assertCompletionResults(expected);
 	}
 
-	//void func() {
-	//foo/*sel-start*/test/*sel-end*/
-	//}
+	private static final String testPartialLineWordSelection_data = """
+			void func() {
+			foo/*sel-start*/test/*sel-end*/
+			}
+			""";
+
 	public void testPartialLineWordSelection() throws Exception {
 		addLineSelectionTemplate();
 		addWordSelectionTemplate();
@@ -152,10 +164,13 @@ public class TemplateProposalTest extends AbstractContentAssistTest {
 		assertCompletionResults(expected);
 	}
 
-	//void func() {
-	//test foo/*sel-start*/bar
-	//test foo /*sel-end*/bar
-	//}
+	private static final String testWordSelectionOverMultiLine_data = """
+			void func() {
+			test foo/*sel-start*/bar
+			test foo /*sel-end*/bar
+			}
+			""";
+
 	public void testWordSelectionOverMultiLine() throws Exception {
 		addLineSelectionTemplate();
 		addWordSelectionTemplate();
@@ -163,19 +178,25 @@ public class TemplateProposalTest extends AbstractContentAssistTest {
 		assertCompletionResults(expected);
 	}
 
-	//void func() {
-	//  /*sel-start*/test/*sel-end*/
-	//}
+	private static final String testBug298554_lineSelectedWithoutWhitespaces_data = """
+			void func() {
+			  /*sel-start*/test/*sel-end*/
+			}
+			""";
+
 	public void testBug298554_lineSelectedWithoutWhitespaces() throws Exception {
 		addLineSelectionTemplate();
 		final String[] expected = { TEMPLATE_NAME_LINE_SELECTION_DISP };
 		assertCompletionResults(expected);
 	}
 
-	//void func() {
-	//  /*sel-start*/test foo bar
-	//test foo bar/*sel-end*/
-	//}
+	private static final String testBug298554_multiLineSelectedWithoutWhitespaces_data = """
+			void func() {
+			  /*sel-start*/test foo bar
+			test foo bar/*sel-end*/
+			}
+			""";
+
 	public void testBug298554_multiLineSelectedWithoutWhitespaces() throws Exception {
 		addWordSelectionTemplate();
 		addLineSelectionTemplate();
@@ -183,9 +204,12 @@ public class TemplateProposalTest extends AbstractContentAssistTest {
 		assertCompletionResults(expected);
 	}
 
-	//void func() {
-	//  /*sel-start*/test/*sel-end*/
-	//}
+	private static final String testBug304482_onlyWordOnLine_data = """
+			void func() {
+			  /*sel-start*/test/*sel-end*/
+			}
+			""";
+
 	public void testBug304482_onlyWordOnLine() throws Exception {
 		addLineSelectionTemplate();
 		addWordSelectionTemplate();
@@ -193,9 +217,12 @@ public class TemplateProposalTest extends AbstractContentAssistTest {
 		assertCompletionResults(expected);
 	}
 
-	//void func() {
-	///*sel-start*/test/*sel-end*/
-	//}
+	private static final String testBug304482_onlyWordOnLineStartOfLine_data = """
+			void func() {
+			/*sel-start*/test/*sel-end*/
+			}
+			""";
+
 	public void testBug304482_onlyWordOnLineStartOfLine() throws Exception {
 		addLineSelectionTemplate();
 		addWordSelectionTemplate();

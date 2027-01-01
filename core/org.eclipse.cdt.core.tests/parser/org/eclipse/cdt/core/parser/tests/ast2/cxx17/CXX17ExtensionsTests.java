@@ -12,16 +12,19 @@ import org.eclipse.cdt.core.parser.tests.ast2.AST2CPPTestBase;
 import org.junit.jupiter.api.Test;
 
 public class CXX17ExtensionsTests extends AST2CPPTestBase {
-	//	struct Base {
-	//		  int foo;
-	//		};
-	//		struct MyStruct : public Base {
-	//		  int a;
-	//		};
-	//
-	//		int main() {
-	//		  MyStruct test = { {0}, 9 };
-	//		}
+	private static final String testAggregateInitializationOfBaseClass_549367_data = """
+				struct Base {
+					  int foo;
+					};
+					struct MyStruct : public Base {
+					  int a;
+					};
+
+					int main() {
+					  MyStruct test = { {0}, 9 };
+					}
+			""";
+
 	@Test
 	public void testAggregateInitializationOfBaseClass_549367() throws Exception {
 		parseAndCheckImplicitNameBindings();

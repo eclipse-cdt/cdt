@@ -23,27 +23,36 @@ import org.junit.jupiter.api.Test;
  */
 public class InitCaptureTests extends AST2CPPTestBase {
 
-	// int main() {
-	// 	[var1 { 3 }] { }();
-	// }
+	private static final String testLambdaInitCaptures_413527_1a_data = """
+			 int main() {
+			 	[var1 { 3 }] { }();
+			 }
+			""";
+
 	@Test
 	public void testLambdaInitCaptures_413527_1a() throws Exception {
 		parseAndCheckBindings();
 	}
 
-	// int main() {
-	// 	int var2 {};
-	// 	[var1 { 3 }, var2] { }();
-	// }
+	private static final String testLambdaInitCaptures_413527_1b_data = """
+			 int main() {
+			 	int var2 {};
+			 	[var1 { 3 }, var2] { }();
+			 }
+			""";
+
 	@Test
 	public void testLambdaInitCaptures_413527_1b() throws Exception {
 		parseAndCheckBindings();
 	}
 
-	// int main() {
-	// 	int var2 {};
-	// 	[var1 { 3 }, var2] { }();
-	// }
+	private static final String testLambdaInitCaptures_413527_1c_data = """
+			 int main() {
+			 	int var2 {};
+			 	[var1 { 3 }, var2] { }();
+			 }
+			""";
+
 	@Test
 	public void testLambdaInitCaptures_413527_1c() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -51,27 +60,36 @@ public class InitCaptureTests extends AST2CPPTestBase {
 		helper.assertVariableType("var1", CommonCPPTypes.int_);
 	}
 
-	// int main() {
-	// 	[var1(3)] { }();
-	// }
+	private static final String testLambdaInitCaptures_413527_2a_data = """
+			 int main() {
+			 	[var1(3)] { }();
+			 }
+			""";
+
 	@Test
 	public void testLambdaInitCaptures_413527_2a() throws Exception {
 		parseAndCheckBindings();
 	}
 
-	// int main() {
-	// 	int var2 { };
-	// 	[var1(3), var2] { }();
-	// }
+	private static final String testLambdaInitCaptures_413527_2b_data = """
+			 int main() {
+			 	int var2 { };
+			 	[var1(3), var2] { }();
+			 }
+			""";
+
 	@Test
 	public void testLambdaInitCaptures_413527_2b() throws Exception {
 		parseAndCheckBindings();
 	}
 
-	// int main() {
-	// 	int var2 { };
-	// 	[var1(3), var2] { }();
-	// }
+	private static final String testLambdaInitCaptures_413527_2c_data = """
+			 int main() {
+			 	int var2 { };
+			 	[var1(3), var2] { }();
+			 }
+			""";
+
 	@Test
 	public void testLambdaInitCaptures_413527_2c() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -79,10 +97,13 @@ public class InitCaptureTests extends AST2CPPTestBase {
 		helper.assertVariableType("var1", CommonCPPTypes.int_);
 	}
 
-	// int main() {
-	// 	int var2 { };
-	// 	[var1( { 3, 3 } ), var2] { }();
-	// }
+	private static final String testLambdaInitCaptures_413527_2d_data = """
+			 int main() {
+			 	int var2 { };
+			 	[var1( { 3, 3 } ), var2] { }();
+			 }
+			""";
+
 	@Test
 	public void testLambdaInitCaptures_413527_2d() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -91,27 +112,36 @@ public class InitCaptureTests extends AST2CPPTestBase {
 		helper.assertVariableTypeProblem("var1");
 	}
 
-	// int main() {
-	// 	[var1 = 3] { }();
-	// }
+	private static final String testLambdaInitCaptures_413527_3a_data = """
+			 int main() {
+			 	[var1 = 3] { }();
+			 }
+			""";
+
 	@Test
 	public void testLambdaInitCaptures_413527_3a() throws Exception {
 		parseAndCheckBindings();
 	}
 
-	// int main() {
-	// 	int var2 { };
-	// 	[var1 = 3, var2] { }();
-	// }
+	private static final String testLambdaInitCaptures_413527_3b_data = """
+			 int main() {
+			 	int var2 { };
+			 	[var1 = 3, var2] { }();
+			 }
+			""";
+
 	@Test
 	public void testLambdaInitCaptures_413527_3b() throws Exception {
 		parseAndCheckBindings();
 	}
 
-	// int main() {
-	// 	int var2 { };
-	// 	[var1 = 3, var2] { }();
-	// }
+	private static final String testLambdaInitCaptures_413527_3c_data = """
+			 int main() {
+			 	int var2 { };
+			 	[var1 = 3, var2] { }();
+			 }
+			""";
+
 	@Test
 	public void testLambdaInitCaptures_413527_3c() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -119,14 +149,17 @@ public class InitCaptureTests extends AST2CPPTestBase {
 		helper.assertVariableType("var1", CommonCPPTypes.int_);
 	}
 
-	// struct S {
-	// 	int i;
-	// 	int j;
-	// };
-	// int main() {
-	// 	int var2 { };
-	// 	[var1 = { 3, 4 }, var2] { }();
-	// }
+	private static final String testLambdaInitCaptures_413527_3d_data = """
+			 struct S {
+			 	int i;
+			 	int j;
+			 };
+			 int main() {
+			 	int var2 { };
+			 	[var1 = { 3, 4 }, var2] { }();
+			 }
+			""";
+
 	@Test
 	public void testLambdaInitCaptures_413527_3d() throws Exception {
 		BindingAssertionHelper helper = getAssertionHelper();
@@ -135,11 +168,14 @@ public class InitCaptureTests extends AST2CPPTestBase {
 		helper.assertVariableTypeProblem("var1");
 	}
 
-	// int main() {
-	// 	[var1 { 3 }] {
-	// 		auto var3 = var1;
-	// 	}();
-	// }
+	private static final String testLambdaInitCaptures_413527_4a_data = """
+			 int main() {
+			 	[var1 { 3 }] {
+			 		auto var3 = var1;
+			 	}();
+			 }
+			""";
+
 	@Test
 	public void testLambdaInitCaptures_413527_4a() throws Exception {
 		parseAndCheckBindings();
@@ -148,11 +184,14 @@ public class InitCaptureTests extends AST2CPPTestBase {
 		helper.assertVariableType("var3", CommonCPPTypes.int_);
 	}
 
-	// int main() {
-	// 	[var1 { 3 }] {
-	// 		var1++;
-	// 	}();
-	// }
+	private static final String testLambdaInitCaptures_413527_4b_data = """
+			 int main() {
+			 	[var1 { 3 }] {
+			 		var1++;
+			 	}();
+			 }
+			""";
+
 	@Test
 	public void testLambdaInitCaptures_413527_4b() throws Exception {
 		parseAndCheckBindings();

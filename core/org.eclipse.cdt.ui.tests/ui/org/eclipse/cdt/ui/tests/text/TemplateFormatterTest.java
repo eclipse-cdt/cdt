@@ -96,52 +96,72 @@ public class TemplateFormatterTest extends BaseUITestCase {
 		assertEquals(expected, buffer.getString());
 	}
 
-	//for(int var=0; var<max; var++) {
-	//	${cursor}
-	//}
+	private static final String[] testForLoopTemplateDefault_data = new String[] { //
+			"""
+					for(int var=0; var<max; var++) {
+						${cursor}
+					}
+					""", //
+			"""
+					for(int var=0; var<max; var++) {
+					\t
+					}
+					""" };
 
-	//for(int var=0; var<max; var++) {
-	//	${whitespace_eol}
-	//}
 	public void testForLoopTemplateDefault() throws Exception {
 		assertFormatterResult();
 	}
 
-	//for(int var=0; var<max; var++) {
-	//	${cursor}
-	//}
+	private static final String[] testForLoopTemplateMixedIndent_data = new String[] { //
+			"""
+					for(int var=0; var<max; var++) {
+						${cursor}
+					}
+					""", //
+			"""
+					for(int var=0; var<max; var++) {
+					   \s
+					}
+					""" };
 
-	//for(int var=0; var<max; var++) {
-	//    ${whitespace_eol}
-	//}
 	public void testForLoopTemplateMixedIndent() throws Exception {
 		setOption(DefaultCodeFormatterConstants.FORMATTER_TAB_CHAR, DefaultCodeFormatterConstants.MIXED);
 		setOption(DefaultCodeFormatterConstants.FORMATTER_TAB_SIZE, Integer.toString(8));
 		assertFormatterResult();
 	}
 
-	//for(int var=0; var<max; var++) {
-	//	${line_selection}
-	//}
+	private static final String[] testSourroundWithForLoopTemplateDefault_data = new String[] { //
+			"""
+					for(int var=0; var<max; var++) {
+						${line_selection}
+					}
+					""", //
+			"""
+					for(int var=0; var<max; var++) {
+						while (true) {
+							doSomething();
+						}
+					}
+					""" };
 
-	//for(int var=0; var<max; var++) {
-	//	while (true) {
-	//		doSomething();
-	//	}
-	//}
 	public void testSourroundWithForLoopTemplateDefault() throws Exception {
 		assertFormatterResult();
 	}
 
-	//for(int var=0; var<max; var++) {
-	//	${line_selection}
-	//}
+	private static final String[] testSourroundWithForLoopTemplateMixedIndent_data = new String[] { //
+			"""
+					for(int var=0; var<max; var++) {
+						${line_selection}
+					}
+					""", //
+			"""
+					for(int var=0; var<max; var++) {
+					    while (true) {
+						doSomething();
+					    }
+					}
+					""" };
 
-	//for(int var=0; var<max; var++) {
-	//    while (true) {
-	//	doSomething();
-	//    }
-	//}
 	public void testSourroundWithForLoopTemplateMixedIndent() throws Exception {
 		setOption(DefaultCodeFormatterConstants.FORMATTER_TAB_CHAR, DefaultCodeFormatterConstants.MIXED);
 		setOption(DefaultCodeFormatterConstants.FORMATTER_TAB_SIZE, Integer.toString(8));
@@ -149,17 +169,22 @@ public class TemplateFormatterTest extends BaseUITestCase {
 		assertFormatterResult();
 	}
 
-	///*!
-	// * \brief ShortFunctionDescription${cursor}.
-	// *
-	// * \return ReturnedValueDescription.
-	// */
+	private static final String[] _testIndentationProblemWithBackslashInComment_Bug274973_data = new String[] { //
+			"""
+					/*!
+					 * \\brief ShortFunctionDescription${cursor}.
+					 *
+					 * \\return ReturnedValueDescription.
+					 */
+					""", //
+			"""
+					/*!
+					 * \\brief ShortFunctionDescription.
+					 *
+					 * \\return ReturnedValueDescription.
+					 */
+					""" };
 
-	///*!
-	// * \brief ShortFunctionDescription.
-	// *
-	// * \return ReturnedValueDescription.
-	// */
 	public void _testIndentationProblemWithBackslashInComment_Bug274973() throws Exception {
 		assertFormatterResult(true);
 	}

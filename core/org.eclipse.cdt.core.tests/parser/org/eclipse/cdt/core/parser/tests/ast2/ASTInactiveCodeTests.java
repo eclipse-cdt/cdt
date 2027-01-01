@@ -44,22 +44,25 @@ public class ASTInactiveCodeTests extends AST2TestBase {
 		scanner.setProcessInactiveCode(true);
 	}
 
-	//	#if %
-	//	   int a0;
-	//	#elif %
-	//	   int a1;
-	//	   #if %
-	//	      int a2;
-	//	   #elif %
-	//	      int a3;
-	//	   #else
-	//	      int a4;
-	//	   #endif
-	//	   int a5;
-	//	#else
-	//	   int a6;
-	//	#endif
-	//	int a7;
+	private static final String testIfBranches_data = """
+				#if %
+				   int a0;
+				#elif %
+				   int a1;
+				   #if %
+				      int a2;
+				   #elif %
+				      int a3;
+				   #else
+				      int a4;
+				   #endif
+				   int a5;
+				#else
+				   int a6;
+				#endif
+				int a7;
+			""";
+
 	@Test
 	public void testIfBranches() throws Exception {
 		String codeTmpl = getAboveComment();
@@ -116,23 +119,26 @@ public class ASTInactiveCodeTests extends AST2TestBase {
 		return result;
 	}
 
-	//  #define A1
-	//	#ifdef A%
-	//	   int a0;
-	//	#elif %
-	//	   int a1;
-	//	   #if %
-	//	      int a2;
-	//	   #elif %
-	//	      int a3;
-	//	   #else
-	//	      int a4;
-	//	   #endif
-	//	   int a5;
-	//	#else
-	//	   int a6;
-	//	#endif
-	//	int a7;
+	private static final String testIfdefBranches_data = """
+			  #define A1
+				#ifdef A%
+				   int a0;
+				#elif %
+				   int a1;
+				   #if %
+				      int a2;
+				   #elif %
+				      int a3;
+				   #else
+				      int a4;
+				   #endif
+				   int a5;
+				#else
+				   int a6;
+				#endif
+				int a7;
+			""";
+
 	@Test
 	public void testIfdefBranches() throws Exception {
 		String codeTmpl = getAboveComment();
@@ -144,23 +150,26 @@ public class ASTInactiveCodeTests extends AST2TestBase {
 		}
 	}
 
-	//  #define A0
-	//	#ifndef A%
-	//	   int a0;
-	//	#elif %
-	//	   int a1;
-	//	   #if %
-	//	      int a2;
-	//	   #elif %
-	//	      int a3;
-	//	   #else
-	//	      int a4;
-	//	   #endif
-	//	   int a5;
-	//	#else
-	//	   int a6;
-	//	#endif
-	//	int a7;
+	private static final String testIfndefBranches_data = """
+			  #define A0
+				#ifndef A%
+				   int a0;
+				#elif %
+				   int a1;
+				   #if %
+				      int a2;
+				   #elif %
+				      int a3;
+				   #else
+				      int a4;
+				   #endif
+				   int a5;
+				#else
+				   int a6;
+				#endif
+				int a7;
+			""";
+
 	@Test
 	public void testIfndefBranches() throws Exception {
 		String codeTmpl = getAboveComment();
@@ -172,24 +181,27 @@ public class ASTInactiveCodeTests extends AST2TestBase {
 		}
 	}
 
-	// struct S {
-	//	#if %
-	//	   int a0;
-	//	#elif %
-	//	   int a1;
-	//	   #if %
-	//	      int a2;
-	//	   #elif %
-	//	      int a3;
-	//	   #else
-	//	      int a4;
-	//	   #endif
-	//	   int a5;
-	//	#else
-	//	   int a6;
-	//	#endif
-	//	int a7;
-	// };
+	private static final String testStructs_data = """
+			 struct S {
+				#if %
+				   int a0;
+				#elif %
+				   int a1;
+				   #if %
+				      int a2;
+				   #elif %
+				      int a3;
+				   #else
+				      int a4;
+				   #endif
+				   int a5;
+				#else
+				   int a6;
+				#endif
+				int a7;
+			 };
+			""";
+
 	@Test
 	public void testStructs() throws Exception {
 		String codeTmpl = getAboveComment();
@@ -201,24 +213,27 @@ public class ASTInactiveCodeTests extends AST2TestBase {
 		}
 	}
 
-	// extern "C" {
-	//	#if %
-	//	   int a0;
-	//	#elif %
-	//	   int a1;
-	//	   #if %
-	//	      int a2;
-	//	   #elif %
-	//	      int a3;
-	//	   #else
-	//	      int a4;
-	//	   #endif
-	//	   int a5;
-	//	#else
-	//	   int a6;
-	//	#endif
-	//	int a7;
-	// };
+	private static final String testExternC_data = """
+			 extern "C" {
+				#if %
+				   int a0;
+				#elif %
+				   int a1;
+				   #if %
+				      int a2;
+				   #elif %
+				      int a3;
+				   #else
+				      int a4;
+				   #endif
+				   int a5;
+				#else
+				   int a6;
+				#endif
+				int a7;
+			 };
+			""";
+
 	@Test
 	public void testExternC() throws Exception {
 		String codeTmpl = getAboveComment();
@@ -227,24 +242,27 @@ public class ASTInactiveCodeTests extends AST2TestBase {
 		}
 	}
 
-	// namespace ns {
-	//	#if %
-	//	   int a0;
-	//	#elif %
-	//	   int a1;
-	//	   #if %
-	//	      int a2;
-	//	   #elif %
-	//	      int a3;
-	//	   #else
-	//	      int a4;
-	//	   #endif
-	//	   int a5;
-	//	#else
-	//	   int a6;
-	//	#endif
-	//	int a7;
-	// }
+	private static final String testNamespace_data = """
+			 namespace ns {
+				#if %
+				   int a0;
+				#elif %
+				   int a1;
+				   #if %
+				      int a2;
+				   #elif %
+				      int a3;
+				   #else
+				      int a4;
+				   #endif
+				   int a5;
+				#else
+				   int a6;
+				#endif
+				int a7;
+			 }
+			""";
+
 	@Test
 	public void testNamespace() throws Exception {
 		String codeTmpl = getAboveComment();
@@ -253,12 +271,15 @@ public class ASTInactiveCodeTests extends AST2TestBase {
 		}
 	}
 
-	// typedef int TInt;
-	// const int value= 12;
-	// #if 0
-	//    int f(TInt);
-	//    int g(value);
-	// #endif
+	private static final String testAmbiguity_data = """
+			 typedef int TInt;
+			 const int value= 12;
+			 #if 0
+			    int f(TInt);
+			    int g(value);
+			 #endif
+			""";
+
 	@Test
 	public void testAmbiguity() throws Exception {
 		String code = getAboveComment();
@@ -270,15 +291,18 @@ public class ASTInactiveCodeTests extends AST2TestBase {
 		assertFalse(decl.getDeclarators()[0] instanceof IASTFunctionDeclarator);
 	}
 
-	// int a; // 1
-	// #if 0
-	//    int a; // 2
-	//    #if 0
-	//       int a; // 3
-	//    #endif
-	//    int b; // 1
-	// #endif
-	// int b; // 2
+	private static final String testDuplicateDefinition_data = """
+			 int a; // 1
+			 #if 0
+			    int a; // 2
+			    #if 0
+			       int a; // 3
+			    #endif
+			    int b; // 1
+			 #endif
+			 int b; // 2
+			""";
+
 	@Test
 	public void testDuplicateDefinition() throws Exception {
 		String code = getAboveComment();
@@ -300,14 +324,17 @@ public class ASTInactiveCodeTests extends AST2TestBase {
 		parseAndCheckBindings(code, ParserLanguage.CPP);
 	}
 
-	// struct S {
-	// #if 0
-	//   int a;
-	// };
-	// #else
-	//   int b;
-	// };
-	// #endif
+	private static final String testInactiveClosingBrace_data = """
+			 struct S {
+			 #if 0
+			   int a;
+			 };
+			 #else
+			   int b;
+			 };
+			 #endif
+			""";
+
 	@Test
 	public void testInactiveClosingBrace() throws Exception {
 		String code = getAboveComment();
@@ -322,18 +349,21 @@ public class ASTInactiveCodeTests extends AST2TestBase {
 		assertSame(a.getOwner(), b.getOwner());
 	}
 
-	// struct S
-	// #if 1
-	//   {
-	//     int a;
-	// #else
-	//   int b;
-	// #endif
-	//   int c;
-	//   #if 0
-	//      int d;
-	//   #endif
-	// };
+	private static final String testOpenBraceInActiveBranch_data = """
+			 struct S
+			 #if 1
+			   {
+			     int a;
+			 #else
+			   int b;
+			 #endif
+			   int c;
+			   #if 0
+			      int d;
+			   #endif
+			 };
+			""";
+
 	@Test
 	public void testOpenBraceInActiveBranch() throws Exception {
 		String code = getAboveComment();
@@ -354,17 +384,20 @@ public class ASTInactiveCodeTests extends AST2TestBase {
 		assertSame(a.getOwner(), d.getOwner());
 	}
 
-	// #if 0
-	//    struct S {
-	//    #if 1
-	//      int a;
-	//    #else
-	//      int b;
-	//    #endif
-	// #elif 0
-	//    int c;
-	// #endif
-	// int d;
+	private static final String testOpenBraceInInactiveBranch_data = """
+			 #if 0
+			    struct S {
+			    #if 1
+			      int a;
+			    #else
+			      int b;
+			    #endif
+			 #elif 0
+			    int c;
+			 #endif
+			 int d;
+			""";
+
 	@Test
 	public void testOpenBraceInInactiveBranch() throws Exception {
 		String code = getAboveComment();
@@ -387,15 +420,18 @@ public class ASTInactiveCodeTests extends AST2TestBase {
 		assertNull(d.getOwner());
 	}
 
-	//	 #if 0
-	//	 void f() {
-	//	   #if 1
-	//		 int a;
-	//	   #elif 0
-	//		 int b;
-	//	   #endif
-	//	 }
-	//	 #endif
+	private static final String testUnexpectedBranchesInInactiveCode_data = """
+				 #if 0
+				 void f() {
+				   #if 1
+					 int a;
+				   #elif 0
+					 int b;
+				   #endif
+				 }
+				 #endif
+			""";
+
 	@Test
 	public void testUnexpectedBranchesInInactiveCode() throws Exception {
 		String code = getAboveComment();

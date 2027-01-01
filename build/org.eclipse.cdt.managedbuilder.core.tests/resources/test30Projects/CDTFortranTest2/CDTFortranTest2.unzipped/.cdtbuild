@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?fileVersion 3.0.0?>
+
+<ManagedProjectBuildInfo>
+<project id="CDTFortranTest2.cdt.test.fortran.executable.666465224" name="Fortran Executable" projectType="cdt.test.fortran.executable">
+<configuration id="cdt.test.fortran.executable.release.430195540" name="Release" parent="cdt.test.fortran.executable.release" artifactName="CDTFortranTest2" cleanCommand="rm -rf">
+<toolChain superClass="cdt.test.fortran.toolchain.executable.release" id="cdt.test.fortran.toolchain.executable.release.1413327696" name="ToolChain.Executable.Release">
+<tool superClass="cdt.test.fortran.compilestep.executable.release" id="cdt.test.fortran.compilestep.executable.release.1496439920" name="Test Fortran Compiler"/>
+<tool superClass="cdt.test.fortran.linkstep.executable.release" id="cdt.test.fortran.linkstep.executable.release.2047910749" name="Linker"/>
+</toolChain>
+</configuration>
+<configuration id="cdt.test.fortran.executable.debug.803763269" name="Debug" parent="cdt.test.fortran.executable.debug" artifactName="CDTFortranTest2" cleanCommand="rm -rf">
+<toolChain superClass="cdt.test.fortran.toolchain.executable.debug" id="cdt.test.fortran.toolchain.executable.debug.1582080386" name="ToolChain.Executable.Debug">
+<tool superClass="cdt.test.fortran.compilestep.executable.debug" id="cdt.test.fortran.compilestep.executable.debug.89188447" name="Test Fortran Compiler"/>
+<tool superClass="cdt.test.fortran.linkstep.executable.debug" id="cdt.test.fortran.linkstep.executable.debug.1093929857" name="Linker"/>
+</toolChain>
+</configuration>
+</project>
+</ManagedProjectBuildInfo>

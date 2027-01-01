@@ -205,9 +205,12 @@ public class DOMPreprocessorInformationTest extends AST2TestBase {
 		assertEquals(1, nodeLocations.length);
 	}
 
-	// #ifdef xxx
-	// #elif
-	// #endif
+	private static final String testElifWithoutCondition_bug185324_data = """
+			 #ifdef xxx
+			 #elif
+			 #endif
+			""";
+
 	@Test
 	public void testElifWithoutCondition_bug185324() throws Exception {
 		CharSequence code = getContents(1)[0];

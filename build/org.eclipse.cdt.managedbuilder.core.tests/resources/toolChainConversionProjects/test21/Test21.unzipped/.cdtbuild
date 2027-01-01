@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?fileVersion 2.1.0?>
+
+<ManagedProjectBuildInfo>
+<project id="Test21.test_1.0.0.2120104225" name="Test - Version 1.0" projectType="test_1.0.0">
+<configuration id="test.config_1.0.0.1618774165" name="Test Configuration" parent="test.config_1.0.0" artifactName="Test21" errorParsers="org.eclipse.cdt.core.MakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser" cleanCommand="rm -rf">
+<toolChain superClass="test.toolChain_1.0.0" id="test.toolChain_1.0.0.211311850" name="Test ToolChain Ver 1.0">
+<tool superClass="test.tool1_1.0.0" id="test.tool1_1.0.0.1408772193" name="Test Tool 1 - - Version 1.0"/>
+<tool superClass="test.tool2_1.0.0" id="test.tool2_1.0.0.1570913030" name="Test Tool 2 - Version 1.0"/>
+</toolChain>
+</configuration>
+</project>
+</ManagedProjectBuildInfo>

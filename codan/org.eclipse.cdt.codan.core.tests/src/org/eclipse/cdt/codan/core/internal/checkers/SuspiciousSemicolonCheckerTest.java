@@ -23,153 +23,198 @@ public class SuspiciousSemicolonCheckerTest extends CheckerTestCase {
 		enableProblems("org.eclipse.cdt.codan.internal.checkers.SuspiciousSemicolonProblem");
 	}
 
-	// void foo() {
-	// if(0);
-	// }
+	private static final String testIf1_data = """
+			 void foo() {
+			 if(0);
+			 }
+			""";
+
 	public void testIf1() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(2);
 	}
 
-	// void foo() {
-	// if(0);
-	// {
-	// }
-	// }
+	private static final String testIf2_data = """
+			 void foo() {
+			 if(0);
+			 {
+			 }
+			 }
+			""";
+
 	public void testIf2() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(2);
 	}
 
-	// void foo() {
-	// if(0)
-	// foo();
-	// }
+	private static final String testIf3_data = """
+			 void foo() {
+			 if(0)
+			 foo();
+			 }
+			""";
+
 	public void testIf3() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrors();
 	}
 
-	// void foo() {
-	// if(0)
-	// ;
-	// }
+	private static final String testIf4_data = """
+			 void foo() {
+			 if(0)
+			 ;
+			 }
+			""";
+
 	public void testIf4() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(3);
 	}
 
-	// void foo() {
-	// if(0);{
-	// }
-	// }
+	private static final String testIf5_data = """
+			 void foo() {
+			 if(0);{
+			 }
+			 }
+			""";
+
 	public void testIf5() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(2);
 	}
 
-	// void foo() {
-	// if(0) {};
-	// }
+	private static final String testIf6_data = """
+			 void foo() {
+			 if(0) {};
+			 }
+			""";
+
 	public void testIf6() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrors();
 	}
 
-	// void foo() {
-	// if(0
-	// );
-	// }
-	// }
+	private static final String testIf7_data = """
+			 void foo() {
+			 if(0
+			 );
+			 }
+			 }
+			""";
+
 	public void testIf7() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(3);
 	}
 
-	// void foo() {
-	// if(0)
-	// ;
-	// else if(0);
-	// }
+	private static final String testElseIf1_data = """
+			 void foo() {
+			 if(0)
+			 ;
+			 else if(0);
+			 }
+			""";
+
 	public void testElseIf1() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(3);
 		checkErrorLine(4);
 	}
 
-	// void foo() {
-	// if(0)
-	// ;
-	// else if(0);
-	// {
-	//
-	// }
-	// }
+	private static final String testElseIf2_data = """
+			 void foo() {
+			 if(0)
+			 ;
+			 else if(0);
+			 {
+
+			 }
+			 }
+			""";
+
 	public void testElseIf2() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(3);
 		checkErrorLine(4);
 	}
 
-	// void foo() {
-	// if(0)
-	// ;
-	// else if(0);{
-	// }
-	// }
+	private static final String testElseIf3_data = """
+			 void foo() {
+			 if(0)
+			 ;
+			 else if(0);{
+			 }
+			 }
+			""";
+
 	public void testElseIf3() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(3);
 		checkErrorLine(4);
 	}
 
-	// void foo() {
-	// if(0)
-	// ;
-	// else if(0){};
-	// }
+	private static final String testElseIf4_data = """
+			 void foo() {
+			 if(0)
+			 ;
+			 else if(0){};
+			 }
+			""";
+
 	public void testElseIf4() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(3);
 	}
 
-	// void foo() {
-	// if(0)
-	// ;
-	// else if(0
-	// );
-	// }
+	private static final String testElseIf5_data = """
+			 void foo() {
+			 if(0)
+			 ;
+			 else if(0
+			 );
+			 }
+			""";
+
 	public void testElseIf5() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(3);
 		checkErrorLine(5);
 	}
 
-	// #define OP
-	// void foo() {
-	//   if(0)
-	//     OP;
-	// }
+	private static final String testMacro_data = """
+			 #define OP
+			 void foo() {
+			   if(0)
+			     OP;
+			 }
+			""";
+
 	public void testMacro() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrors();
 	}
 
-	// #define MACRO(cond) if (cond) ;
-	// void foo() {
-	//   MACRO(true);
-	// }
+	private static final String testMacroExpansion_data = """
+			 #define MACRO(cond) if (cond) ;
+			 void foo() {
+			   MACRO(true);
+			 }
+			""";
+
 	public void testMacroExpansion() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrors();
 	}
 
-	// main() {
-	//	   if (false)
-	//	        ; // only this one is reported
-	//	    else
-	//	        ;
-	// }
+	private static final String testIfElse_data = """
+			 main() {
+				   if (false)
+				        ; // only this one is reported
+				    else
+				        ;
+			 }
+			""";
+
 	public void testIfElse() throws Exception {
 		setPreferenceValue(SuspiciousSemicolonChecker.ER_ID, SuspiciousSemicolonChecker.PARAM_ALFTER_ELSE,
 				Boolean.TRUE);

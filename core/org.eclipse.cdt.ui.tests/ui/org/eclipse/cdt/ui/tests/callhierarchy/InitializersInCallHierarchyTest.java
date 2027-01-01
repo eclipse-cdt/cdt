@@ -29,9 +29,11 @@ public class InitializersInCallHierarchyTest extends CallHierarchyBaseTest {
 		return suite(InitializersInCallHierarchyTest.class);
 	}
 
-	// {intvar}
-	// enum Enum{a= 12};
-	// int b= a;
+	private static final String intvar = """
+			 enum Enum{a= 12};
+			 int b= a;
+			""";
+
 	public void testCIntVarInitializer() throws Exception {
 		String content = readTaggedComment("intvar");
 		IFile file = createFile(getProject(), "intvar.c", content);

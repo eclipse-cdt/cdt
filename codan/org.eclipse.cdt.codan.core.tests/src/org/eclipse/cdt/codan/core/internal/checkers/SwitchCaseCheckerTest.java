@@ -32,21 +32,24 @@ public class SwitchCaseCheckerTest extends CheckerTestCase {
 		return true;
 	}
 
-	//enum FRUIT {
-	//	APPLE, PEAR, BANANA
-	//};
-	//FRUIT getFruit() {
-	//	return APPLE;
-	//}
-	//int main() {
-	//	switch (FRUIT p = getFruit(); p) {
-	//	case APPLE:
-	//	case PEAR:
-	//	case BANANA:
-	//		break;
-	//	}
-	//	return 0;
-	//}
+	private static final String testSwitchWithInitClause_data = """
+			enum FRUIT {
+				APPLE, PEAR, BANANA
+			};
+			FRUIT getFruit() {
+				return APPLE;
+			}
+			int main() {
+				switch (FRUIT p = getFruit(); p) {
+				case APPLE:
+				case PEAR:
+				case BANANA:
+					break;
+				}
+				return 0;
+			}
+			""";
+
 	public void testSwitchWithInitClause() throws Exception {
 		setPreferenceValue(MISS_DEFAULT_ID, SwitchCaseChecker.PARAM_DEFAULT_ALL_ENUMS, true);
 		loadCodeAndRun(getAboveComment());
@@ -54,19 +57,22 @@ public class SwitchCaseCheckerTest extends CheckerTestCase {
 		checkErrorLine(8, MISS_DEFAULT_ID);
 	}
 
-	//enum FRUIT {
-	//	APPLE, PEAR, BANANA
-	//};
-	//int main() {
-	//	FRUIT p = APPLE;
-	//	switch (p) {
-	//	case APPLE:
-	//	case PEAR:
-	//	case BANANA:
-	//		break;
-	//	}
-	//	return 0;
-	//}
+	private static final String testSwitchCompleteEnum_data = """
+			enum FRUIT {
+				APPLE, PEAR, BANANA
+			};
+			int main() {
+				FRUIT p = APPLE;
+				switch (p) {
+				case APPLE:
+				case PEAR:
+				case BANANA:
+					break;
+				}
+				return 0;
+			}
+			""";
+
 	public void testSwitchCompleteEnum() throws Exception {
 		setPreferenceValue(MISS_DEFAULT_ID, SwitchCaseChecker.PARAM_DEFAULT_ALL_ENUMS, true);
 		loadCodeAndRun(getAboveComment());
@@ -74,36 +80,42 @@ public class SwitchCaseCheckerTest extends CheckerTestCase {
 		checkErrorLine(6, MISS_DEFAULT_ID);
 	}
 
-	//enum FRUIT {
-	//	APPLE, PEAR, BANANA
-	//};
-	//int main() {
-	//	FRUIT p = APPLE;
-	//	switch (p) {
-	//	case APPLE:
-	//	case PEAR:
-	//		break;
-	//	}
-	//	return 0;
-	//}
+	private static final String testSwitchMissEnum_data = """
+			enum FRUIT {
+				APPLE, PEAR, BANANA
+			};
+			int main() {
+				FRUIT p = APPLE;
+				switch (p) {
+				case APPLE:
+				case PEAR:
+					break;
+				}
+				return 0;
+			}
+			""";
+
 	public void testSwitchMissEnum() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(6, MISS_CASE_ID);
 	}
 
-	//enum FRUIT {
-	//	APPLE, PEAR, BANANA
-	//};
-	//int main() {
-	//	FRUIT p = APPLE;
-	//	switch (p) {
-	//	case APPLE:
-	//	case PEAR:
-	//	case 2:
-	//		break;
-	//	}
-	//	return 0;
-	//}
+	private static final String testSwitchWithMixedValues_data = """
+			enum FRUIT {
+				APPLE, PEAR, BANANA
+			};
+			int main() {
+				FRUIT p = APPLE;
+				switch (p) {
+				case APPLE:
+				case PEAR:
+				case 2:
+					break;
+				}
+				return 0;
+			}
+			""";
+
 	public void testSwitchWithMixedValues() throws Exception {
 		setPreferenceValue(MISS_DEFAULT_ID, SwitchCaseChecker.PARAM_DEFAULT_ALL_ENUMS, true);
 		loadCodeAndRun(getAboveComment());
@@ -111,19 +123,22 @@ public class SwitchCaseCheckerTest extends CheckerTestCase {
 		checkErrorLine(6, MISS_DEFAULT_ID);
 	}
 
-	//enum FRUIT {
-	//	APPLE, PEAR, BANANA
-	//};
-	//int main() {
-	//	FRUIT p = APPLE;
-	//	switch (p) {
-	//	case APPLE:
-	//	case PEAR:
-	//	case BANANA:
-	//		break;
-	//	}
-	//	return 0;
-	//}
+	private static final String testSwitchEnumComplete_data = """
+			enum FRUIT {
+				APPLE, PEAR, BANANA
+			};
+			int main() {
+				FRUIT p = APPLE;
+				switch (p) {
+				case APPLE:
+				case PEAR:
+				case BANANA:
+					break;
+				}
+				return 0;
+			}
+			""";
+
 	public void testSwitchEnumComplete() throws Exception {
 		setPreferenceValue(MISS_DEFAULT_ID, SwitchCaseChecker.PARAM_DEFAULT_ALL_ENUMS, false);
 		loadCodeAndRun(getAboveComment());
@@ -131,64 +146,76 @@ public class SwitchCaseCheckerTest extends CheckerTestCase {
 		checkNoErrorsOfKind(MISS_DEFAULT_ID);
 	}
 
-	//enum FRUIT {
-	//	APPLE, PEAR, BANANA
-	//};
-	//int main() {
-	//	FRUIT p = APPLE;
-	//	switch (p) {
-	//	case APPLE:
-	//	case PEAR:
-	//	default:
-	//		break;
-	//	}
-	//	return 0;
-	//}
+	private static final String testSwitchDefaultClausePresent_data = """
+			enum FRUIT {
+				APPLE, PEAR, BANANA
+			};
+			int main() {
+				FRUIT p = APPLE;
+				switch (p) {
+				case APPLE:
+				case PEAR:
+				default:
+					break;
+				}
+				return 0;
+			}
+			""";
+
 	public void testSwitchDefaultClausePresent() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrorsOfKind(MISS_CASE_ID);
 		checkNoErrorsOfKind(MISS_DEFAULT_ID);
 	}
 
-	//enum FRUIT {
-	//	APPLE, PEAR, BANANA
-	//};
-	//int main() {
-	//	FRUIT p = APPLE;
-	//	switch (p)
-	//		break;
-	//	return 0;
-	//}
+	private static final String testSwitchSingleStatement_data = """
+			enum FRUIT {
+				APPLE, PEAR, BANANA
+			};
+			int main() {
+				FRUIT p = APPLE;
+				switch (p)
+					break;
+				return 0;
+			}
+			""";
+
 	public void testSwitchSingleStatement() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(6, MISS_CASE_ID);
 		checkErrorLine(6, MISS_DEFAULT_ID);
 	}
 
-	//int main() {
-	//	int p = 0;
-	//	switch (p) {
-	//	case 0:
-	//		break;
-	//	}
-	//	return 0;
-	//}
+	private static final String testSwitchIntNoDefault_data = """
+			int main() {
+				int p = 0;
+				switch (p) {
+				case 0:
+					break;
+				}
+				return 0;
+			}
+			""";
+
 	public void testSwitchIntNoDefault() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrorsOfKind(MISS_CASE_ID);
 		checkErrorLine(3, MISS_DEFAULT_ID);
 	}
 
-	//#define MYSWITCH() \
-	//	switch (p) { \
-	//	case 0: \
-	//		break; \
-	//	}
-	//int main() {
-	//	int p = 0;
-	//	MYSWITCH();
-	//	return 0;
-	//}
+	private static final String testSwitchInMacro_data = """
+			#define MYSWITCH() \\
+				switch (p) { \\
+				case 0: \\
+					break; \\
+				}
+			int main() {
+				int p = 0;
+				MYSWITCH();
+				return 0;
+			}
+			""";
+
 	public void testSwitchInMacro() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrorsOfKind(MISS_CASE_ID);

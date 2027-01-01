@@ -34,44 +34,56 @@ public class QuickFixSuppressProblemTest extends QuickFixTestCase {
 		return true;
 	}
 
-	//struct s {};
-	//void func() {
-	//	try {
-	//	} catch (s e) {
-	//	}
-	//}
+	private static final String testCPPMarkerOnNode_495842_data = """
+			struct s {};
+			void func() {
+				try {
+				} catch (s e) {
+				}
+			}
+			""";
+
 	public void testCPPMarkerOnNode_495842() throws Exception {
 		loadcode(getAboveComment(), true);
 		String result = runQuickFixOneFile();
 		assertContainedIn("} catch (s e) { // @suppress(\"Catching by reference is recommended\")", result);
 	}
 
-	//void func() {
-	//	int n = 42;
-	//
-	//	switch (n) {
-	//	case 1:
-	//		n = 32;
-	//	default:
-	//		break;
-	//	}
-	//}
+	private static final String testCPPMarkerNotOnNode_495842_data = """
+			void func() {
+				int n = 42;
+
+				switch (n) {
+				case 1:
+					n = 32;
+				default:
+					break;
+				}
+			}
+			""";
+
 	public void testCPPMarkerNotOnNode_495842() throws Exception {
 		loadcode(getAboveComment(), true);
 		String result = runQuickFixOneFile();
 		assertContainedIn("n = 32; // @suppress(\"No break at end of case\")", result);
 	}
 
-	//int func() { }
+	private static final String testCMarker_495842_data = """
+			int func() { }
+			""";
+
 	public void testCMarker_495842() throws Exception {
 		loadcode(getAboveComment(), false);
 		String result = runQuickFixOneFile();
 		assertContainedIn("int func() { } // @suppress(\"No return\")", result);
 	}
 
-	//int main() {
-	//	return 0; //Line
-	//}
+	private static final String testMultipleSuppress_549466_data = """
+			int main() {
+				return 0; //Line
+			}
+			""";
+
 	public void testMultipleSuppress_549466() throws Exception {
 		enableProblems(ReturnStyleChecker.ERR_ID, CommentChecker.COMMENT_NO_LINE);
 		loadcode(getAboveComment(), false);
@@ -80,7 +92,10 @@ public class QuickFixSuppressProblemTest extends QuickFixTestCase {
 		assertContainedIn("// @suppress(\"Line comments\")", result);
 	}
 
-	//int func() { }
+	private static final String testMarkerOnLastLineNoNewline_495842_data = """
+			int func() { }
+			""";
+
 	public void testMarkerOnLastLineNoNewline_495842() throws Exception {
 		try (BufferedWriter writer = new BufferedWriter(new FileWriter(loadcode("", false)))) {
 			writer.write(getAboveComment().trim());

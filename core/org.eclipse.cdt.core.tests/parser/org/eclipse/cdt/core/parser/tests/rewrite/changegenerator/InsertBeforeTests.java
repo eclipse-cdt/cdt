@@ -59,9 +59,14 @@ public class InsertBeforeTests extends ChangeGeneratorTest {
 		return new TestSuite(InsertBeforeTests.class);
 	}
 
-	//int *pi[3];
+	private static final String[] testArrayModifier_data = new String[] { //
+			"""
+					int *pi[3];
+					""", //
+			"""
+					int *pi[5][3];
+					""" };
 
-	//int *pi[5][3];
 	public void testArrayModifier() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -84,9 +89,14 @@ public class InsertBeforeTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//int *values = new int[5];
+	private static final String[] testArraySizeExpression_data = new String[] { //
+			"""
+					int *values = new int[5];
+					""", //
+			"""
+					int *values = new int[6][5];
+					""" };
 
-	//int *values = new int[6][5];
 	public void testArraySizeExpression() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -110,12 +120,17 @@ public class InsertBeforeTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//TestClass::TestClass(int a, int b):beta(b) {
-	//}
+	private static final String[] testCtorChainInitializer_data = new String[] { //
+			"""
+					TestClass::TestClass(int a, int b):beta(b) {
+					}
+					""", //
+			"""
+					TestClass::TestClass(int a, int b) :
+							alpha(a), beta(b) {
+					}
+					""" };
 
-	//TestClass::TestClass(int a, int b) :
-	//		alpha(a), beta(b) {
-	//}
 	public void testCtorChainInitializer() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -142,11 +157,16 @@ public class InsertBeforeTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//void foo(int parameter) throw (/*Test*/float) /*Test2*/{
-	//}
+	private static final String[] testException_data = new String[] { //
+			"""
+					void foo(int parameter) throw (/*Test*/float) /*Test2*/{
+					}
+					""", //
+			"""
+					void foo(int parameter) throw (int, /*Test*/float) /*Test2*/{
+					}
+					""" };
 
-	//void foo(int parameter) throw (int, /*Test*/float) /*Test2*/{
-	//}
 	public void testException() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -171,15 +191,20 @@ public class InsertBeforeTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//void main() {
-	//	int s = 0, c = 0, h = 0;
-	//	s = 3, h = 5;
-	//}
+	private static final String[] testExpression_data = new String[] { //
+			"""
+					void main() {
+						int s = 0, c = 0, h = 0;
+						s = 3, h = 5;
+					}
+					""", //
+			"""
+					void main() {
+						int s = 0, c = 0, h = 0;
+						s = 3, c = 9, h = 5;
+					}
+					""" };
 
-	//void main() {
-	//	int s = 0, c = 0, h = 0;
-	//	s = 3, c = 9, h = 5;
-	//}
 	public void testExpression() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -204,11 +229,16 @@ public class InsertBeforeTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//void foo(int a) {
-	//}
+	private static final String[] testFirstParameter_data = new String[] { //
+			"""
+					void foo(int a) {
+					}
+					""", //
+			"""
+					void foo(int newParameter, int a) {
+					}
+					""" };
 
-	//void foo(int newParameter, int a) {
-	//}
 	public void testFirstParameter() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -239,17 +269,22 @@ public class InsertBeforeTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//void function() {
-	//	int i;
-	//	int j;
-	//}
+	private static final String[] testInsertMultipleStatements_data = new String[] { //
+			"""
+					void function() {
+						int i;
+						int j;
+					}
+					""", //
+			"""
+					void function() {
+						int i;
+						s1;
+						s2;
+						int j;
+					}
+					""" };
 
-	//void function() {
-	//	int i;
-	//	s1;
-	//	s2;
-	//	int j;
-	//}
 	public void testInsertMultipleStatements() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -279,16 +314,21 @@ public class InsertBeforeTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//void function() {
-	//	int i;
-	//	int j;
-	//}
+	private static final String[] testInsertStatement_data = new String[] { //
+			"""
+					void function() {
+						int i;
+						int j;
+					}
+					""", //
+			"""
+					void function() {
+						int i;
+						int j;
+						int j;
+					}
+					""" };
 
-	//void function() {
-	//	int i;
-	//	int j;
-	//	int j;
-	//}
 	public void testInsertStatement() throws Exception {
 		compareResult(new ASTVisitor() {
 			{
@@ -309,11 +349,16 @@ public class InsertBeforeTests extends ChangeGeneratorTest {
 		});
 	}
 
-	//void foo(int *parameter) {
-	//}
+	private static final String[] testPointerParameter_data = new String[] { //
+			"""
+					void foo(int *parameter) {
+					}
+					""", //
+			"""
+					void foo(int **parameter) {
+					}
+					""" };
 
-	//void foo(int **parameter) {
-	//}
 	public void testPointerParameter() throws Exception {
 		compareResult(new ASTVisitor() {
 			{

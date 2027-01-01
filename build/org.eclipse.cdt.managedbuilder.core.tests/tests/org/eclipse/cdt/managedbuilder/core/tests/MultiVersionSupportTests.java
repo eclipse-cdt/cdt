@@ -465,9 +465,9 @@ public class MultiVersionSupportTests extends BaseTestCase5 {
 		File projectZips[] = file.listFiles(new FileFilter() {
 			@Override
 			public boolean accept(File pathname) {
-				if (pathname.isDirectory())
-					return false;
-				return true;
+				if (pathname.isDirectory() && pathname.getName().endsWith(".unzipped"))
+					return true;
+				return false;
 			}
 		});
 
@@ -475,14 +475,14 @@ public class MultiVersionSupportTests extends BaseTestCase5 {
 		assertEquals(projectZips.length, 1);
 
 		String projectName = projectZips[0].getName();
-		if (!projectName.endsWith(".zip"))
+		if (!projectName.endsWith(".unzipped"))
 			fail("No projects found in test 'toolChainConversionProjects' project directory " //$NON-NLS-1$
-					+ file.getName() + ".  The .zip file may be missing or corrupt."); //$NON-NLS-1$
+					+ file.getName() + ". The unzipped directory may be missing or corrupt."); //$NON-NLS-1$
 
-		projectName = projectName.substring(0, projectName.length() - ".zip".length()); //$NON-NLS-1$
+		projectName = projectName.substring(0, projectName.length() - ".unzipped".length()); //$NON-NLS-1$
 		if (projectName.length() == 0)
 			fail("No projects found in test 'toolChainConversionProjects' project directory " //$NON-NLS-1$
-					+ file.getName() + ".  The .zip file may be missing or corrupt."); //$NON-NLS-1$
+					+ file.getName() + ". The unzipped directory may be missing or corrupt."); //$NON-NLS-1$
 		// IWorkspaceRoot root = ResourcesPlugin.getWorkspace().getRoot();
 		// Path path = (Path) root.getLocation();
 		// IPath location = new Path( root.getLocation().toString() );
@@ -492,7 +492,7 @@ public class MultiVersionSupportTests extends BaseTestCase5 {
 
 		if (projectList.size() == 0) {
 			fail("No projects found in test project directory " //$NON-NLS-1$
-					+ file.getName() + ".  The .zip file may be missing or corrupt."); //$NON-NLS-1$
+					+ file.getName() + ". The unzipped directory  may be missing or corrupt."); //$NON-NLS-1$
 			return null;
 		}
 		return project;

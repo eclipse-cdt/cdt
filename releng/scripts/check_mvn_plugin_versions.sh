@@ -26,9 +26,7 @@ output="$(mktemp /tmp/check_mvn_plugin_versions.output.XXXXXX)"
 ${MVN:-mvn} versions:display-plugin-updates -U -B -f $DIR/../../pom.xml | tee $output
 
 #filter only updates and show unique
-# XXX: Jonah added the exclusion for sonar-maven-plugin as Eclipse's SonarQube installation is not new enough
-# XXX: see https://docs.sonarqube.org/display/SCAN/Analyzing+with+SonarQube+Scanner+for+Maven#AnalyzingwithSonarQubeScannerforMaven-Compatibility
-summary=`cat $output | grep "\\->" | grep -v "org.codehaus.mojo:sonar-maven-plugin" | sort | uniq`
+summary=`cat $output | grep "\\->" | sort | uniq`
 echo -e "Summary:\n${summary}"
 
 #remove empty lines and count lines

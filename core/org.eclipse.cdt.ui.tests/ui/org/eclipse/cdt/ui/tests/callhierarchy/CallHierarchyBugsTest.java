@@ -43,16 +43,21 @@ public class CallHierarchyBugsTest extends CallHierarchyBaseTest {
 		restoreAllParts();
 	}
 
-	// class SomeClass {
-	// public:
-	//    void method();
-	//    int field;
-	// };
+	private static final String[] testCallHierarchyFromOutlineView_183941_data = new String[] { //
+			"""
+					 class SomeClass {
+					 public:
+					    void method();
+					    int field;
+					 };
+					""", //
+			"""
+					 #include "SomeClass.h"
+					 void SomeClass::method() {
+					    field= 1;
+					 }
+					""" };
 
-	// #include "SomeClass.h"
-	// void SomeClass::method() {
-	//    field= 1;
-	// }
 	public void testCallHierarchyFromOutlineView_183941() throws Exception {
 		StringBuilder[] contents = getContentsForTest(2);
 		IFile file1 = createFile(getProject(), "SomeClass.h", contents[0].toString());
@@ -78,22 +83,27 @@ public class CallHierarchyBugsTest extends CallHierarchyBaseTest {
 		checkTreeNode(chTree, 0, 0, "SomeClass::field : int");
 	}
 
-	// class SomeClass {
-	// public:
-	//    void ambiguous_impl();
-	//    int ref1;
-	//	  int ref2;
-	// };
-	//
-	// void SomeClass::ambiguous_impl() {
-	//    ref1= 1;
-	// }
-	// void other() {}
+	private static final String[] testCallHierarchyFromOutlineViewAmbiguous_183941_data = new String[] { //
+			"""
+					 class SomeClass {
+					 public:
+					    void ambiguous_impl();
+					    int ref1;
+						  int ref2;
+					 };
 
-	// #include "SomeClass.h"
-	// void SomeClass::ambiguous_impl() {
-	//    ref2= 0;
-	// }
+					 void SomeClass::ambiguous_impl() {
+					    ref1= 1;
+					 }
+					 void other() {}
+					""", //
+			"""
+					 #include "SomeClass.h"
+					 void SomeClass::ambiguous_impl() {
+					    ref2= 0;
+					 }
+					""" };
+
 	public void testCallHierarchyFromOutlineViewAmbiguous_183941() throws Exception {
 		StringBuilder[] contents = getContentsForTest(2);
 		IFile file1 = createFile(getProject(), "SomeClass.h", contents[0].toString());
@@ -139,24 +149,27 @@ public class CallHierarchyBugsTest extends CallHierarchyBaseTest {
 		CallHierarchyUI.open(workbenchWindow, (ICElement) obj);
 	}
 
-	// class Base {
-	// public:
-	//    virtual void vmethod();
-	//    void method();
-	// };
-	// class Derived : public Base {
-	// public:
-	//    void vmethod();
-	//    void method();
-	// };
-	// void vrefs() {
-	//    Base* b= 0;
-	//    b->vmethod(); b->method();
-	// }
-	// void regRefs() {
-	//    Base* b= 0;
-	//    b->Base::vmethod(); b->Base::method();
-	// }
+	private static final String testPolyMorphicMethodCalls_156689_data = """
+			 class Base {
+			 public:
+			    virtual void vmethod();
+			    void method();
+			 };
+			 class Derived : public Base {
+			 public:
+			    void vmethod();
+			    void method();
+			 };
+			 void vrefs() {
+			    Base* b= 0;
+			    b->vmethod(); b->method();
+			 }
+			 void regRefs() {
+			    Base* b= 0;
+			    b->Base::vmethod(); b->Base::method();
+			 }
+			""";
+
 	public void testPolyMorphicMethodCalls_156689() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "SomeClass.cpp", content);
@@ -201,18 +214,21 @@ public class CallHierarchyBugsTest extends CallHierarchyBaseTest {
 		checkTreeNode(chTree, 0, 0, null);
 	}
 
-	// class Base {
-	// public:
-	//    virtual void vmethod();
-	// };
-	// class Derived : public Base {
-	// public:
-	//    void vmethod();
-	// };
-	// void vrefs() {
-	//    Base* b= 0;
-	//    b->vmethod();
-	// }
+	private static final String testReversePolyMorphicMethodCalls_156689_data = """
+			 class Base {
+			 public:
+			    virtual void vmethod();
+			 };
+			 class Derived : public Base {
+			 public:
+			    void vmethod();
+			 };
+			 void vrefs() {
+			    Base* b= 0;
+			    b->vmethod();
+			 }
+			""";
+
 	public void testReversePolyMorphicMethodCalls_156689() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "SomeClass.cpp", content);
@@ -237,18 +253,21 @@ public class CallHierarchyBugsTest extends CallHierarchyBaseTest {
 		checkTreeNode(item, 2, null);
 	}
 
-	//	template <class T> class CSome {
-	//		public:
-	//			T Foo (const T& x) { return 2*x; }
-	//	};
-	//	template <> class CSome <int> {
-	//		public:
-	//			int Foo (const int& x) { return 3*x; }
-	//	};
-	//	void test() {
-	//		CSome <int> X;
-	//		X.Foo(3);
-	//	}
+	private static final String testMethodInstance_Bug240599_data = """
+				template <class T> class CSome {
+					public:
+						T Foo (const T& x) { return 2*x; }
+				};
+				template <> class CSome <int> {
+					public:
+						int Foo (const int& x) { return 3*x; }
+				};
+				void test() {
+					CSome <int> X;
+					X.Foo(3);
+				}
+			""";
+
 	public void testMethodInstance_Bug240599() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "CSome.cpp", content);
@@ -267,28 +286,31 @@ public class CallHierarchyBugsTest extends CallHierarchyBaseTest {
 		checkTreeNode(chTree, 0, 1, null);
 	}
 
-	//	class Base {
-	//	public:
-	//	   virtual void First() {}
-	//	   virtual void Second() {}
-	//	};
-	//
-	//	class Derived: public Base {
-	//  public:
-	//	   virtual void First() {}
-	//	   virtual void Second() {}
-	//	};
-	//
-	//	void func(Base *base) {
-	//		base->First();
-	//		base->Second();
-	//	}
-	//
-	//	int main() {
-	//		Derived derived;
-	//		func(&derived);
-	//		return 0;
-	//	}
+	private static final String testMultiplePolyMorphicMethodCalls_244987_data = """
+				class Base {
+				public:
+				   virtual void First() {}
+				   virtual void Second() {}
+				};
+
+				class Derived: public Base {
+			  public:
+				   virtual void First() {}
+				   virtual void Second() {}
+				};
+
+				void func(Base *base) {
+					base->First();
+					base->Second();
+				}
+
+				int main() {
+					Derived derived;
+					func(&derived);
+					return 0;
+				}
+			""";
+
 	public void testMultiplePolyMorphicMethodCalls_244987() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "SomeClass244987.cpp", content);
@@ -324,13 +346,16 @@ public class CallHierarchyBugsTest extends CallHierarchyBaseTest {
 
 	}
 
-	//	#define MACRO(name) void PREFIX_ ## name(char *a , char *b)
-	//	#define CALL(x) call(x)
-	//
-	//	void call(int);
-	//	MACRO(Test) {
-	//		CALL(0);
-	//	}
+	private static final String testMacrosHidingCall_249801_data = """
+				#define MACRO(name) void PREFIX_ ## name(char *a , char *b)
+				#define CALL(x) call(x)
+
+				void call(int);
+				MACRO(Test) {
+					CALL(0);
+				}
+			""";
+
 	public void testMacrosHidingCall_249801() throws Exception {
 		String content = getContentsForTest(1)[0].toString();
 		IFile file = createFile(getProject(), "file249801.cpp", content);
@@ -354,13 +379,19 @@ public class CallHierarchyBugsTest extends CallHierarchyBaseTest {
 		ti = checkTreeNode(chTree, 0, 0, "PREFIX_Test(char *, char *) : void");
 	}
 
-	//	void shared_func();
+	private static final String[] testMultiLanguageWithPrototype_260262_data = new String[] { //
+			"""
+						void shared_func();
+					""", //
+			"""
+					  #include "260262.h"
+					""", //
+			"""
+						void call() {
+					     shared_func();
+						}
+					""" };
 
-	//  #include "260262.h"
-
-	//	void call() {
-	//     shared_func();
-	//	}
 	public void testMultiLanguageWithPrototype_260262() throws Exception {
 		final StringBuilder[] contents = getContentsForTest(3);
 		final String hcontent = contents[0].toString();
@@ -384,13 +415,19 @@ public class CallHierarchyBugsTest extends CallHierarchyBaseTest {
 		checkTreeNode(chTree, 0, 1, null);
 	}
 
-	//	inline void shared_func() {}
+	private static final String[] testMultiLanguageWithInlinedfunc_260262_data = new String[] { //
+			"""
+						inline void shared_func() {}
+					""", //
+			"""
+					  #include "260262.h"
+					""", //
+			"""
+						void call() {
+					     shared_func();
+						}
+					""" };
 
-	//  #include "260262.h"
-
-	//	void call() {
-	//     shared_func();
-	//	}
 	public void testMultiLanguageWithInlinedfunc_260262() throws Exception {
 		final StringBuilder[] contents = getContentsForTest(3);
 		final String hcontent = contents[0].toString();
@@ -414,15 +451,18 @@ public class CallHierarchyBugsTest extends CallHierarchyBaseTest {
 		checkTreeNode(chTree, 0, 1, null);
 	}
 
-	//	namespace {
-	//		void doNothing()
-	//		{
-	//		}
-	//	}
-	//	int main() {
-	//      doNothing();
-	//		return 0;
-	//	}
+	private static final String testUnnamedNamespace_283679_data = """
+				namespace {
+					void doNothing()
+					{
+					}
+				}
+				int main() {
+			      doNothing();
+					return 0;
+				}
+			""";
+
 	public void testUnnamedNamespace_283679() throws Exception {
 		final StringBuilder[] contents = getContentsForTest(1);
 		final String content = contents[0].toString();
@@ -442,21 +482,24 @@ public class CallHierarchyBugsTest extends CallHierarchyBaseTest {
 		checkTreeNode(chTree, 0, 1, null);
 	}
 
-	//	class Base {
-	//		public:
-	//			virtual void dosomething() {}
-	//	};
-	//
-	//	class Derived : public Base {
-	//		public:
-	//			void dosomething() { }
-	//	};
-	//
-	//	void test() {
-	//		Base *dbPtr = new Derived();
-	//		dbPtr->dosomething();
-	//		delete dbPtr;
-	//	}
+	private static final String testCallsToFromVirtualMethod_246064_data = """
+				class Base {
+					public:
+						virtual void dosomething() {}
+				};
+
+				class Derived : public Base {
+					public:
+						void dosomething() { }
+				};
+
+				void test() {
+					Base *dbPtr = new Derived();
+					dbPtr->dosomething();
+					delete dbPtr;
+				}
+			""";
+
 	public void testCallsToFromVirtualMethod_246064() throws Exception {
 		final StringBuilder[] contents = getContentsForTest(1);
 		final String content = contents[0].toString();
@@ -478,14 +521,17 @@ public class CallHierarchyBugsTest extends CallHierarchyBaseTest {
 		checkTreeNode(chTree, 0, 2, null);
 	}
 
-	//	template<typename T> struct Array {
-	//	      template<typename TIterator> void erase(TIterator it) {}
-	//	};
-	//
-	//	int main() {
-	//		Array<int> test;
-	//		test.erase(1);
-	//	}
+	private static final String testCallsToInstanceofSpecializedTemplate_361999_data = """
+				template<typename T> struct Array {
+				      template<typename TIterator> void erase(TIterator it) {}
+				};
+
+				int main() {
+					Array<int> test;
+					test.erase(1);
+				}
+			""";
+
 	public void testCallsToInstanceofSpecializedTemplate_361999() throws Exception {
 		final String content = getAboveComment();
 		IFile f2 = createFile(getProject(), "testCallsToInstanceofSpecializedTemplate_361999.cpp", content);

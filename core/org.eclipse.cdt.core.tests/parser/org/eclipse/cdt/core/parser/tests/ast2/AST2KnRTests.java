@@ -605,7 +605,7 @@ public class AST2KnRTests extends AST2TestBase {
 				.getParameterDeclarations()[0]).getDeclarators()[1].getName();
 		IASTName list3 = ((IASTIdExpression) ((IASTArraySubscriptExpression) ((IASTUnaryExpression) ((IASTBinaryExpression) ((IASTExpressionStatement) ((IASTCompoundStatement) getinp
 				.getBody()).getStatements()[0]).getExpression()).getOperand1()).getOperand()).getArrayExpression())
-				.getName();
+						.getName();
 
 		assertEquals(prompt1.resolveBinding(), prompt2.resolveBinding());
 		assertEquals(list1.resolveBinding(), list2.resolveBinding());
@@ -685,10 +685,10 @@ public class AST2KnRTests extends AST2TestBase {
 				.getParameterDeclarations()[0]).getDeclarators()[0].getName();
 		IASTName lemp_name3 = ((IASTIdExpression) ((IASTFieldReference) ((IASTArraySubscriptExpression) ((IASTFieldReference) ((IASTBinaryExpression) ((IASTExpressionStatement) ((IASTCompoundStatement) f_def
 				.getBody()).getStatements()[0]).getExpression()).getOperand1()).getFieldOwner()).getArrayExpression())
-				.getFieldOwner()).getName();
+						.getFieldOwner()).getName();
 		IASTName symbols_name2 = ((IASTFieldReference) ((IASTArraySubscriptExpression) ((IASTFieldReference) ((IASTBinaryExpression) ((IASTExpressionStatement) ((IASTCompoundStatement) f_def
 				.getBody()).getStatements()[0]).getExpression()).getOperand1()).getFieldOwner()).getArrayExpression())
-				.getFieldName();
+						.getFieldName();
 		IASTName lambda_name2 = ((IASTFieldReference) ((IASTBinaryExpression) ((IASTExpressionStatement) ((IASTCompoundStatement) f_def
 				.getBody()).getStatements()[0]).getExpression()).getOperand1()).getFieldName();
 
@@ -745,22 +745,25 @@ public class AST2KnRTests extends AST2TestBase {
 		assertTrue(stmts[3] instanceof IASTNullStatement);
 	}
 
-	//  typedef long time_t;
-	//
-	//  void (foo)(timep)
-	//  	const time_t * const timep;
-	//  {
-	//  	struct tm tmp;
-	//
-	//  	bar(timep, &tmp);
-	//  }
-	//
-	//  int (bar)(timep, tmp)
-	//  	const time_t * const	timep;
-	//  	struct tm * tmp;
-	//  {
-	//  	return 0;
-	//  }
+	private static final String testBug203050_data = """
+			  typedef long time_t;
+
+			  void (foo)(timep)
+			  	const time_t * const timep;
+			  {
+			  	struct tm tmp;
+
+			  	bar(timep, &tmp);
+			  }
+
+			  int (bar)(timep, tmp)
+			  	const time_t * const	timep;
+			  	struct tm * tmp;
+			  {
+			  	return 0;
+			  }
+			""";
+
 	@Test
 	public void testBug203050() throws Exception {
 		IASTTranslationUnit tu = parse(getAboveComment(), ParserLanguage.C, ScannerKind.GNU, true);
@@ -784,10 +787,13 @@ public class AST2KnRTests extends AST2TestBase {
 		}
 	}
 
-	//    void push_constant (in_char, conv_base)
-	//    char (*in_char)(void);
-	//    int conv_base;
-	//    {}
+	private static final String testFunctionPtrParameter_378614_data = """
+			    void push_constant (in_char, conv_base)
+			    char (*in_char)(void);
+			    int conv_base;
+			    {}
+			""";
+
 	@Test
 	public void testFunctionPtrParameter_378614() throws Exception {
 		String code = getAboveComment();

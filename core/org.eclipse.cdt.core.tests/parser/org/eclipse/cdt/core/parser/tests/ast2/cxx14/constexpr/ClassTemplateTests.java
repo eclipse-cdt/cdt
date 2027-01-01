@@ -26,135 +26,168 @@ public abstract class ClassTemplateTests extends TestBase {
 		}
 	}
 
-	//	template<typename T>
-	//	struct Point {
-	//		T x;
-	//		T y;
-	//		constexpr T len() {
-	//			return x * x + y * y;
-	//		}
-	//	};
-	//	constexpr int f() {
-	//		Point<int> a{3,4}	;
-	//		return a.len();
-	//	}
+	private static final String[] testInstantiationOfClassTemplate_data = new String[] { //
+			"""
+						template<typename T>
+						struct Point {
+							T x;
+							T y;
+							constexpr T len() {
+								return x * x + y * y;
+							}
+						};
+						constexpr int f() {
+							Point<int> a{3,4}	;
+							return a.len();
+						}
+					""", //
+			"""
+						constexpr int x = f();
+					""" };
 
-	//	constexpr int x = f();
 	@Test
 	public void testInstantiationOfClassTemplate() throws Exception {
 		assertEvaluationEquals(25);
 	}
 
-	//	template<int X>
-	//	struct Multiplier {
-	//		int y;
-	//		constexpr int product() {
-	//			return X * y;
-	//		}
-	//	};
-	//	constexpr int f() {
-	//		Multiplier<5> m{7};
-	//		return m.product();
-	//	}
+	private static final String[] testInstantiationOfClassTemplateWithNontypeTemplateParameter1_data = new String[] { //
+			"""
+						template<int X>
+						struct Multiplier {
+							int y;
+							constexpr int product() {
+								return X * y;
+							}
+						};
+						constexpr int f() {
+							Multiplier<5> m{7};
+							return m.product();
+						}
+					""", //
+			"""
+						constexpr int x = f();
+					""" };
 
-	//	constexpr int x = f();
 	@Test
 	public void testInstantiationOfClassTemplateWithNontypeTemplateParameter1() throws Exception {
 		assertEvaluationEquals(35);
 	}
 
-	//	template<int X, int Y>
-	//	struct Multiplier {
-	//		int x = X;
-	//		int y = Y;
-	//		constexpr int product() {
-	//			return x * y;
-	//		}
-	//	};
-	//	constexpr int f() {
-	//		Multiplier<5, 7> m{};
-	//		return m.product();
-	//	}
+	private static final String[] testInstantiationOfClassTemplateWithNontypeTemplateParameter2_data = new String[] { //
+			"""
+						template<int X, int Y>
+						struct Multiplier {
+							int x = X;
+							int y = Y;
+							constexpr int product() {
+								return x * y;
+							}
+						};
+						constexpr int f() {
+							Multiplier<5, 7> m{};
+							return m.product();
+						}
+					""", //
+			"""
+						constexpr int x = f();
+					""" };
 
-	//	constexpr int x = f();
 	@Test
 	public void testInstantiationOfClassTemplateWithNontypeTemplateParameter2() throws Exception {
 		assertEvaluationEquals(35);
 	}
 
-	//	template<int X, int Y>
-	//	struct Adder {
-	//		constexpr int sum() {
-	//			return X + Y;
-	//		}
-	//	};
-	//
-	//	template<int Y>
-	//	using FiveAdder = Adder<5, Y>;
-	//
-	//	constexpr int f() {
-	//		FiveAdder<12> adder{};
-	//		return adder.sum();
-	//	}
+	private static final String[] testAliasTemplate1_data = new String[] { //
+			"""
+						template<int X, int Y>
+						struct Adder {
+							constexpr int sum() {
+								return X + Y;
+							}
+						};
 
-	//	constexpr int x = f();
+						template<int Y>
+						using FiveAdder = Adder<5, Y>;
+
+						constexpr int f() {
+							FiveAdder<12> adder{};
+							return adder.sum();
+						}
+					""", //
+			"""
+						constexpr int x = f();
+					""" };
+
 	@Test
 	public void testAliasTemplate1() throws Exception {
 		assertEvaluationEquals(17);
 	}
 
-	//	template<int T>
-	//	struct X {
-	//		constexpr int get() const {
-	//			return T;
-	//		}
-	//	};
-	//	template<int T>
-	//	struct S : X<2*T> {
-	//	};
-	//	constexpr int f() {
-	//		S<5> s{};
-	//		return s.get();
-	//	}
+	private static final String[] testInstantiationOfBaseClassTemplate1_data = new String[] { //
+			"""
+						template<int T>
+						struct X {
+							constexpr int get() const {
+								return T;
+							}
+						};
+						template<int T>
+						struct S : X<2*T> {
+						};
+						constexpr int f() {
+							S<5> s{};
+							return s.get();
+						}
+					""", //
+			"""
+						constexpr int x = f();
+					""" };
 
-	//	constexpr int x = f();
 	@Test
 	public void testInstantiationOfBaseClassTemplate1() throws Exception {
 		assertEvaluationEquals(10);
 	}
 
-	//	template<int T>
-	//	struct X {
-	//		int x = 2*T;
-	//	};
-	//	template<int T>
-	//	struct S : X<T> {
-	//		constexpr int get() const {
-	//			return 3 * this->x;
-	//		}
-	//	};
-	//	constexpr int f() {
-	//		S<5> s{};
-	//		return s.get();
-	//	}
-	//	constexpr int x = f();
+	private static final String testInstantiationOfBaseClassTemplate2_data = """
+				template<int T>
+				struct X {
+					int x = 2*T;
+				};
+				template<int T>
+				struct S : X<T> {
+					constexpr int get() const {
+						return 3 * this->x;
+					}
+				};
+				constexpr int f() {
+					S<5> s{};
+					return s.get();
+				}
+				constexpr int x = f();
+			""";
+
 	@Test
 	public void testInstantiationOfBaseClassTemplate2() throws Exception {
 		assertEvaluationEquals(30);
 	}
 
-	//	template<int I>
-	//	struct S {
-	//		constexpr S():x{I*2} {}
-	//		int x;
-	//	};
-	//
-	//	constexpr int f() {
-	//		S<5> s{};
-	//		return s.x;
-	//	}
+	private static final String[] testTemplateArgumentInMemberInitializerList_data = new String[] { //
+			"""
+						template<int I>
+						struct S {
+							constexpr S():x{I*2} {}
+							int x;
+						};
 
-	//	constexpr int x = f();
+						constexpr int f() {
+							S<5> s{};
+							return s.x;
+						}
+					""", //
+			"""
+						constexpr int x = f();
+					""" };
+
 	@Test
 	public void testTemplateArgumentInMemberInitializerList() throws Exception {
 		assertEvaluationEquals(10);

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?fileVersion 3.0.0?>
+
+<ManagedProjectBuildInfo>
+<project id="testMacroSupportInBuildDefinitions.org.eclipse.cdt.managedbuilder.core.tests.BDMacroSupportProjectType.2092052033" name="Build Definitions Macro Support Project Type" projectType="org.eclipse.cdt.managedbuilder.core.tests.BDMacroSupportProjectType">
+<configuration id="org.eclipse.cdt.managedbuilder.core.tests.BDMacroSupportConfiguration.1412670485" name="Default" description="" parent="org.eclipse.cdt.managedbuilder.core.tests.BDMacroSupportConfiguration" artifactName="testMacroSupportInBuildDefinitions" artifactExtension="tar">
+<toolChain superClass="org.eclipse.cdt.managedbuilder.core.tests.BDMacroSupportToolchain" id="org.eclipse.cdt.managedbuilder.core.tests.BDMacroSupportToolchain.1541262" name="Build Definition Macro Support Toolchain">
+<tool superClass="org.eclipse.cdt.managedbuilder.core.tests.BDMacroSupportFooTool" id="org.eclipse.cdt.managedbuilder.core.tests.BDMacroSupportFooTool.538954218" name="Foo Tool"/>
+<tool superClass="org.eclipse.cdt.managedbuilder.core.tests.BDMacroSupportBarTool" id="org.eclipse.cdt.managedbuilder.core.tests.BDMacroSupportBarTool.1547133426" name="Bar Tool"/>
+</toolChain>
+</configuration>
+</project>
+</ManagedProjectBuildInfo>

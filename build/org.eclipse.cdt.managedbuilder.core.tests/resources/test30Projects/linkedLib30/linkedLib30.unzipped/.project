@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projectDescription>
+	<name>linkedLib30</name>
+	<comment></comment>
+	<projects>
+	</projects>
+	<buildSpec>
+		<buildCommand>
+			<name>org.eclipse.cdt.managedbuilder.core.genmakebuilder</name>
+			<arguments>
+			</arguments>
+		</buildCommand>
+	</buildSpec>
+	<natures>
+		<nature>org.eclipse.cdt.core.cnature</nature>
+		<nature>org.eclipse.cdt.managedbuilder.core.managedBuildNature</nature>
+	</natures>
+	<linkedResources>
+		<link>
+			<name>f2link.c</name>
+			<type>1</type>
+			<location>C:/Documents and Settings/ltreggia/CDTMBSTest/f2.c</location>
+		</link>
+		<link>
+			<name>test_ar.h</name>
+			<type>1</type>
+			<location>C:/Documents and Settings/ltreggia/CDTMBSTest/test_ar.h</location>
+		</link>
+		<link>
+			<name>f1.c</name>
+			<type>1</type>
+			<location>C:/Documents and Settings/ltreggia/CDTMBSTest/f1.c</location>
+		</link>
+	</linkedResources>
+</projectDescription>

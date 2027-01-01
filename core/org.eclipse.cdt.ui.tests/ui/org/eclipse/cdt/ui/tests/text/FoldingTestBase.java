@@ -95,20 +95,18 @@ abstract public class FoldingTestBase extends BaseUITestCase {
 
 		super.setUp();
 		fCProject = EditorTestHelper.createCProject(PROJECT, LINKED_FOLDER);
+	}
 
-		StringBuilder[] contents = getContentsForTest(1);
-		assertEquals("test requires exactly one test block", 1, contents.length);
-		String code = contents[0].toString();
-		String filename;
-		if (code.trim().isEmpty()) {
-			filename = fTestFilename;
-		} else {
-			TestSourceReader.createFile(fCProject.getProject(), new Path("FoldingTest.cpp"), code);
-			filename = "/FoldingTest/FoldingTest.cpp";
-		}
+	protected void setTestSource(String testSource) throws Exception {
+		assertNull(fEditor);
+		TestSourceReader.createFile(fCProject.getProject(), new Path("FoldingTest.cpp"), testSource);
+		fFileUnderTest = ResourceTestHelper.findFile("/FoldingTest/FoldingTest.cpp");
+		openEditor();
+	}
 
-		fFileUnderTest = ResourceTestHelper.findFile(filename);
-
+	protected void setTestSourceCommon() throws Exception {
+		assertNull(fEditor);
+		fFileUnderTest = ResourceTestHelper.findFile(fTestFilename);
 		openEditor();
 	}
 

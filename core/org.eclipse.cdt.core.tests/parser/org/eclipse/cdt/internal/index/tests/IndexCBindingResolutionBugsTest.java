@@ -53,22 +53,27 @@ public abstract class IndexCBindingResolutionBugsTest extends IndexBindingResolu
 		}
 	}
 
-	// #include <stdio.h>
-	// void func1(void) {
-	//	    int i = 0;
-	//	    for (i=0; i<10;i++) {
-	//	        printf("%i", i);
-	//	    }
-	//	}
+	private static final String[] testBug175267_data = new String[] { //
+			"""
+					 #include <stdio.h>
+					 void func1(void) {
+						    int i = 0;
+						    for (i=0; i<10;i++) {
+						        printf("%i", i);
+						    }
+						}
+					""", //
+			"""
+					  #include "header.h"
 
-	//  #include "header.h"
-	//
-	//	int main(void) {
-	//	    while (1) {
-	//	        func1();
-	//	    }
-	//	    return 0;
-	//	}
+						int main(void) {
+						    while (1) {
+						        func1();
+						    }
+						    return 0;
+						}
+					""" };
+
 	@Test
 	public void testBug175267() throws DOMException {
 		IBinding b0 = getBindingFromASTName("func1()", 5);
@@ -81,29 +86,39 @@ public abstract class IndexCBindingResolutionBugsTest extends IndexBindingResolu
 		assertEquals(IBasicType.Kind.eVoid, ((IBasicType) returnType).getKind());
 	}
 
-	//  void func1(void);
+	private static final String[] testBug181735_data = new String[] { //
+			"""
+					  void func1(void);
+					""", //
+			"""
+					  #include "header.h"
 
-	//  #include "header.h"
-	//
-	//	int main(void) {
-	//      void* v= func1;
-	//	}
+						int main(void) {
+					      void* v= func1;
+						}
+					""" };
+
 	@Test
 	public void testBug181735() throws DOMException {
 		IBinding b0 = getBindingFromASTName("func1;", 5);
 		assertTrue(b0 instanceof IFunction);
 	}
 
-	// typedef struct {
-	//    int utm;
-	// } usertype;
-	// void func(usertype t);
+	private static final String[] testFuncWithTypedefForAnonymousStruct_190730_data = new String[] { //
+			"""
+					 typedef struct {
+					    int utm;
+					 } usertype;
+					 void func(usertype t);
+					""", //
+			"""
+					 #include "header.h"
+					 void test() {
+					    usertype ut;
+					    func(ut);
+					 }
+					""" };
 
-	// #include "header.h"
-	// void test() {
-	//    usertype ut;
-	//    func(ut);
-	// }
 	@Test
 	public void testFuncWithTypedefForAnonymousStruct_190730() throws Exception {
 		IBinding b0 = getBindingFromASTName("func(", 4);
@@ -117,16 +132,21 @@ public abstract class IndexCBindingResolutionBugsTest extends IndexBindingResolu
 		assertInstance(type, ICompositeType.class);
 	}
 
-	// typedef enum {
-	//    eItem
-	// } userEnum;
-	// void func(userEnum t);
+	private static final String[] testFuncWithTypedefForAnonymousEnum_190730_data = new String[] { //
+			"""
+					 typedef enum {
+					    eItem
+					 } userEnum;
+					 void func(userEnum t);
+					""", //
+			"""
+					 #include "header.h"
+					 void test() {
+					    userEnum ut;
+					    func(ut);
+					 }
+					""" };
 
-	// #include "header.h"
-	// void test() {
-	//    userEnum ut;
-	//    func(ut);
-	// }
 	@Test
 	public void testFuncWithTypedefForAnonymousEnum_190730() throws Exception {
 		IBinding b0 = getBindingFromASTName("func(", 4);
@@ -141,10 +161,15 @@ public abstract class IndexCBindingResolutionBugsTest extends IndexBindingResolu
 		assertTrue(type instanceof IEnumeration);
 	}
 
-	// int globalVar;
+	private static final String[] testAstIndexConflictVariable_Bug195127_data = new String[] { //
+			"""
+					 int globalVar;
+					""", //
+			"""
+					 // don't include header
+					 char globalVar;
+					""" };
 
-	// // don't include header
-	// char globalVar;
 	@Test
 	public void testAstIndexConflictVariable_Bug195127() throws Exception {
 		fakeFailForMultiProject();
@@ -156,10 +181,15 @@ public abstract class IndexCBindingResolutionBugsTest extends IndexBindingResolu
 		assertTrue(((IBasicType) type).getKind() == IBasicType.Kind.eChar);
 	}
 
-	// int globalFunc();
+	private static final String[] testAstIndexConflictFunction_Bug195127_data = new String[] { //
+			"""
+					 int globalFunc();
+					""", //
+			"""
+					 // don't include header
+					 char globalFunc();
+					""" };
 
-	// // don't include header
-	// char globalFunc();
 	@Test
 	public void testAstIndexConflictFunction_Bug195127() throws Exception {
 		fakeFailForMultiProject();
@@ -171,15 +201,20 @@ public abstract class IndexCBindingResolutionBugsTest extends IndexBindingResolu
 		assertTrue(((IBasicType) type).getKind() == IBasicType.Kind.eChar);
 	}
 
-	// struct astruct {
-	//    int member;
-	// };
+	private static final String[] testAstIndexConflictStruct_Bug195127_data = new String[] { //
+			"""
+					 struct astruct {
+					    int member;
+					 };
+					""", //
+			"""
+					 // don't include header
+					 struct astruct {
+					    char member;
+					    int additionalMember;
+					 };
+					""" };
 
-	// // don't include header
-	// struct astruct {
-	//    char member;
-	//    int additionalMember;
-	// };
 	@Test
 	public void testAstIndexConflictStruct_Bug195127() throws Exception {
 		fakeFailForMultiProject();
@@ -202,14 +237,19 @@ public abstract class IndexCBindingResolutionBugsTest extends IndexBindingResolu
 		assertTrue(((IBasicType) type).getKind() == IBasicType.Kind.eChar);
 	}
 
-	// enum anenum {
-	//    eItem0
-	// };
+	private static final String[] testAstIndexConflictEnumerator_Bug195127_data = new String[] { //
+			"""
+					 enum anenum {
+					    eItem0
+					 };
+					""", //
+			"""
+					 // don't include header
+					 enum anenum {
+					    eItem0, eItem1
+					 };
+					""" };
 
-	// // don't include header
-	// enum anenum {
-	//    eItem0, eItem1
-	// };
 	@Test
 	public void testAstIndexConflictEnumerator_Bug195127() throws Exception {
 		fakeFailForMultiProject();
@@ -220,10 +260,15 @@ public abstract class IndexCBindingResolutionBugsTest extends IndexBindingResolu
 		assertEquals(2, enumerators.length);
 	}
 
-	// typedef int atypedef;
+	private static final String[] testAstIndexConflictTypedef_Bug195127_data = new String[] { //
+			"""
+					 typedef int atypedef;
+					""", //
+			"""
+					 // don't include header
+					 typedef char atypedef;
+					""" };
 
-	// // don't include header
-	// typedef char atypedef;
 	@Test
 	public void testAstIndexConflictTypedef_Bug195127() throws Exception {
 		fakeFailForMultiProject();
@@ -235,33 +280,43 @@ public abstract class IndexCBindingResolutionBugsTest extends IndexBindingResolu
 		assertTrue(((IBasicType) type).getKind() == IBasicType.Kind.eChar);
 	}
 
-	// struct st_20070703 {
-	//    int member;
-	// };
+	private static final String[] testAstIndexStructFwdDecl_Bug195227_data = new String[] { //
+			"""
+					 struct st_20070703 {
+					    int member;
+					 };
+					""", //
+			"""
+					 #include "header.h"
+					 struct st_20070703;
+					 void func(struct st_20070703* x) {
+					    x->member= 0;
+					 }
+					""" };
 
-	// #include "header.h"
-	// struct st_20070703;
-	// void func(struct st_20070703* x) {
-	//    x->member= 0;
-	// }
 	@Test
 	public void testAstIndexStructFwdDecl_Bug195227() throws Exception {
 		IBinding b0 = getBindingFromASTName("member=", 6);
 		assertTrue(b0 instanceof IField);
 	}
 
-	// struct astruct {
-	//    int member;
-	// };
-	// enum anenum {
-	//    eItem0
-	// };
+	private static final String[] testAstIndexFwdDecl_Bug195227_data = new String[] { //
+			"""
+					 struct astruct {
+					    int member;
+					 };
+					 enum anenum {
+					    eItem0
+					 };
+					""", //
+			"""
+					 #include "header.h"
+					 struct astruct;
+					 enum anenum;
+					 void func(struct astruct a, enum anenum b) {
+					 }
+					""" };
 
-	// #include "header.h"
-	// struct astruct;
-	// enum anenum;
-	// void func(struct astruct a, enum anenum b) {
-	// }
 	@Test
 	public void testAstIndexFwdDecl_Bug195227() throws Exception {
 		IBinding b0 = getBindingFromASTName("astruct;", 7);
@@ -287,17 +342,22 @@ public abstract class IndexCBindingResolutionBugsTest extends IndexBindingResolu
 		assertEquals(1, ei.length);
 	}
 
-	// // no header needed
+	private static final String[] testIsSameAnonymousType_Bug193962_data = new String[] { //
+			"""
+					 // no header needed
+					""", //
+			"""
+					 typedef struct {
+					    int member;
+					 } t_struct;
+					 typedef union {
+					    int member;
+					 } t_union;
+					 typedef enum {
+					    ei
+					 } t_enum;
+					""" };
 
-	// typedef struct {
-	//    int member;
-	// } t_struct;
-	// typedef union {
-	//    int member;
-	// } t_union;
-	// typedef enum {
-	//    ei
-	// } t_enum;
 	@Test
 	public void testIsSameAnonymousType_Bug193962() throws DOMException {
 		// struct
@@ -346,17 +406,22 @@ public abstract class IndexCBindingResolutionBugsTest extends IndexBindingResolu
 		assertTrue(tIndex.isSameType(tAST));
 	}
 
-	// struct outer {
-	//    union {
-	//       int var1;
-	//    };
-	// };
+	private static final String[] testAnonymousUnion_Bug216791_data = new String[] { //
+			"""
+					 struct outer {
+					    union {
+					       int var1;
+					    };
+					 };
+					""", //
+			"""
+					 #include "header.h"
+					 void test() {
+					    struct outer x;
+					    x.var1=1;
+					 }
+					""" };
 
-	// #include "header.h"
-	// void test() {
-	//    struct outer x;
-	//    x.var1=1;
-	// }
 	@Test
 	public void testAnonymousUnion_Bug216791() throws DOMException {
 		// struct
@@ -368,17 +433,22 @@ public abstract class IndexCBindingResolutionBugsTest extends IndexBindingResolu
 		assertEquals("outer", outer.getScopeName().toString());
 	}
 
-	// union outer {
-	//    struct {
-	//       int var1;
-	//    };
-	// };
+	private static final String[] testAnonymousStruct_Bug216791_data = new String[] { //
+			"""
+					 union outer {
+					    struct {
+					       int var1;
+					    };
+					 };
+					""", //
+			"""
+					 #include "header.h"
+					 void test() {
+					    union outer x;
+					    x.var1=1;
+					 }
+					""" };
 
-	// #include "header.h"
-	// void test() {
-	//    union outer x;
-	//    x.var1=1;
-	// }
 	@Test
 	public void testAnonymousStruct_Bug216791() throws DOMException {
 		// struct
@@ -390,16 +460,21 @@ public abstract class IndexCBindingResolutionBugsTest extends IndexBindingResolu
 		assertEquals("outer", outer.getScopeName().toString());
 	}
 
-	// int myFunc();
+	private static final String[] testKRStyleFunction_Bug216791_data = new String[] { //
+			"""
+					 int myFunc();
+					""", //
+			"""
+					 int myFunc(var)
+					 int var;
+					 {
+					   return var;
+					 }
+					 int main(void) {
+					    return myFunc(0);
+					 }
+					""" };
 
-	// int myFunc(var)
-	// int var;
-	// {
-	//   return var;
-	// }
-	// int main(void) {
-	//    return myFunc(0);
-	// }
 	@Test
 	public void testKRStyleFunction_Bug216791() throws DOMException {
 		// struct
@@ -412,102 +487,122 @@ public abstract class IndexCBindingResolutionBugsTest extends IndexBindingResolu
 		assertEquals(IBasicType.Kind.eInt, ((IBasicType) params[0].getType()).getKind());
 	}
 
-	//	typedef struct S S;
-	//	void setValue(S *pSelf, int value);
+	private static final String[] testOpaqueStruct_Bug262719_data = new String[] { //
+			"""
+						typedef struct S S;
+						void setValue(S *pSelf, int value);
+					""", //
+			"""
+						struct S {
+							int value;
+						};
+						void setValue(S *pSelf, int value) {
+							pSelf->value = value;
+						}
+					""" };
 
-	//	struct S {
-	//		int value;
-	//	};
-	//	void setValue(S *pSelf, int value) {
-	//		pSelf->value = value;
-	//	}
 	@Test
 	public void testOpaqueStruct_Bug262719() throws Exception {
 		IBinding b = getBindingFromASTName("value =", 5);
 		assertTrue(b instanceof IField);
 	}
 
-	//	void f255(
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int);
-	//	void f256(
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int);
+	private static final String[] testFunctionsWithManyParameters_Bug319186_data = new String[] { //
+			"""
+						void f255(
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int);
+						void f256(
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int);
+					""", //
+			"""
+						void test() {
+					     f255(
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
+					     f256(
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
+						}
+					""" };
 
-	//	void test() {
-	//     f255(
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
-	//     f256(
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
-	//	}
 	@Test
 	public void testFunctionsWithManyParameters_Bug319186() throws Exception {
 		getBindingFromASTName("f255", 0);
 		getBindingFromASTName("f256", 0);
 	}
 
-	//	struct B {
-	//		float f;
-	//	};
+	private static final String[] testDesignatedInitializer_Bug210019_data = new String[] { //
+			"""
+						struct B {
+							float f;
+						};
+					""", //
+			"""
+						struct B b = {
+								.f = 3.1
+						};
+					""" };
 
-	//	struct B b = {
-	//			.f = 3.1
-	//	};
 	@Test
 	public void testDesignatedInitializer_Bug210019() throws Exception {
 		IField f = getBindingFromASTName("f", 0);
 	}
 
-	//	struct S {
-	//	   int data;
-	//	};
+	private static final String[] testBug394151_data = new String[] { //
+			"""
+						struct S {
+						   int data;
+						};
+					""", //
+			"""
+						void test(void (*f)(void*)) {
+							struct S *i;
+							f(&i->data);
+						}
+					""" };
 
-	//	void test(void (*f)(void*)) {
-	//		struct S *i;
-	//		f(&i->data);
-	//	}
 	@Test
 	public void testBug394151() throws Exception {
 		IParameter f = getBindingFromASTName("f(", 1);

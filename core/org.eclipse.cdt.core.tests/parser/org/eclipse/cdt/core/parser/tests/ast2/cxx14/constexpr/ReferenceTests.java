@@ -26,55 +26,75 @@ public abstract class ReferenceTests extends TestBase {
 		}
 	}
 
-	//	constexpr int f() {
-	//		int a { 1 };
-	//		int &aRef { a };
-	//		aRef++;
-	//		return a;
-	//	}
+	private static final String[] testSideEffectsOnReferences_data = new String[] { //
+			"""
+						constexpr int f() {
+							int a { 1 };
+							int &aRef { a };
+							aRef++;
+							return a;
+						}
+					""", //
+			"""
+					 constexpr int x = f();
+					""" };
 
-	// constexpr int x = f();
 	@Test
 	public void testSideEffectsOnReferences() throws Exception {
 		assertEvaluationEquals(2);
 	}
 
-	//	constexpr int f() {
-	//		int a { 1 };
-	//		int &aRef { a };
-	//		aRef = aRef + 1;
-	//		return a;
-	//	}
+	private static final String[] testAssignmentsOnReferences_data = new String[] { //
+			"""
+						constexpr int f() {
+							int a { 1 };
+							int &aRef { a };
+							aRef = aRef + 1;
+							return a;
+						}
+					""", //
+			"""
+					 constexpr int x = f();
+					""" };
 
-	// constexpr int x = f();
 	@Test
 	public void testAssignmentsOnReferences() throws Exception {
 		assertEvaluationEquals(2);
 	}
 
-	//	constexpr int f() {
-	//		int a { 1 };
-	//		int &aRef { a };
-	//		int &aRefRef { aRef };
-	//		aRefRef++;
-	//		return a;
-	//	}
+	private static final String[] testSideEffectsOnNestedReferences_data = new String[] { //
+			"""
+						constexpr int f() {
+							int a { 1 };
+							int &aRef { a };
+							int &aRefRef { aRef };
+							aRefRef++;
+							return a;
+						}
+					""", //
+			"""
+						constexpr auto x = f();
+					""" };
 
-	//	constexpr auto x = f();
 	@Test
 	public void testSideEffectsOnNestedReferences() throws Exception {
 		assertEvaluationEquals(2);
 	}
 
-	//	constexpr int f() {
-	//		int a { 1 };
-	//		int &aRef { a };
-	//		int &aRefRef { aRef };
-	//		aRefRef = aRef + aRefRef;
-	//		return a;
-	//	}
+	private static final String[] testAssignmentOnNestedReferences_data = new String[] { //
+			"""
+						constexpr int f() {
+							int a { 1 };
+							int &aRef { a };
+							int &aRefRef { aRef };
+							aRefRef = aRef + aRefRef;
+							return a;
+						}
+					""", //
+			"""
+						constexpr auto x = f();
+					""" };
 
-	//	constexpr auto x = f();
 	@Test
 	public void testAssignmentOnNestedReferences() throws Exception {
 		assertEvaluationEquals(2);

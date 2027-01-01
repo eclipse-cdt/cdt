@@ -84,30 +84,35 @@ public class RenameMoveHeaderRefactoringTest extends RefactoringTestBase {
 		}
 	}
 
-	// test1.h
-	//#ifndef TEST1_H_
-	//#define TEST1_H_
-	//
-	//class A {};
-	//
-	//#endif // TEST1_H_
-	//====================
-	// test.h
-	//#ifndef TEST_H_
-	//#define TEST_H_
-	//
-	//class A {};
-	//
-	//#endif // TEST_H_
+	private static final String[] testFileRename_data = new String[] { //
+			"""
+					 test1.h
+					#ifndef TEST1_H_
+					#define TEST1_H_
 
-	// test.cpp
-	//#include <string>
-	//#include "test1.h"  /* Comment1 */ // Comment2
-	//====================
-	// test.cpp
-	//#include "test.h"  /* Comment1 */ // Comment2
-	//
-	//#include <string>
+					class A {};
+
+					#endif // TEST1_H_
+					====================
+					 test.h
+					#ifndef TEST_H_
+					#define TEST_H_
+
+					class A {};
+
+					#endif // TEST_H_
+					""", //
+			"""
+					 test.cpp
+					#include <string>
+					#include "test1.h"  /* Comment1 */ // Comment2
+					====================
+					 test.cpp
+					#include "test.h"  /* Comment1 */ // Comment2
+
+					#include <string>
+					""" };
+
 	public void testFileRename() throws Exception {
 		IResource resource = getProject().getFile("test1.h");
 		RenameResourceProcessor processor = new RenameResourceProcessor(resource);
@@ -117,27 +122,32 @@ public class RenameMoveHeaderRefactoringTest extends RefactoringTestBase {
 		compareFiles();
 	}
 
-	// header1.h
-	//#ifndef HEADER1_H_
-	//#define HEADER1_H_
-	//
-	//class A {};
-	//
-	//#endif // HEADER1_H_
-	//====================
-	// dir/header1.h
-	//#ifndef DIR_HEADER1_H_
-	//#define DIR_HEADER1_H_
-	//
-	//class A {};
-	//
-	//#endif // DIR_HEADER1_H_
+	private static final String[] testFileMove_data = new String[] { //
+			"""
+					 header1.h
+					#ifndef HEADER1_H_
+					#define HEADER1_H_
 
-	// source1.cpp
-	//#include "header1.h"
-	//====================
-	// source1.cpp
-	//#include "dir/header1.h"
+					class A {};
+
+					#endif // HEADER1_H_
+					====================
+					 dir/header1.h
+					#ifndef DIR_HEADER1_H_
+					#define DIR_HEADER1_H_
+
+					class A {};
+
+					#endif // DIR_HEADER1_H_
+					""", //
+			"""
+					 source1.cpp
+					#include "header1.h"
+					====================
+					 source1.cpp
+					#include "dir/header1.h"
+					""" };
+
 	public void testFileMove() throws Exception {
 		IResource resource = getProject().getFile("header1.h");
 		MoveResourcesProcessor processor = new MoveResourcesProcessor(new IResource[] { resource });
@@ -149,62 +159,69 @@ public class RenameMoveHeaderRefactoringTest extends RefactoringTestBase {
 		compareFiles();
 	}
 
-	// dir1/header1.h
-	//#ifndef DIR1_HEADER1_H_
-	//#define DIR1_HEADER1_H_
-	//
-	//#include "dir1/header2.h"
-	//
-	//#endif // DIR1_HEADER1_H_
-	//====================
-	// dir3/header1.h
-	//#ifndef DIR3_HEADER1_H_
-	//#define DIR3_HEADER1_H_
-	//
-	//#include "dir3/header2.h"
-	//
-	//#endif // DIR3_HEADER1_H_
+	private static final String[] testFolderRename_data = new String[] { //
+			"""
+					 dir1/header1.h
+					#ifndef DIR1_HEADER1_H_
+					#define DIR1_HEADER1_H_
 
-	// dir1/header2.h
-	//#if !defined(DIR1_HEADER2_H_)
-	//#define DIR1_HEADER2_H_
-	//
-	//class A {};
-	//
-	//#endif  /* DIR1_HEADER2_H_ */
-	//====================
-	// dir3/header2.h
-	//#if !defined(DIR3_HEADER2_H_)
-	//#define DIR3_HEADER2_H_
-	//
-	//class A {};
-	//
-	//#endif  /* DIR3_HEADER2_H_ */
+					#include "dir1/header2.h"
 
-	// dir1/source1.cpp
-	//#include <string>
-	//
-	//#include "dir1/header1.h"
-	//====================
-	// dir3/source1.cpp
-	//#include <string>
-	//
-	//#include "dir3/header1.h"
+					#endif // DIR1_HEADER1_H_
+					====================
+					 dir3/header1.h
+					#ifndef DIR3_HEADER1_H_
+					#define DIR3_HEADER1_H_
 
-	// source2.cpp
-	//#include "dir1/header1.h"
-	//#include "dir2/header3.h"
-	//
-	//#ifdef SOMETHING
-	//  #include "dir1/header2.h"
-	//#endif
-	//====================
-	//#include "dir2/header3.h"
-	//#include "dir3/header1.h"
-	//
-	//#ifdef SOMETHING
-	//  #include "dir3/header2.h"
-	//#endif
+					#include "dir3/header2.h"
+
+					#endif // DIR3_HEADER1_H_
+					""", //
+			"""
+					 dir1/header2.h
+					#if !defined(DIR1_HEADER2_H_)
+					#define DIR1_HEADER2_H_
+
+					class A {};
+
+					#endif  /* DIR1_HEADER2_H_ */
+					====================
+					 dir3/header2.h
+					#if !defined(DIR3_HEADER2_H_)
+					#define DIR3_HEADER2_H_
+
+					class A {};
+
+					#endif  /* DIR3_HEADER2_H_ */
+					""", //
+			"""
+					 dir1/source1.cpp
+					#include <string>
+
+					#include "dir1/header1.h"
+					====================
+					 dir3/source1.cpp
+					#include <string>
+
+					#include "dir3/header1.h"
+					""", //
+			"""
+					 source2.cpp
+					#include "dir1/header1.h"
+					#include "dir2/header3.h"
+
+					#ifdef SOMETHING
+					  #include "dir1/header2.h"
+					#endif
+					====================
+					#include "dir2/header3.h"
+					#include "dir3/header1.h"
+
+					#ifdef SOMETHING
+					  #include "dir3/header2.h"
+					#endif
+					""" };
+
 	public void testFolderRename() throws Exception {
 		IFolder resource = getProject().getFolder("dir1");
 		RenameResourceProcessor processor = new RenameResourceProcessor(resource);
@@ -214,47 +231,53 @@ public class RenameMoveHeaderRefactoringTest extends RefactoringTestBase {
 		compareFiles();
 	}
 
-	// src1/header1.h
-	//#ifndef HEADER1_H_
-	//#define HEADER1_H_
-	//
-	//#include "src1/header2.h"
-	//
-	//#endif // HEADER1_H_
-	//====================
-	// src2/header1.h
-	//#ifndef HEADER1_H_
-	//#define HEADER1_H_
-	//
-	//#include "src2/header2.h"
-	//
-	//#endif // HEADER1_H_
+	private static final String[] testSourceRootRename_data = new String[] { //
+			"""
+					 src1/header1.h
+					#ifndef HEADER1_H_
+					#define HEADER1_H_
 
-	// src1/header2.h
-	//#if !defined(HEADER2_H_)
-	//#define HEADER2_H_
-	//
-	//class A {};
-	//
-	//#endif  /* HEADER2_H_ */
-	//====================
-	// src2/header2.h
-	//#if !defined(HEADER2_H_)
-	//#define HEADER2_H_
-	//
-	//class A {};
-	//
-	//#endif  /* HEADER2_H_ */
+					#include "src1/header2.h"
 
-	// src1/source1.cpp
-	//#include <string>
-	//
-	//#include "src1/header1.h"
-	//====================
-	// src2/source1.cpp
-	//#include <string>
-	//
-	//#include "src2/header1.h"
+					#endif // HEADER1_H_
+					====================
+					 src2/header1.h
+					#ifndef HEADER1_H_
+					#define HEADER1_H_
+
+					#include "src2/header2.h"
+
+					#endif // HEADER1_H_
+					""", //
+			"""
+					 src1/header2.h
+					#if !defined(HEADER2_H_)
+					#define HEADER2_H_
+
+					class A {};
+
+					#endif  /* HEADER2_H_ */
+					====================
+					 src2/header2.h
+					#if !defined(HEADER2_H_)
+					#define HEADER2_H_
+
+					class A {};
+
+					#endif  /* HEADER2_H_ */
+					""", //
+			"""
+					 src1/source1.cpp
+					#include <string>
+
+					#include "src1/header1.h"
+					====================
+					 src2/source1.cpp
+					#include <string>
+
+					#include "src2/header1.h"
+					""" };
+
 	public void testSourceRootRename() throws Exception {
 		CProjectHelper.addSourceRoot(getCProject(), "src1");
 		IFolder resource = getProject().getFolder("src1");
@@ -269,60 +292,67 @@ public class RenameMoveHeaderRefactoringTest extends RefactoringTestBase {
 		compareFiles();
 	}
 
-	// dir1/header1.h
-	//#ifndef DIR1_HEADER1_H_
-	//#define DIR1_HEADER1_H_
-	//
-	//#include "dir1/header2.h"
-	//
-	//#endif // DIR1_HEADER1_H_
-	//====================
-	// dir3/dir1/header1.h
-	//#ifndef DIR3_DIR1_HEADER1_H_
-	//#define DIR3_DIR1_HEADER1_H_
-	//
-	//#include "dir3/dir1/header2.h"
-	//
-	//#endif // DIR3_DIR1_HEADER1_H_
+	private static final String[] testFolderMove_data = new String[] { //
+			"""
+					 dir1/header1.h
+					#ifndef DIR1_HEADER1_H_
+					#define DIR1_HEADER1_H_
 
-	// dir1/header2.h
-	//#if !defined(DIR1_HEADER2_H_)
-	//#define DIR1_HEADER2_H_
-	//
-	//class A {};
-	//
-	//#endif  /* DIR1_HEADER2_H_ */
-	//====================
-	// dir3/dir1/header2.h
-	//#if !defined(DIR3_DIR1_HEADER2_H_)
-	//#define DIR3_DIR1_HEADER2_H_
-	//
-	//class A {};
-	//
-	//#endif  /* DIR3_DIR1_HEADER2_H_ */
+					#include "dir1/header2.h"
 
-	// dir1/source1.cpp
-	//#include <string>
-	//
-	//#include "dir1/header1.h"
-	//====================
-	// dir3/dir1/source1.cpp
-	//#include <string>
-	//
-	//#include "dir3/dir1/header1.h"
+					#endif // DIR1_HEADER1_H_
+					====================
+					 dir3/dir1/header1.h
+					#ifndef DIR3_DIR1_HEADER1_H_
+					#define DIR3_DIR1_HEADER1_H_
 
-	// source2.cpp
-	//#include "dir1/header1.h"
-	//#include "dir2/header3.h"
-	//
-	//int x = 0;
-	//#include "dir1/header2.h"
-	//====================
-	//#include "dir2/header3.h"
-	//#include "dir3/dir1/header1.h"
-	//
-	//int x = 0;
-	//#include "dir3/dir1/header2.h"
+					#include "dir3/dir1/header2.h"
+
+					#endif // DIR3_DIR1_HEADER1_H_
+					""", //
+			"""
+					 dir1/header2.h
+					#if !defined(DIR1_HEADER2_H_)
+					#define DIR1_HEADER2_H_
+
+					class A {};
+
+					#endif  /* DIR1_HEADER2_H_ */
+					====================
+					 dir3/dir1/header2.h
+					#if !defined(DIR3_DIR1_HEADER2_H_)
+					#define DIR3_DIR1_HEADER2_H_
+
+					class A {};
+
+					#endif  /* DIR3_DIR1_HEADER2_H_ */
+					""", //
+			"""
+					 dir1/source1.cpp
+					#include <string>
+
+					#include "dir1/header1.h"
+					====================
+					 dir3/dir1/source1.cpp
+					#include <string>
+
+					#include "dir3/dir1/header1.h"
+					""", //
+			"""
+					 source2.cpp
+					#include "dir1/header1.h"
+					#include "dir2/header3.h"
+
+					int x = 0;
+					#include "dir1/header2.h"
+					====================
+					#include "dir2/header3.h"
+					#include "dir3/dir1/header1.h"
+
+					int x = 0;
+					#include "dir3/dir1/header2.h"
+					""" };
+
 	public void testFolderMove() throws Exception {
 		IFolder resource = getProject().getFolder("dir1");
 		MoveResourcesProcessor processor = new MoveResourcesProcessor(new IResource[] { resource });
@@ -334,45 +364,52 @@ public class RenameMoveHeaderRefactoringTest extends RefactoringTestBase {
 		compareFiles();
 	}
 
-	// my-class.h
-	//#ifndef MY_CLASS_H_
-	//#define MY_CLASS_H_
-	//
-	//class MyClass {};
-	//
-	//#endif // MY_CLASS_H_
-	//====================
-	// my-new-class.h
-	//#ifndef MY_NEW_CLASS_H_
-	//#define MY_NEW_CLASS_H_
-	//
-	//class MyNewClass {};
-	//
-	//#endif // MY_NEW_CLASS_H_
+	private static final String[] testClassRename_data = new String[] { //
+			"""
+					 my-class.h
+					#ifndef MY_CLASS_H_
+					#define MY_CLASS_H_
 
-	// my-class.cpp
-	//#include "my-class.h"
-	//
-	//#include <cstdio>
-	//====================
-	// my-new-class.cpp
-	//#include "my-new-class.h"
-	//
-	//#include <cstdio>
+					class MyClass {};
 
-	// my-class_test.cpp
-	//#include "my-class.h"
-	//====================
-	// my-new-class_test.cpp
-	//#include "my-new-class.h"
+					#endif // MY_CLASS_H_
+					====================
+					 my-new-class.h
+					#ifndef MY_NEW_CLASS_H_
+					#define MY_NEW_CLASS_H_
 
-	// some-other-file.cpp
-	//#include "my-class.h"
-	///*$*/MyClass/*$$*/ a;
-	//====================
-	// some-other-file.cpp
-	//#include "my-new-class.h"
-	//MyNewClass a;
+					class MyNewClass {};
+
+					#endif // MY_NEW_CLASS_H_
+					""", //
+			"""
+					 my-class.cpp
+					#include "my-class.h"
+
+					#include <cstdio>
+					====================
+					 my-new-class.cpp
+					#include "my-new-class.h"
+
+					#include <cstdio>
+					""", //
+			"""
+					 my-class_test.cpp
+					#include "my-class.h"
+					====================
+					 my-new-class_test.cpp
+					#include "my-new-class.h"
+					""", //
+			"""
+					 some-other-file.cpp
+					#include "my-class.h"
+					/*$*/MyClass/*$$*/ a;
+					====================
+					 some-other-file.cpp
+					#include "my-new-class.h"
+					MyNewClass a;
+					""" };
+
 	public void testClassRename() throws Exception {
 		executeRenameRefactoring("MyNewClass", true);
 		compareFiles();

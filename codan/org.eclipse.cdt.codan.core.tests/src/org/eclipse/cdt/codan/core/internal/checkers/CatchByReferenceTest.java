@@ -31,110 +31,137 @@ public class CatchByReferenceTest extends CheckerTestCase {
 		enableProblems(CatchByReference.ER_ID);
 	}
 
-	//	void main() {
-	//		try {
-	//			foo();
-	//		} catch (int e) {
-	//		}
-	//	}
+	private static final String test_int_data = """
+				void main() {
+					try {
+						foo();
+					} catch (int e) {
+					}
+				}
+			""";
+
 	public void test_int() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrors();
 	}
 
-	// class C {};
-	// void main() {
-	//		try {
-	//			foo();
-	//		} catch (C e) {
-	//		}
-	//	}
+	private static final String test_class_data = """
+			 class C {};
+			 void main() {
+					try {
+						foo();
+					} catch (C e) {
+					}
+				}
+			""";
+
 	public void test_class() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(5);
 	}
 
-	// class C {};
-	// void main() {
-	//		try {
-	//			foo();
-	//		} catch (C & e) {
-	//		}
-	//	}
+	private static final String test_class_ref_data = """
+			 class C {};
+			 void main() {
+					try {
+						foo();
+					} catch (C & e) {
+					}
+				}
+			""";
+
 	public void test_class_ref() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrors();
 	}
 
-	// class C {};
-	// void main() {
-	//		try {
-	//			foo();
-	//		} catch (C * e) {
-	//		}
-	//	}
+	private static final String test_class_point_data = """
+			 class C {};
+			 void main() {
+					try {
+						foo();
+					} catch (C * e) {
+					}
+				}
+			""";
+
 	public void test_class_point() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrors();
 	}
 
-	// typedef int A;
-	// void main() {
-	//		try {
-	//			foo();
-	//		} catch (A e) {
-	//		}
-	//	}
+	private static final String test_int_typedef_data = """
+			 typedef int A;
+			 void main() {
+					try {
+						foo();
+					} catch (A e) {
+					}
+				}
+			""";
+
 	public void test_int_typedef() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrors();
 	}
 
-	// typedef int A;
-	// typedef A B;
-	//	void main() {
-	//		try {
-	//			foo();
-	//		} catch (B e) {
-	//		}
-	//	}
+	private static final String test_int_typedef2_data = """
+			 typedef int A;
+			 typedef A B;
+				void main() {
+					try {
+						foo();
+					} catch (B e) {
+					}
+				}
+			""";
+
 	public void test_int_typedef2() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrors();
 	}
 
-	// void main() {
-	//		try {
-	//			foo();
-	//		} catch (C e) {
-	//		}
-	//	}
+	private static final String test_class_unknown_data = """
+			 void main() {
+					try {
+						foo();
+					} catch (C e) {
+					}
+				}
+			""";
+
 	public void test_class_unknown() throws Exception {
 		setPreferenceValue(CatchByReference.ER_ID, CatchByReference.PARAM_UNKNOWN_TYPE, false);
 		loadCodeAndRun(getAboveComment());
 		checkNoErrors();
 	}
 
-	// void main() {
-	//		try {
-	//			foo();
-	//		} catch (C e) {
-	//		}
-	//	}
+	private static final String test_class_unknown_on_data = """
+			 void main() {
+					try {
+						foo();
+					} catch (C e) {
+					}
+				}
+			""";
+
 	public void test_class_unknown_on() throws Exception {
 		setPreferenceValue(CatchByReference.ER_ID, CatchByReference.PARAM_UNKNOWN_TYPE, true);
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(4);
 	}
 
-	// class C {};
-	// typedef C B;
-	// void main() {
-	//		try {
-	//			foo();
-	//		} catch (B e) {
-	//		}
-	//	}
+	private static final String test_class_typedef_data = """
+			 class C {};
+			 typedef C B;
+			 void main() {
+					try {
+						foo();
+					} catch (B e) {
+					}
+				}
+			""";
+
 	public void test_class_typedef() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(6);

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?fileVersion 3.0.0?>
+
+<ManagedProjectBuildInfo>
+<project id="multiResConfig.cdt.managedbuild.target.gnu30.exe.2080737645" name="MBS30TargetName.gnu.exe" projectType="cdt.managedbuild.target.gnu30.exe">
+<configuration id="cdt.managedbuild.config.testgnu30.exe.debug.1630134347" name="MBS30ConfigName.Dbg" parent="cdt.managedbuild.config.testgnu30.exe.debug" artifactName="multiResConfig" errorParsers="org.eclipse.cdt.core.MakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser" cleanCommand="rm -rf">
+<toolChain superClass="cdt.managedbuild.toolchain.testgnu30.exe.debug" id="cdt.managedbuild.toolchain.testgnu30.exe.debug.896382359" name="MBS30ToolChainName.Dbg">
+<tool superClass="cdt.managedbuild.tool.testgnu30.c.compiler.exe.debug" id="cdt.managedbuild.tool.testgnu30.c.compiler.exe.debug.2140527856" name="MBS30.compiler.gnu.c"/>
+<tool superClass="cdt.managedbuild.tool.testgnu30.cpp.compiler.exe.debug" id="cdt.managedbuild.tool.testgnu30.cpp.compiler.exe.debug.1641342050" name="MBS30.compiler.gnu.cpp">
+<option superClass="gnu.cpp.compiler.option30.include.paths" id="gnu.cpp.compiler.option30.include.paths.1906741175" valueType="includePath">
+<listOptionValue value="../headers" builtIn="false"/>
+</option>
+</tool>
+<tool superClass="cdt.managedbuild.tool.testgnu30.c.linker.exe.debug" id="cdt.managedbuild.tool.testgnu30.c.linker.exe.debug.136370380" name="MBS30.linker.gnu.c"/>
+<tool superClass="cdt.managedbuild.tool.testgnu30.cpp.linker.exe.debug" id="cdt.managedbuild.tool.testgnu30.cpp.linker.exe.debug.1672372404" name="MBS30.linker.gnu.cpp"/>
+</toolChain>
+<resourceConfiguration id="cdt.managedbuild.config.testgnu30.exe.debug.1630134347./multiResConfig/source2/source21/Class21.cpp" name="Class21.cpp" exclude="false" resourcePath="/multiResConfig/source2/source21/Class21.cpp">
+<tool superClass="cdt.managedbuild.tool.testgnu30.cpp.compiler.exe.debug.1641342050" id="cdt.managedbuild.tool.testgnu30.cpp.compiler.exe.debug.1641342050./multiResConfig/source2/source21/Class21.cpp" name="MBS30.compiler.gnu.cpp">
+<option superClass="gnu.cpp.compiler.option30.preprocessor.def" id="gnu.cpp.compiler.option30.preprocessor.def.985508991" valueType="definedSymbols">
+<listOptionValue value="RESCFG" builtIn="false"/>
+</option>
+</tool>
+</resourceConfiguration>
+</configuration>
+<configuration id="cdt.managedbuild.config.testgnu30.exe.release.675886849" name="MBS30ConfigName.Rel" parent="cdt.managedbuild.config.testgnu30.exe.release" artifactName="multiResConfig" errorParsers="org.eclipse.cdt.core.MakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser" cleanCommand="rm -rf">
+<toolChain superClass="cdt.managedbuild.toolchain.testgnu30.exe.release" id="cdt.managedbuild.toolchain.testgnu30.exe.release.1243287910" name="MBS30ToolChainName.Rel">
+<tool superClass="cdt.managedbuild.tool.testgnu30.c.compiler.exe.release" id="cdt.managedbuild.tool.testgnu30.c.compiler.exe.release.590723481" name="MBS30.compiler.gnu.c"/>
+<tool superClass="cdt.managedbuild.tool.testgnu30.cpp.compiler.exe.release" id="cdt.managedbuild.tool.testgnu30.cpp.compiler.exe.release.71770572" name="MBS30.compiler.gnu.cpp"/>
+<tool superClass="cdt.managedbuild.tool.testgnu30.c.linker.exe.release" id="cdt.managedbuild.tool.testgnu30.c.linker.exe.release.1102840147" name="MBS30.linker.gnu.c"/>
+<tool superClass="cdt.managedbuild.tool.testgnu30.cpp.linker.exe.release" id="cdt.managedbuild.tool.testgnu30.cpp.linker.exe.release.1025445557" name="MBS30.linker.gnu.cpp"/>
+</toolChain>
+</configuration>
+</project>
+</ManagedProjectBuildInfo>

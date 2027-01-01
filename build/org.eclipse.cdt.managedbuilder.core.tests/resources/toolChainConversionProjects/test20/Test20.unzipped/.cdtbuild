@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?fileVersion 2.0.0?>
+
+<ManagedProjectBuildInfo>
+<target id="Test20.test.target.287876283" name="Test" parent="test.target" isAbstract="false" artifactName="Test20" isTest="false" errorParsers="org.eclipse.cdt.core.MakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser">
+<configuration id="test.config.242475913" name="Test Configuration" parent="test.config">
+<toolReference id="cdt.managedbuild.tool.gnu.c.compiler" command="gcc" outputPrefix="" outputFlag="-o" outputs="o">
+<optionReference id="gnu.c.compiler.option.optimization.level" defaultValue="gnu.c.optimization.level.optimize"/>
+<optionReference id="gnu.c.compiler.option.debugging.level" defaultValue="gnu.c.debugging.level.none"/>
+<optionReference id="gnu.c.compiler.option.debugging.gprof" defaultValue="true"/>
+<optionReference id="gnu.c.compiler.option.preprocessor.def.symbols">
+<listOptionValue value="NDEBUG" builtIn="false"/>
+<listOptionValue value="PROFILE" builtIn="false"/>
+</optionReference>
+</toolReference>
+<toolReference id="cdt.managedbuild.tool.gnu.cpp.compiler" command="g++" outputPrefix="" outputFlag="-o" outputs="o">
+<optionReference id="gnu.cpp.compiler.option.optimization.level" defaultValue="gnu.cpp.compiler.optimization.level.optimize"/>
+<optionReference id="gnu.cpp.compiler.option.debugging.level" defaultValue="gnu.cpp.compiler.debugging.level.none"/>
+<optionReference id="gnu.cpp.compiler.option.debugging.gprof" defaultValue="true"/>
+<optionReference id="gnu.cpp.compiler.option.preprocessor.def">
+<listOptionValue value="NDEBUG" builtIn="false"/>
+<listOptionValue value="PROFILE" builtIn="false"/>
+</optionReference>
+</toolReference>
+</configuration>
+<configuration id="cdt.managedbuild.config.gnu.exe.debug.780891375" name="Debug" parent="cdt.managedbuild.config.gnu.exe.debug">
+<toolReference id="cdt.managedbuild.tool.gnu.c.compiler" command="gcc" outputPrefix="" outputFlag="-o" outputs="o">
+<optionReference id="gnu.c.compiler.option.optimization.level" defaultValue="gnu.c.optimization.level.none"/>
+<optionReference id="gnu.c.compiler.option.debugging.level" defaultValue="gnu.c.debugging.level.max"/>
+</toolReference>
+<toolReference id="cdt.managedbuild.tool.gnu.cpp.compiler" command="g++" outputPrefix="" outputFlag="-o" outputs="o">
+<optionReference id="gnu.cpp.compiler.option.optimization.level" defaultValue="gnu.cpp.compiler.optimization.level.none"/>
+<optionReference id="gnu.cpp.compiler.option.debugging.level" defaultValue="gnu.cpp.compiler.debugging.level.max"/>
+</toolReference>
+</configuration>
+<configuration id="cdt.managedbuild.config.gnu.exe.release.33818825" name="Release" parent="cdt.managedbuild.config.gnu.exe.release">
+<toolReference id="cdt.managedbuild.tool.gnu.c.compiler" command="gcc" outputPrefix="" outputFlag="-o" outputs="o">
+<optionReference id="gnu.c.compiler.option.optimization.level" defaultValue="gnu.c.optimization.level.most"/>
+<optionReference id="gnu.c.compiler.option.debugging.level" defaultValue="gnu.c.debugging.level.none"/>
+</toolReference>
+<toolReference id="cdt.managedbuild.tool.gnu.cpp.compiler" command="g++" outputPrefix="" outputFlag="-o" outputs="o">
+<optionReference id="gnu.cpp.compiler.option.optimization.level" defaultValue="gnu.cpp.compiler.optimization.level.most"/>
+<optionReference id="gnu.cpp.compiler.option.debugging.level" defaultValue="gnu.cpp.compiler.debugging.level.none"/>
+</toolReference>
+</configuration>
+</target>
+</ManagedProjectBuildInfo>

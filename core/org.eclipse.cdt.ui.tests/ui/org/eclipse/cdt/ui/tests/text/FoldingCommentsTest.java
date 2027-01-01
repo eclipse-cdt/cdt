@@ -112,113 +112,114 @@ public class FoldingCommentsTest extends FoldingTestBase {
 		store.setToDefault(PreferenceConstants.EDITOR_FOLDING_HEADERS);
 	}
 
-	///*
-	// * Header comment
-	// */
-	//
-	///**
-	// * func doxy comment
-	// */
-	//void func1() {}
-	//
-	///// func doxy comment (no folding on this sinlg-line comment)
-	//void func2() {}
-	//
-	///*
-	// * non-doxy comment
-	// */
-	//void func3() {}
-	//
-	//// non-doxy comment  (no folding on this sinlg-line comment)
-	//void func4() {}
-	//
-	//// single-line many times comment
-	//// line 2 of comment
-	//void func5() {}
-	//
-	///// single-line many time doxy comment
-	///// line 2 of comment
-	//void func6() {}
-	//
-	///* single line non-doxy */
-	//void func7() {}
-	//
-	///** single line doxy */
-	//void func8() {}
-	//
-	///* adjacent single line non-doxy */
-	///* line 2 */
-	//void func9() {}
-	//
-	///** adjacent single line doxy */
-	///** line 2 */
-	//void func10() {}
-	//
-	///** adjacent single lines of different types, first line takes precedence */
-	///* line 2 */
-	//void func11a() {}
-	//
-	///** adjacent single lines of different types, first line takes precedence */
-	//// line 2
-	//void func11a() {}
-	//
-	///** adjacent single lines of different types, first line takes precedence */
-	///// line 2
-	//void func12a() {}
-	//
-	///* adjacent single lines of different types, first line takes precedence */
-	///** line 2 */
-	//void func11b() {}
-	//
-	///* adjacent single lines of different types, first line takes precedence */
-	//// line 2
-	//void func11b() {}
-	//
-	///* adjacent single lines of different types, first line takes precedence */
-	///// line 2
-	//void func12b() {}
-	//
-	//// adjacent single lines of different types, first line takes precedence
-	///* line 2 */
-	//void func11c() {}
-	//
-	//// adjacent single lines of different types, first line takes precedence
-	///* line 2 */
-	//void func11c() {}
-	//
-	//// adjacent single lines of different types, first line takes precedence
-	///// line 2
-	//void func12c() {}
-	//
-	///// adjacent single lines of different types, first line takes precedence
-	///* line 2 */
-	//void func11d() {}
-	//
-	///// adjacent single lines of different types, first line takes precedence
-	//// line 2
-	//void func11d() {}
-	//
-	///// adjacent single lines of different types, first line takes precedence
-	///* line 2 */
-	//void func12d() {}
-	//
-	// // single line not on first column
-	// // does not get collapsed
-	//void func13() {}
-	//
-	// /* multi line not on first column
-	//  * does get collapsed
-	//  */
-	//void func14() {}
-	//
-	// /** multi line doxy not on first column
-	//  * does get collapsed
-	//  */
-	//void func15() {}
-	//
-	//
 	@Test
 	public void testCommentsFolding() throws Exception {
+		setTestSource("""
+				/*
+				 * Header comment
+				 */
+
+				/**
+				 * func doxy comment
+				 */
+				void func1() {}
+
+				/// func doxy comment (no folding on this sinlg-line comment)
+				void func2() {}
+
+				/*
+				 * non-doxy comment
+				 */
+				void func3() {}
+
+				// non-doxy comment  (no folding on this sinlg-line comment)
+				void func4() {}
+
+				// single-line many times comment
+				// line 2 of comment
+				void func5() {}
+
+				/// single-line many time doxy comment
+				/// line 2 of comment
+				void func6() {}
+
+				/* single line non-doxy */
+				void func7() {}
+
+				/** single line doxy */
+				void func8() {}
+
+				/* adjacent single line non-doxy */
+				/* line 2 */
+				void func9() {}
+
+				/** adjacent single line doxy */
+				/** line 2 */
+				void func10() {}
+
+				/** adjacent single lines of different types, first line takes precedence */
+				/* line 2 */
+				void func11a() {}
+
+				/** adjacent single lines of different types, first line takes precedence */
+				// line 2
+				void func11a() {}
+
+				/** adjacent single lines of different types, first line takes precedence */
+				/// line 2
+				void func12a() {}
+
+				/* adjacent single lines of different types, first line takes precedence */
+				/** line 2 */
+				void func11b() {}
+
+				/* adjacent single lines of different types, first line takes precedence */
+				// line 2
+				void func11b() {}
+
+				/* adjacent single lines of different types, first line takes precedence */
+				/// line 2
+				void func12b() {}
+
+				// adjacent single lines of different types, first line takes precedence
+				/* line 2 */
+				void func11c() {}
+
+				// adjacent single lines of different types, first line takes precedence
+				/* line 2 */
+				void func11c() {}
+
+				// adjacent single lines of different types, first line takes precedence
+				/// line 2
+				void func12c() {}
+
+				/// adjacent single lines of different types, first line takes precedence
+				/* line 2 */
+				void func11d() {}
+
+				/// adjacent single lines of different types, first line takes precedence
+				// line 2
+				void func11d() {}
+
+				/// adjacent single lines of different types, first line takes precedence
+				/* line 2 */
+				void func12d() {}
+
+				 // single line not on first column
+				 // does not get collapsed
+				void func13() {}
+
+				 /* multi line not on first column
+				  * does get collapsed
+				  */
+				void func14() {}
+
+				 /** multi line doxy not on first column
+				  * does get collapsed
+				  */
+				void func15() {}
+				""");
+
 		// When not using doxygen, doc comments are never identified and
 		// are all treated as non-doc comments
 		boolean docComments = fDoxygenDoctool ? fDocComments : fNonDocComments;

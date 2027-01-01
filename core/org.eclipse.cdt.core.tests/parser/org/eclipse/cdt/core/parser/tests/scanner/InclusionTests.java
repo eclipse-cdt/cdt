@@ -84,9 +84,12 @@ public class InclusionTests extends PreprocessorTestsBase {
 		return folder;
 	}
 
-	// #include "one.h"
-	// #include "f1/two.h"
-	// #include "f1/f2/three.h"
+	private static final String testIncludeVariables_69529_data = """
+			 #include "one.h"
+			 #include "f1/two.h"
+			 #include "f1/f2/three.h"
+			""";
+
 	public void testIncludeVariables_69529() throws Exception {
 		String content = getAboveComment();
 
@@ -264,54 +267,57 @@ public class InclusionTests extends PreprocessorTestsBase {
 		validateEOF();
 	}
 
-	// #if __has_include("does_not_exist.h")
-	// inactive
-	// #endif
-	// #if !__has_include("does_not_exist.h")
-	// identifier
-	// #endif
-	//
-	// #if __has_include("test.h")
-	// identifier2
-	// #endif
-	// #if !__has_include("test.h")
-	// inactive
-	// #endif
-	//
-	// #if __has_include(<test.h>)
-	// identifier3
-	// #endif
-	//
-	// #define MACRO __has_include("test.h")
-	// #if MACRO
-	// identifier4
-	// #endif
-	//
-	// #define MACRO2 __has_include(<test.h>)
-	// #if MACRO2
-	// identifier5
-	// #endif
-	//
-	// #define HEADER_NAME "test.h"
-	// #define MACRO3 __has_include(HEADER_NAME)
-	// #if MACRO3
-	// identifier6
-	// #endif
-	//
-	// //Note: This one works with Clang and MSVC but not GCC.
-	// #define HEADER_NAME2 ("test.h")
-	// #define MACRO4 __has_include HEADER_NAME2
-	// #if MACRO4
-	// identifier7
-	// #endif
-	//
-	// #ifdef __has_include
-	// identifier8
-	// #endif
-	//
-	// #if defined(__has_include)
-	// identifier9
-	// #endif
+	private static final String testHasInclude_data = """
+			 #if __has_include("does_not_exist.h")
+			 inactive
+			 #endif
+			 #if !__has_include("does_not_exist.h")
+			 identifier
+			 #endif
+
+			 #if __has_include("test.h")
+			 identifier2
+			 #endif
+			 #if !__has_include("test.h")
+			 inactive
+			 #endif
+
+			 #if __has_include(<test.h>)
+			 identifier3
+			 #endif
+
+			 #define MACRO __has_include("test.h")
+			 #if MACRO
+			 identifier4
+			 #endif
+
+			 #define MACRO2 __has_include(<test.h>)
+			 #if MACRO2
+			 identifier5
+			 #endif
+
+			 #define HEADER_NAME "test.h"
+			 #define MACRO3 __has_include(HEADER_NAME)
+			 #if MACRO3
+			 identifier6
+			 #endif
+
+			 //Note: This one works with Clang and MSVC but not GCC.
+			 #define HEADER_NAME2 ("test.h")
+			 #define MACRO4 __has_include HEADER_NAME2
+			 #if MACRO4
+			 identifier7
+			 #endif
+
+			 #ifdef __has_include
+			 identifier8
+			 #endif
+
+			 #if defined(__has_include)
+			 identifier9
+			 #endif
+			""";
+
 	public void testHasInclude() throws Exception {
 		importFile("test.h", "");
 		IFile base = importFile("test.cpp", getAboveComment());
@@ -331,25 +337,32 @@ public class InclusionTests extends PreprocessorTestsBase {
 		validateEOF();
 	}
 
-	// #include "foo.h"
-	//
-	// #ifdef __has_include_next
-	// identifier4
-	// #endif
-	//
-	// #if defined(__has_include_next)
-	// identifier5
-	// #endif
+	private static final String[] testHasIncludeNext_data = new String[] { //
+			"""
+					 #include "foo.h"
 
-	// identifier
-	// #include "intermed.h"
+					 #ifdef __has_include_next
+					 identifier4
+					 #endif
 
-	// identifier2
-	// #if __has_include_next(<foo.h>)
-	// #include_next <foo.h>
-	// #endif
+					 #if defined(__has_include_next)
+					 identifier5
+					 #endif
+					""", //
+			"""
+					 identifier
+					 #include "intermed.h"
+					""", //
+			"""
+					 identifier2
+					 #if __has_include_next(<foo.h>)
+					 #include_next <foo.h>
+					 #endif
+					""", //
+			"""
+					 identifier3
+					""" };
 
-	// identifier3
 	public void testHasIncludeNext() throws Exception {
 		StringBuilder[] sections = getTestContent(4);
 		String baseFile = sections[0].toString(); //$NON-NLS-1$
@@ -382,9 +395,12 @@ public class InclusionTests extends PreprocessorTestsBase {
 		validateIdentifier("identifier5");
 	}
 
-	// void foo() {
-	//   __has_include;
-	// }
+	private static final String testHasIncludeProblem_data = """
+			 void foo() {
+			   __has_include;
+			 }
+			""";
+
 	public void testHasIncludeProblem() throws Exception {
 		IFile base = importFile("test.cpp", getAboveComment());
 		IScannerInfo scannerInfo = new ExtendedScannerInfo(Collections.EMPTY_MAP, null, new String[] {}, null);
@@ -394,7 +410,10 @@ public class InclusionTests extends PreprocessorTestsBase {
 		validateProblem(0, IProblem.PREPROCESSOR_INVALID_USE_OUTSIDE_PREPROCESSOR_DIRECTIVE, "__has_include");
 	}
 
-	// #include <inc/test.h>
+	private static final String testRelativeIncludes_243170_data = """
+			 #include <inc/test.h>
+			""";
+
 	public void testRelativeIncludes_243170() throws Exception {
 		String content = getAboveComment();
 
@@ -413,7 +432,10 @@ public class InclusionTests extends PreprocessorTestsBase {
 		validateEOF();
 	}
 
-	// #include "test.h"
+	private static final String testSuppressingUseOfCurrentFileDirectory_data = """
+			 #include "test.h"
+			""";
+
 	public void testSuppressingUseOfCurrentFileDirectory() throws Exception {
 		String content = getAboveComment();
 

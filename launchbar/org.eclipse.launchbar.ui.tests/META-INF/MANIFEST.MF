@@ -2,17 +2,17 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: %pluginName
 Bundle-SymbolicName: org.eclipse.launchbar.ui.tests;singleton:=true
-Bundle-Version: 1.1.0.qualifier
+Bundle-Version: 1.2.0.qualifier
 Bundle-Vendor: %providerName
 Require-Bundle: org.eclipse.ui;bundle-version="[3.207.200,4)",
  org.eclipse.core.runtime;bundle-version="[3.34.0,4.0.0)",
  org.eclipse.swtbot.go;bundle-version="[4.3.0,5.0.0)",
  org.eclipse.debug.core;bundle-version="[3.23.0,4)",
  org.eclipse.debug.ui;bundle-version="[3.19.0,4.0.0)"
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-ActivationPolicy: lazy
 Import-Package: org.eclipse.launchbar.ui.controls.internal,
- org.junit.jupiter.api;version="5.8.1",
+ org.junit.jupiter.api;version="[5.8.1,6.0.0)",
  org.slf4j
 Automatic-Module-Name: org.eclipse.launchbar.ui.tests
 Bundle-Localization: plugin

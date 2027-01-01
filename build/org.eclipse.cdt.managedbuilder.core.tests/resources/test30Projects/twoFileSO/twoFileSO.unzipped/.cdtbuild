@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?fileVersion 3.0.0?>
+
+<ManagedProjectBuildInfo>
+<project id="twoFileSO.cdt.managedbuild.target.gnu30.so.1447460984" name="MBS30TargetName.gnu.so" projectType="cdt.managedbuild.target.gnu30.so">
+<configuration id="cdt.managedbuild.config.testgnu30.so.debug.41566187" name="MBS30ConfigName.Dbg" parent="cdt.managedbuild.config.testgnu30.so.debug" artifactName="twoFileSO" errorParsers="org.eclipse.cdt.core.MakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser" artifactExtension="SOS" cleanCommand="rm -rf">
+<toolChain superClass="cdt.managedbuild.toolchain.testgnu30.so.debug" id="cdt.managedbuild.toolchain.testgnu30.so.debug.299056132" name="MBS30ToolChainName.Dbg">
+<builder superClass="cdt.managedbuild.target.testgnu30.builder.so.debug" id="cdt.managedbuild.target.testgnu30.builder.so.debug.775678526" name="MBS30BuilderName.Dbg.MBS30ConfigName.Dbg"/>
+<tool superClass="cdt.managedbuild.tool.testgnu30.c.compiler.so.debug" id="cdt.managedbuild.tool.testgnu30.c.compiler.so.debug.120453014" name="MBS30.compiler.gnu.c">
+<option superClass="gnu.c.compiler.option30.warnings.allwarn" id="gnu.c.compiler.option30.warnings.allwarn.2014174317" value="false" valueType="boolean"/>
+<option superClass="gnu.c.compiler.option30.misc.other" id="gnu.c.compiler.option30.misc.other.387195046" value="-c" valueType="string"/>
+</tool>
+<tool superClass="cdt.managedbuild.tool.testgnu30.cpp.compiler.so.debug" id="cdt.managedbuild.tool.testgnu30.cpp.compiler.so.debug.2102783670" name="MBS30.compiler.gnu.cpp"/>
+<tool superClass="cdt.managedbuild.tool.testgnu30.c.linker.so.debug" id="cdt.managedbuild.tool.testgnu30.c.linker.so.debug.1551744930" name="MBS30.linker.gnu.c"/>
+<tool superClass="cdt.managedbuild.tool.testgnu30.cpp.linker.so.debug" id="cdt.managedbuild.tool.testgnu30.cpp.linker.so.debug.2137439684" name="MBS30.linker.gnu.cpp"/>
+</toolChain>
+</configuration>
+<configuration id="cdt.managedbuild.config.testgnu30.so.release.1579798094" name="MBS30ConfigName.Rel" parent="cdt.managedbuild.config.testgnu30.so.release" artifactName="twoFileSO" errorParsers="org.eclipse.cdt.core.MakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser" artifactExtension="so" cleanCommand="rm -rf">
+<toolChain superClass="cdt.managedbuild.toolchain.testgnu30.so.release" id="cdt.managedbuild.toolchain.testgnu30.so.release.576289919" name="MBS30ToolChainName.Rel">
+<tool superClass="cdt.managedbuild.tool.testgnu30.c.compiler.so.release" id="cdt.managedbuild.tool.testgnu30.c.compiler.so.release.202283660" name="MBS30.compiler.gnu.c"/>
+<tool superClass="cdt.managedbuild.tool.testgnu30.cpp.compiler.so.release" id="cdt.managedbuild.tool.testgnu30.cpp.compiler.so.release.224988787" name="MBS30.compiler.gnu.cpp"/>
+<tool superClass="cdt.managedbuild.tool.testgnu30.c.linker.so.release" id="cdt.managedbuild.tool.testgnu30.c.linker.so.release.858096049" name="MBS30.linker.gnu.c"/>
+<tool superClass="cdt.managedbuild.tool.testgnu30.cpp.linker.so.release" id="cdt.managedbuild.tool.testgnu30.cpp.linker.so.release.1550485046" name="MBS30.linker.gnu.cpp"/>
+</toolChain>
+</configuration>
+</project>
+</ManagedProjectBuildInfo>

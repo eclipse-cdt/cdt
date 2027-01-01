@@ -2,7 +2,7 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: %pluginName
 Bundle-SymbolicName: org.eclipse.cdt.ui; singleton:=true
-Bundle-Version: 9.1.200.qualifier
+Bundle-Version: 9.2.0.qualifier
 Bundle-Activator: org.eclipse.cdt.ui.CUIPlugin
 Bundle-Vendor: %providerName
 Bundle-Localization: plugin
@@ -135,5 +135,5 @@ Require-Bundle: org.eclipse.cdt.core;bundle-version="[9.3.0,10.0.0)",
  org.eclipse.tools.templates.core;bundle-version="[2.0.0,3)",
  org.eclipse.tools.templates.ui;bundle-version="[2.0.0,3)"
 Bundle-ActivationPolicy: lazy
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Automatic-Module-Name: org.eclipse.cdt.ui

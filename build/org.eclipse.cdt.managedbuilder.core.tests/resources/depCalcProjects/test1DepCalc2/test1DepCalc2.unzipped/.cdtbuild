@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?fileVersion 3.0.0?>
+
+<ManagedProjectBuildInfo>
+<project id="test1DepCalc2.depcalc2.managedbuild.target.gnu.exe.173795565" name="DependencyCalculator2 Tester" projectType="depcalc2.managedbuild.target.gnu.exe">
+<configuration id="depcalc2.managedbuild.config.gnu.exe.debug.108414377" name="Debug" description="" parent="depcalc2.managedbuild.config.gnu.exe.debug" artifactName="test1DepCalc2">
+<toolChain superClass="test.dependency.calculator.2" id="test.dependency.calculator.2.881743893" name="GCC using DependencyCalculator2">
+<tool superClass="depcalc2.managedbuild.tool.gnu.c.compiler" id="depcalc2.managedbuild.tool.gnu.c.compiler.1162367041" name="GCC C Compiler">
+<option superClass="gnu.c.compiler.option.include.paths" id="gnu.c.compiler.option.include.paths.139186137" valueType="includePath">
+<listOptionValue value="../Headers" builtIn="false"/>
+<listOptionValue value="../Sources/sub\ sources" builtIn="false"/>
+</option>
+</tool>
+<tool superClass="depcalc2.managedbuild.tool.gnu.cpp.compiler" id="depcalc2.managedbuild.tool.gnu.cpp.compiler.16566262" name="GCC C++ Compiler"/>
+<tool superClass="cdt.managedbuild.tool.gnu.c.linker.exe.debug" id="cdt.managedbuild.tool.gnu.c.linker.exe.debug.679792632" name="GCC C Linker"/>
+<tool superClass="cdt.managedbuild.tool.gnu.cpp.linker.exe.debug" id="cdt.managedbuild.tool.gnu.cpp.linker.exe.debug.2020482522" name="GCC C++ Linker"/>
+<tool superClass="cdt.managedbuild.tool.gnu.assembler.exe.debug" id="cdt.managedbuild.tool.gnu.assembler.exe.debug.828291787" name="GCC Assembler"/>
+<macros/>
+</toolChain>
+<resourceConfiguration id="depcalc2.managedbuild.config.gnu.exe.debug.108414377.962346917" name="func2.c" exclude="false" resourcePath="/test1DepCalc2/Sources/func2.c" toolsToInvoke="depcalc2.managedbuild.tool.gnu.c.compiler.1162367041./test1DepCalc2/Sources/func2.c" rcbsApplicability="disable">
+<tool superClass="depcalc2.managedbuild.tool.gnu.c.compiler.1162367041" id="depcalc2.managedbuild.tool.gnu.c.compiler.1162367041./test1DepCalc2/Sources/func2.c" name="GCC C Compiler">
+<option superClass="gnu.c.compiler.exe.debug.option.optimization.level" id="gnu.c.compiler.exe.debug.option.optimization.level.1387035018" value="gnu.c.optimization.level.most" valueType="enumerated"/>
+<option superClass="gnu.c.compiler.option.misc.other" id="gnu.c.compiler.option.misc.other.710637984" value="-c" valueType="string"/>
+</tool>
+</resourceConfiguration>
+</configuration>
+</project>
+</ManagedProjectBuildInfo>

@@ -60,12 +60,17 @@ public abstract class IndexCBindingResolutionTest extends IndexBindingResolution
 		setStrategy(new SinglePDOMTestStrategy(false));
 	}
 
-	// int (*f)(int);
-	// int g(int n){return n;}
+	private static final String[] testPointerToFunction_data = new String[] { //
+			"""
+					 int (*f)(int);
+					 int g(int n){return n;}
+					""", //
+			"""
+					 void foo() {
+					    f= g;
+					 }
+					""" };
 
-	// void foo() {
-	//    f= g;
-	// }
 	@Test
 	public void testPointerToFunction() throws Exception {
 		IBinding b0 = getBindingFromASTName("f= g;", 1);
@@ -88,38 +93,43 @@ public abstract class IndexCBindingResolutionTest extends IndexBindingResolution
 		assertInstance(f1.getParameterTypes()[0], IBasicType.class);
 	}
 
-	//	// header file
-	//	struct S {int x;};
-	//	union U {int x;};
-	//	enum E {ER1,ER2,ER3};
-	//	void func1(enum E e) {}
-	//	void func2(struct S s) {}
-	//	void func3(int** ppi) {}
-	//	void func4(int n) {}
-	//
-	//	int var1;
-	//	struct S var2;
-	//	struct S *var3;
-	//	typedef int Int;
-	//	typedef int *IntPtr;
+	private static final String[] testSimpleGlobalBindings_data = new String[] { //
+			"""
+						// header file
+						struct S {int x;};
+						union U {int x;};
+						enum E {ER1,ER2,ER3};
+						void func1(enum E e) {}
+						void func2(struct S s) {}
+						void func3(int** ppi) {}
+						void func4(int n) {}
 
-	//	// referencing file
-	//	void references() {
-	//	  struct S s; /*s*/
-	//	  union U u; /*u*/
-	//	  enum E e; /*e*/
-	//	  Int a; /*a*/
-	//	  IntPtr b = &a; /*b*/
-	//	  func3(&b); /*func4*/
-	//    func4(a); /*func5*/
-	//
-	//	  var1 = 1; /*var1*/
-	//	  var2 = s; /*var2*/
-	//	  var3 = &s; /*var3*/
-	//	  func1(e); /*func1*/
-	//	  func1(var1); /*func2*/
-	//	  func2(s); /*func3*/
-	//	}
+						int var1;
+						struct S var2;
+						struct S *var3;
+						typedef int Int;
+						typedef int *IntPtr;
+					""", //
+			"""
+						// referencing file
+						void references() {
+						  struct S s; /*s*/
+						  union U u; /*u*/
+						  enum E e; /*e*/
+						  Int a; /*a*/
+						  IntPtr b = &a; /*b*/
+						  func3(&b); /*func4*/
+					    func4(a); /*func5*/
+
+						  var1 = 1; /*var1*/
+						  var2 = s; /*var2*/
+						  var3 = &s; /*var3*/
+						  func1(e); /*func1*/
+						  func1(var1); /*func2*/
+						  func2(s); /*func3*/
+						}
+					""" };
+
 	@Test
 	public void testSimpleGlobalBindings() throws IOException {
 		IBinding b2 = getBindingFromASTName("S s;", 1);
@@ -144,14 +154,19 @@ public abstract class IndexCBindingResolutionTest extends IndexBindingResolution
 		IBinding b21 = getBindingFromASTName("a); /*func5*/", 1);
 	}
 
-	// // empty
+	private static final String[] testTypedefA_data = new String[] { //
+			"""
+					 // empty
+					""", //
+			"""
+					 typedef struct S {int a;} S;
+					 typedef enum E {A,B} E;
+					 struct A {
+					    S *s;
+					    E *e;
+					 };
+					""" };
 
-	// typedef struct S {int a;} S;
-	// typedef enum E {A,B} E;
-	// struct A {
-	//    S *s;
-	//    E *e;
-	// };
 	@Test
 	public void testTypedefA() throws Exception {
 		IBinding b1 = getBindingFromASTName("S {", 1);
@@ -177,13 +192,18 @@ public abstract class IndexCBindingResolutionTest extends IndexBindingResolution
 		assertInstance(t6.getType(), IEnumeration.class);
 	}
 
-	// typedef struct S {int a;} S;
-	// typedef enum E {A,B} E;
+	private static final String[] testTypedefB_data = new String[] { //
+			"""
+					 typedef struct S {int a;} S;
+					 typedef enum E {A,B} E;
+					""", //
+			"""
+					 struct A {
+					    S *s;
+					    E *e;
+					 };
+					""" };
 
-	// struct A {
-	//    S *s;
-	//    E *e;
-	// };
 	@Test
 	public void testTypedefB() throws Exception {
 		IBinding b1 = getBindingFromASTName("S *s", 1);
@@ -199,39 +219,44 @@ public abstract class IndexCBindingResolutionTest extends IndexBindingResolution
 		assertInstance(t2.getType(), IEnumeration.class);
 	}
 
-	// union U {
-	//    int x;
-	//    int y;
-	// };
-	// struct S {
-	//    union U u;
-	//    int z;
-	// };
-	// typedef struct S TS;
+	private static final String[] testFieldReference_data = new String[] { //
+			"""
+					 union U {
+					    int x;
+					    int y;
+					 };
+					 struct S {
+					    union U u;
+					    int z;
+					 };
+					 typedef struct S TS;
+					""", //
+			"""
+					 void refs() {
+					    union U b1;
+					    struct S b2;
+					    union U *b3 = &b1;
+					    struct S *b4 = &b2;
+					    TS b5;
+					    TS *b6 = &b5;
 
-	// void refs() {
-	//    union U b1;
-	//    struct S b2;
-	//    union U *b3 = &b1;
-	//    struct S *b4 = &b2;
-	//    TS b5;
-	//    TS *b6 = &b5;
-	//
-	//    b1.x = 0;
-	//    b1.y = 1;
-	//    b2.u.x = 2;
-	//    b2.u.y = 3;
-	//    b3->x = 4;
-	//    b3->y = 5;
-	//    b4->u.x = 6;
-	//    b4->u.y = 7;
-	//    b4->z = 8;
-	//    b5.u.x = 9;
-	//    b5.u.y = 10;
-	//    b6->u.x = 11;
-	//    b6->u.y = 12;
-	//    b6->z = 13;
-	// }
+					    b1.x = 0;
+					    b1.y = 1;
+					    b2.u.x = 2;
+					    b2.u.y = 3;
+					    b3->x = 4;
+					    b3->y = 5;
+					    b4->u.x = 6;
+					    b4->u.y = 7;
+					    b4->z = 8;
+					    b5.u.x = 9;
+					    b5.u.y = 10;
+					    b6->u.x = 11;
+					    b6->u.y = 12;
+					    b6->z = 13;
+					 }
+					""" };
+
 	@Test
 	public void testFieldReference() throws Exception {
 		IBinding b01 = getBindingFromASTName("b1;", 2);
@@ -298,28 +323,33 @@ public abstract class IndexCBindingResolutionTest extends IndexBindingResolution
 		assertVariable(b28, "z", IBasicType.class, null);
 	}
 
-	//	 // header file
-	//		struct S {struct S* sp;};
-	//		struct S foo1(struct S s);
-	//		struct S* foo2(struct S* s);
-	//		int foo3(int i);
-	//		int foo4(int i, struct S s);
+	private static final String[] testExpressionKindForFunctionCalls_data = new String[] { //
+			"""
+						 // header file
+							struct S {struct S* sp;};
+							struct S foo1(struct S s);
+							struct S* foo2(struct S* s);
+							int foo3(int i);
+							int foo4(int i, struct S s);
+					""", //
+			"""
+						 // referencing content
+							void references() {
+								struct S s, *sp;
+								foo1/*a*/(sp[1]);                       // IASTArraySubscriptExpression
+								foo2/*b*/(sp+1);                        // IASTBinaryExpression
+								foo2/*c*/((struct S*) sp);/*1*/         // IASTCastExpression
+								foo1/*d*/(1==1 ? s : s);/*2*/           // IASTConditionalExpression
+								foo4/*e*/(5, s);/*3*/                   // IASTExpressionList
+								foo2/*f*/(s.sp);/*4*/ foo2(sp->sp);/*5*/// IASTFieldReference
+								foo1/*g*/(foo1(s));/*6*/                // IASTFunctionCallExpression
+								foo1/*h*/(s);/*7*/                      // IASTIdExpression
+								foo3/*i*/(23489);                       // IASTLiteralExpression
+								foo3/*j*/(sizeof(struct S));/*8*/       // IASTTypeIdExpression
+								foo1/*k*/(*sp);/*9*/                    // IASTUnaryExpression
+							}
+					""" };
 
-	//	 // referencing content
-	//		void references() {
-	//			struct S s, *sp;
-	//			foo1/*a*/(sp[1]);                       // IASTArraySubscriptExpression
-	//			foo2/*b*/(sp+1);                        // IASTBinaryExpression
-	//			foo2/*c*/((struct S*) sp);/*1*/         // IASTCastExpression
-	//			foo1/*d*/(1==1 ? s : s);/*2*/           // IASTConditionalExpression
-	//			foo4/*e*/(5, s);/*3*/                   // IASTExpressionList
-	//			foo2/*f*/(s.sp);/*4*/ foo2(sp->sp);/*5*/// IASTFieldReference
-	//			foo1/*g*/(foo1(s));/*6*/                // IASTFunctionCallExpression
-	//			foo1/*h*/(s);/*7*/                      // IASTIdExpression
-	//			foo3/*i*/(23489);                       // IASTLiteralExpression
-	//			foo3/*j*/(sizeof(struct S));/*8*/       // IASTTypeIdExpression
-	//			foo1/*k*/(*sp);/*9*/                    // IASTUnaryExpression
-	//		}
 	@Test
 	public void testExpressionKindForFunctionCalls() {
 		IBinding b0 = getBindingFromASTName("foo1/*a*/", 4);
@@ -360,37 +390,47 @@ public abstract class IndexCBindingResolutionTest extends IndexBindingResolution
 		IBinding b10a = getBindingFromASTName("sp);/*9*/ ", 2);
 	}
 
-	// // header file
-	// struct myStruct {
-	//    int a;
-	// };
-	// union myUnion {
-	//    int b;
-	// };
+	private static final String[] testTypeDefinitionWithFwdDeclaration_data = new String[] { //
+			"""
+					 // header file
+					 struct myStruct {
+					    int a;
+					 };
+					 union myUnion {
+					    int b;
+					 };
+					""", //
+			"""
+					 // referencing content
+					 struct myStruct;
+					 union myUnion;
+					 void test() {
+					    struct myStruct* u;
+					    union myUnion* v;
+					    u->a= 1;  // since we include the definition, we may use the type.
+					    v->b= 1;  // since we include the definition, we may use the type.
+					 }
+					""" };
 
-	// // referencing content
-	// struct myStruct;
-	// union myUnion;
-	// void test() {
-	//    struct myStruct* u;
-	//    union myUnion* v;
-	//    u->a= 1;  // since we include the definition, we may use the type.
-	//    v->b= 1;  // since we include the definition, we may use the type.
-	// }
 	@Test
 	public void testTypeDefinitionWithFwdDeclaration() {
 		getBindingFromASTName("a= 1", 1);
 		getBindingFromASTName("b= 1", 1);
 	}
 
-	// int a= 1+2-3*4+10/2; // -4
-	// int b= a+4;
-	// int* c= &b;
-	// enum X {e0, e4=4, e5, e2=2, e3};
+	private static final String[] testValues_data = new String[] { //
+			"""
+					 int a= 1+2-3*4+10/2; // -4
+					 int b= a+4;
+					 int* c= &b;
+					 enum X {e0, e4=4, e5, e2=2, e3};
+					""", //
+			"""
+					 void ref() {
+					 a; b; c; e0; e2; e3; e4; e5;
+					 }
+					""" };
 
-	// void ref() {
-	// a; b; c; e0; e2; e3; e4; e5;
-	// }
 	@Test
 	public void testValues() throws Exception {
 		IVariable v = (IVariable) getBindingFromASTName("a;", 1);
@@ -419,20 +459,30 @@ public abstract class IndexCBindingResolutionTest extends IndexBindingResolution
 		assertEquals(i, numericalValue.intValue());
 	}
 
-	//	extern char TableValue[10];
+	private static final String[] testNameLookupFromArrayModifier_435075_data = new String[] { //
+			"""
+						extern char TableValue[10];
+					""", //
+			"""
+						char TableValue[sizeof TableValue];
+					""" };
 
-	//	char TableValue[sizeof TableValue];
 	@Test
 	public void testNameLookupFromArrayModifier_435075() throws Exception {
 		checkBindings();
 	}
 
-	//	static union {
-	//	    int a;
-	//	    int b;
-	//	};
+	private static final String[] testAnonymousUnion_377409_data = new String[] { //
+			"""
+						static union {
+						    int a;
+						    int b;
+						};
+					""", //
+			"""
+						int waldo = a;
+					""" };
 
-	//	int waldo = a;
 	@Test
 	public void testAnonymousUnion_377409() {
 		checkBindings();

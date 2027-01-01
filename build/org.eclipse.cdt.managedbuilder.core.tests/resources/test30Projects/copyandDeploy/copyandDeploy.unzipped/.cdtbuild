@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?fileVersion 3.0.0?>
+
+<ManagedProjectBuildInfo>
+<project id="TestCopyandDeploy.cdt.managedbuild.Testprepost30.gnu.exe.1088956851" name="Testprepost30.gnu.exe" projectType="cdt.managedbuild.Testprepost30.gnu.exe">
+<configuration id="cdt.managedbuild.config.Testprepost30.gnu.exe.debug.1947169080" name="Dbg" parent="cdt.managedbuild.config.Testprepost30.gnu.exe.debug" artifactName="TestCopyandDeploy" errorParsers="org.eclipse.cdt.core.MakeErrorParser;org.eclipse.cdt.core.GCCErrorParser;org.eclipse.cdt.core.GLDErrorParser;org.eclipse.cdt.core.GASErrorParser" cleanCommand="rm -rf">
+<toolChain superClass="cdt.managedbuild.Testprepost30.gnu.toolchain.exe.debug" id="cdt.managedbuild.Testprepost30.gnu.toolchain.exe.debug.2015438856" name="ToolChainDbg">
+<tool superClass="cdt.managedbuild.tool.Testprepost30.gnu.c.compiler.exe.debug" id="cdt.managedbuild.tool.Testprepost30.gnu.c.compiler.exe.debug.42550057" name="MBS30.compiler.gnu.c"/>
+<tool superClass="cdt.managedbuild.tool.Testprepost30.gnu.cpp.compiler.exe.debug" id="cdt.managedbuild.tool.Testprepost30.gnu.cpp.compiler.exe.debug.1834940123" name="MBS30.compiler.gnu.cpp"/>
+<tool superClass="cdt.managedbuild.tool.Testprepost30.gnu.c.linker.exe.debug" id="cdt.managedbuild.tool.Testprepost30.gnu.c.linker.exe.debug.295825259" name="MBS30.linker.gnu.c"/>
+<tool superClass="cdt.managedbuild.tool.Testprepost30.gnu.cpp.linker.exe.debug" id="cdt.managedbuild.tool.Testprepost30.gnu.cpp.linker.exe.debug.598344368" name="MBS30.linker.gnu.cpp"/>
+<tool superClass="cdt.managedbuild.tool30.copy.x.c.1" id="cdt.managedbuild.tool30.copy.x.c.1.1664706713" name="Copy tool"/>
+<tool superClass="cdt.managedbuild.tool30.deploy.x.c.1" id="cdt.managedbuild.tool30.deploy.x.c.1.1653601133" name="Deploy tool"/>
+</toolChain>
+</configuration>
+</project>
+</ManagedProjectBuildInfo>

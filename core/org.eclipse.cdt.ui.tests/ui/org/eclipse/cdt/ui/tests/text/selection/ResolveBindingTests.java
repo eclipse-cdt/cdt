@@ -99,16 +99,18 @@ public class ResolveBindingTests extends BaseUITestCase {
 		assertTrue(clazz.isInstance(binding));
 	}
 
-	// {namespace-var-test}
-	//	namespace ns {
-	//		int var;
-	//		void func();
-	//	};
-	//
-	//	void ns::func() {
-	//		++var; // r1
-	//      ++ns::var; // r2
-	//	}
+	private static final String namespace_var_test = """
+				namespace ns {
+					int var;
+					void func();
+				};
+
+				void ns::func() {
+					++var; // r1
+			      ++ns::var; // r2
+				}
+			""";
+
 	public void testNamespaceVarBinding() throws Exception {
 		String content = readTaggedComment("namespace-var-test");
 		IFile file = createFile(fCProject.getProject(), "nsvar.cpp", content);
@@ -153,23 +155,26 @@ public class ResolveBindingTests extends BaseUITestCase {
 		}
 	}
 
-	// {testMethods.h}
-	// class MyClass {
-	// public:
-	//    void method();
-	// };
+	private static final String testMethods_h = """
+			 class MyClass {
+			 public:
+			    void method();
+			 };
+			""";
 
-	// {testMethods.cpp}
-	// #include "testMethods.h"
-	// void MyClass::method() {
-	//    method(); // r1
-	// }
-	//
-	// void func() {
-	//	   MyClass m, *n;
-	//	   m.method(); // r2
-	//	   n->method(); // r3
-	// }
+	private static final String testMethods_cpp = """
+			 #include "testMethods.h"
+			 void MyClass::method() {
+			    method(); // r1
+			 }
+
+			 void func() {
+				   MyClass m, *n;
+				   m.method(); // r2
+				   n->method(); // r3
+			 }
+			""";
+
 	public void testMethodBinding_158735() throws Exception {
 		String content = readTaggedComment("testMethods.h");
 		IFile hfile = createFile(fCProject.getProject(), "testMethods.h", content);

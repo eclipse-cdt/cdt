@@ -212,20 +212,26 @@ public class ControlFlowGraphTest extends CodanFastCxxAstTestCase {
 		return true;
 	}
 
-	//	 main() {
-	//	   int a;
-	//	   a=1;
-	//	 }
+	private static final String test_basic_data = """
+				 main() {
+				   int a;
+				   a=1;
+				 }
+			""";
+
 	public void test_basic() {
 		buildAndCheck(getAboveComment());
 	}
 
-	//	 main() {
-	//	   int a=10;
-	//	   while (a--) {
-	//	      a=a-2;
-	//	   }
-	//	 }
+	private static final String test_while_data = """
+				 main() {
+				   int a=10;
+				   while (a--) {
+				      a=a-2;
+				   }
+				 }
+			""";
+
 	public void test_while() {
 		buildAndCheck(getAboveComment());
 		IStartNode startNode = graph.getStartNode();
@@ -242,12 +248,15 @@ public class ControlFlowGraphTest extends CodanFastCxxAstTestCase {
 		IExitNode ret = (IExitNode) ((IConnectorNode) m1).getOutgoing();
 	}
 
-	//	 main() {
-	//	   int a=10;
-	//	   if (a--) {
-	//	      a=a-2;
-	//	   }
-	//	 }
+	private static final String test_if_data = """
+				 main() {
+				   int a=10;
+				   if (a--) {
+				      a=a-2;
+				   }
+				 }
+			""";
+
 	public void test_if() {
 		buildAndCheck(getAboveComment());
 		IStartNode startNode = graph.getStartNode();
@@ -262,12 +271,15 @@ public class ControlFlowGraphTest extends CodanFastCxxAstTestCase {
 		assertSame(m1, m2);
 	}
 
-	//	 main() {
-	//	   int a=10;
-	//	   if (a--) {
-	//	      return;
-	//	   }
-	//	 }
+	private static final String test_if_ret_data = """
+				 main() {
+				   int a=10;
+				   if (a--) {
+				      return;
+				   }
+				 }
+			""";
+
 	public void test_if_ret() {
 		buildAndCheck(getAboveComment());
 		IStartNode startNode = graph.getStartNode();
@@ -279,10 +291,13 @@ public class ControlFlowGraphTest extends CodanFastCxxAstTestCase {
 		IBasicBlock m1 = jumpEnd(bElse);
 	}
 
-	//	 main() {
-	//	      return;
-	//	      a++;
-	//	 }
+	private static final String test_dead_data = """
+				 main() {
+				      return;
+				      a++;
+				 }
+			""";
+
 	public void test_dead() {
 		buildCfg(getAboveComment(), false);
 		IStartNode startNode = graph.getStartNode();
@@ -290,13 +305,16 @@ public class ControlFlowGraphTest extends CodanFastCxxAstTestCase {
 		assertEquals(1, graph.getUnconnectedNodeSize());
 	}
 
-	//	 main() {
-	//	   int a=10;
-	//	   if (a--) {
-	//	      return;
-	//	      a++;
-	//	   }
-	//	 }
+	private static final String test_if_dead_data = """
+				 main() {
+				   int a=10;
+				   if (a--) {
+				      return;
+				      a++;
+				   }
+				 }
+			""";
+
 	public void test_if_dead() {
 		buildCfg(getAboveComment(), false);
 		IStartNode startNode = graph.getStartNode();
@@ -309,13 +327,16 @@ public class ControlFlowGraphTest extends CodanFastCxxAstTestCase {
 		assertEquals(1, graph.getUnconnectedNodeSize());
 	}
 
-	//	 foo(int x) {
-	//	   int a=10;
-	//	   if (a--) {
-	//	      if (x<0)
-	//	         a++;
-	//	   }
-	//	 }
+	private static final String test_ifif_data = """
+				 foo(int x) {
+				   int a=10;
+				   if (a--) {
+				      if (x<0)
+				         a++;
+				   }
+				 }
+			""";
+
 	public void test_ifif() {
 		buildAndCheck(getAboveComment());
 		IStartNode startNode = graph.getStartNode();
@@ -331,9 +352,12 @@ public class ControlFlowGraphTest extends CodanFastCxxAstTestCase {
 		assertSame(m1, m3);
 	}
 
-	//	 int foo() {
-	//	 	throw 5;
-	//	 }
+	private static final String test_throw_data = """
+				 int foo() {
+				 	throw 5;
+				 }
+			""";
+
 	public void test_throw() {
 		buildAndCheck_cpp(getAboveComment());
 		IStartNode startNode = graph.getStartNode();
@@ -343,9 +367,12 @@ public class ControlFlowGraphTest extends CodanFastCxxAstTestCase {
 		assertEquals("throw 5;", data(exit));
 	}
 
-	//	 int foo() {
-	//	 	exit(0);
-	//	 }
+	private static final String test_exit_data = """
+				 int foo() {
+				 	exit(0);
+				 }
+			""";
+
 	public void test_exit() {
 		buildAndCheck(getAboveComment());
 		IStartNode startNode = graph.getStartNode();
@@ -360,13 +387,16 @@ public class ControlFlowGraphTest extends CodanFastCxxAstTestCase {
 		return null;
 	}
 
-	//	 int foo() {
-	// void * p;
-	//	 	try {
-	//          *p = 1;
-	//      } catch (int e) {
-	//      };
-	//	 }
+	private static final String test_try_data = """
+				 int foo() {
+			 void * p;
+				 	try {
+			          *p = 1;
+			      } catch (int e) {
+			      };
+				 }
+			""";
+
 	public void test_try() {
 		buildAndCheck_cpp(getAboveComment());
 		IStartNode startNode = graph.getStartNode();
@@ -387,31 +417,40 @@ public class ControlFlowGraphTest extends CodanFastCxxAstTestCase {
 		assertSame(m1, m2);
 	}
 
-	//	 foo() {
-	//	   switch (0) {
-	//     case 1: ;
-	//	   }
-	//	 }
+	private static final String test_switch1_data = """
+				 foo() {
+				   switch (0) {
+			     case 1: ;
+				   }
+				 }
+			""";
+
 	public void test_switch1() {
 		buildCfg(getAboveComment(), false);
 		checkCfg(false);
 	}
 
-	//	 foo() {
-	//	   switch (0) {
-	//     case 1: break;
-	//	   }
-	//	 }
+	private static final String test_switchbreak_data = """
+				 foo() {
+				   switch (0) {
+			     case 1: break;
+				   }
+				 }
+			""";
+
 	public void test_switchbreak() {
 		buildCfg(getAboveComment(), false);
 		checkCfg(false);
 	}
 
-	//	 foo() {
-	//	   switch (0) {
-	//	         a++;
-	//	   }
-	//	 }
+	private static final String test_switchdead_data = """
+				 foo() {
+				   switch (0) {
+				         a++;
+				   }
+				 }
+			""";
+
 	public void test_switchdead() {
 		buildCfg(getAboveComment(), false);
 		checkCfg(false);
@@ -419,11 +458,14 @@ public class ControlFlowGraphTest extends CodanFastCxxAstTestCase {
 		assertEquals(1, graph.getUnconnectedNodeSize());
 	}
 
-	//	 foo() {
-	//	   int a=10,x=5;
-	//	   if (x<0)
-	//	       a++;
-	//	 }
+	private static final String test_deadbranch_data = """
+				 foo() {
+				   int a=10,x=5;
+				   if (x<0)
+				       a++;
+				 }
+			""";
+
 	public void test_deadbranch() {
 		buildCfg(getAboveComment(), false);
 		checkCfg(false);
@@ -438,12 +480,15 @@ public class ControlFlowGraphTest extends CodanFastCxxAstTestCase {
 		assertNotNull(m1);
 	}
 
-	//	int test1_f()
-	//	{
-	//	    while (1)
-	//	    {
-	//	    }
-	//	}
+	private static final String test_infiniloop_data = """
+				int test1_f()
+				{
+				    while (1)
+				    {
+				    }
+				}
+			""";
+
 	public void test_infiniloop() {
 		buildCfg_C(getAboveComment());
 		checkCfg(false);
@@ -459,11 +504,14 @@ public class ControlFlowGraphTest extends CodanFastCxxAstTestCase {
 		assertNull(m1);
 	}
 
-	//	void foo() {
-	//    for (int i=0;i<N;i++) {
-	//        bar();
-	//    }
-	//}
+	private static final String test_for_data = """
+				void foo() {
+			    for (int i=0;i<N;i++) {
+			        bar();
+			    }
+			}
+			""";
+
 	public void test_for() {
 		buildCfg_CPP(getAboveComment());
 		checkCfg(false);
@@ -482,11 +530,14 @@ public class ControlFlowGraphTest extends CodanFastCxxAstTestCase {
 		assertEquals("i++", data(((IConnectorNode) m2).getOutgoing()));
 	}
 
-	//	void foo() {
-	//	    for (int i : arr) {
-	//	        bar();
-	//	    }
-	//	}
+	private static final String test_range_loop_data = """
+				void foo() {
+				    for (int i : arr) {
+				        bar();
+				    }
+				}
+			""";
+
 	public void test_range_loop() {
 		buildCfg_CPP(getAboveComment());
 		checkCfg(false);
@@ -506,13 +557,16 @@ public class ControlFlowGraphTest extends CodanFastCxxAstTestCase {
 		assertEquals("", data(((IConnectorNode) m2).getOutgoing())); // increment
 	}
 
-	//		 int main() {
-	//		   goto b;
-	//	     a:
-	//	      return 2;
-	//	     b:
-	//	      goto a;
-	//		 }
+	private static final String test_bad_labels_data = """
+					 int main() {
+					   goto b;
+				     a:
+				      return 2;
+				     b:
+				      goto a;
+					 }
+			""";
+
 	public void test_bad_labels() {
 		buildAndCheck(getAboveComment());
 		assertEquals(0, graph.getUnconnectedNodeSize());
@@ -525,33 +579,42 @@ public class ControlFlowGraphTest extends CodanFastCxxAstTestCase {
 		assertEquals("return 2;", data(ret));
 	}
 
-	//	 int main(int a) {
-	//	   goto b;
-	//     if (a)   return 2;
-	//  b:
-	//   return 1;
-	//	 }
+	private static final String test_labels_if_data = """
+				 int main(int a) {
+				   goto b;
+			     if (a)   return 2;
+			  b:
+			   return 1;
+				 }
+			""";
+
 	public void test_labels_if() {
 		buildAndCheck(getAboveComment());
 		assertEquals(1, graph.getUnconnectedNodeSize()); // if is dead code
 	}
 
-	//	 int main(int a) {
-	//	   goto b;
-	//     b:;
-	//	 }
+	private static final String test_goto_data = """
+				 int main(int a) {
+				   goto b;
+			     b:;
+				 }
+			""";
+
 	public void test_goto() {
 		buildAndCheck(getAboveComment());
 		assertEquals(0, graph.getUnconnectedNodeSize());
 	}
 
-	//	 int main() {
-	//	   return 1;
-	//  a:
-	//   return 2;
-	//  b:
-	//   goto a;
-	//	 }
+	private static final String test_dead_labels_data = """
+				 int main() {
+				   return 1;
+			  a:
+			   return 2;
+			  b:
+			   goto a;
+				 }
+			""";
+
 	public void test_dead_labels() {
 		buildAndCheck(getAboveComment());
 		assertEquals(1, graph.getUnconnectedNodeSize());
@@ -572,14 +635,17 @@ public class ControlFlowGraphTest extends CodanFastCxxAstTestCase {
 		assertTrue(res.contains(ret2.getIncoming())); // Branch Node: a:
 	}
 
-	//	 int main(int a) {
-	//      if (a) {
-	//         return 1;
-	//      } else {
-	//         return 2;
-	//      }
-	//      a++;
-	//	 }
+	private static final String test_dead_connector_data = """
+				 int main(int a) {
+			      if (a) {
+			         return 1;
+			      } else {
+			         return 2;
+			      }
+			      a++;
+				 }
+			""";
+
 	public void test_dead_connector() {
 		buildAndCheck(getAboveComment());
 		assertEquals(1, graph.getUnconnectedNodeSize());
@@ -587,12 +653,15 @@ public class ControlFlowGraphTest extends CodanFastCxxAstTestCase {
 		assertEquals("a++;", data(connIf.getOutgoing()));
 	}
 
-	//	 int main(int a) {
-	//      for (;1;a++) {
-	//         return 1;
-	//      }
-	//      a--;
-	//	 }
+	private static final String test_dead_connector_for_data = """
+				 int main(int a) {
+			      for (;1;a++) {
+			         return 1;
+			      }
+			      a--;
+				 }
+			""";
+
 	public void test_dead_connector_for() {
 		buildAndCheck(getAboveComment());
 		assertEquals(2, graph.getUnconnectedNodeSize());
@@ -600,13 +669,16 @@ public class ControlFlowGraphTest extends CodanFastCxxAstTestCase {
 		assertEquals("a++", data(conn.getOutgoing()));
 	}
 
-	//	 int main(int a) {
-	//      while (0) {
-	//         return 1;
-	//      }
-	//
-	//      a++;
-	//	 }
+	private static final String test_dead_connector_while_data = """
+				 int main(int a) {
+			      while (0) {
+			         return 1;
+			      }
+
+			      a++;
+				 }
+			""";
+
 	public void test_dead_connector_while() {
 		buildAndCheck(getAboveComment());
 		assertEquals(1, graph.getUnconnectedNodeSize());
@@ -614,13 +686,16 @@ public class ControlFlowGraphTest extends CodanFastCxxAstTestCase {
 		assertEquals("return 1;", data(trueBranch.getOutgoing()));
 	}
 
-	//	int foo(int x) {
-	//	    switch (x) {
-	//	        case 0:
-	//	            return 42;;
-	//	        default:
-	//	    }
-	//	}
+	private static final String test_dead_statement_in_switch_data = """
+				int foo(int x) {
+				    switch (x) {
+				        case 0:
+				            return 42;;
+				        default:
+				    }
+				}
+			""";
+
 	public void test_dead_statement_in_switch() throws Exception {
 		buildAndCheck(getAboveComment());
 		IDecisionNode swittch = (IDecisionNode) graph.getStartNode().getOutgoing();
@@ -629,16 +704,19 @@ public class ControlFlowGraphTest extends CodanFastCxxAstTestCase {
 		assertFalse(deadNodes.contains(swittch.getMergeNode()));
 	}
 
-	//	int main(int a) {
-	//		switch (a) {
-	//			case 1: {
-	//				break;
-	//			}
-	//			case 2: {
-	//				break;
-	//			}
-	//		}
-	//	}
+	private static final String test_switch_break_in_compound_statement_data = """
+				int main(int a) {
+					switch (a) {
+						case 1: {
+							break;
+						}
+						case 2: {
+							break;
+						}
+					}
+				}
+			""";
+
 	public void test_switch_break_in_compound_statement() {
 		// Test that the target node of the jump for the 'break' in a case
 		// is the connector node at the end of the switch, not the connector
@@ -650,23 +728,29 @@ public class ControlFlowGraphTest extends CodanFastCxxAstTestCase {
 		assertEquals(swittch.getMergeNode(), case1Jump.getJumpNode());
 	}
 
-	//	int main(int a) {
-	//		switch (a) {
-	//		}
-	//	}
+	private static final String test_empty_switch_data = """
+				int main(int a) {
+					switch (a) {
+					}
+				}
+			""";
+
 	public void test_empty_switch() {
 		buildAndCheck(getAboveComment());
 		// Decision node should be optimized away entirely
 		assertFalse(graph.getStartNode() instanceof IDecisionNode);
 	}
 
-	//	int main(int a) {
-	//		switch (a) {
-	//			case 1: {
-	//				break;
-	//			}
-	//		}
-	//	}
+	private static final String test_switch_no_explicit_default_data = """
+				int main(int a) {
+					switch (a) {
+						case 1: {
+							break;
+						}
+					}
+				}
+			""";
+
 	public void test_switch_no_explicit_default() {
 		buildAndCheck(getAboveComment());
 		IDecisionNode swittch = (IDecisionNode) graph.getStartNode().getOutgoing();

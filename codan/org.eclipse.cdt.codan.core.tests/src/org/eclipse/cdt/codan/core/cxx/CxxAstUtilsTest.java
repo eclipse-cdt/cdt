@@ -39,11 +39,14 @@ public class CxxAstUtilsTest extends CodanFastCxxAstTestCase {
 		return null; // not testing checker
 	}
 
-	// typedef int A;
-	// typedef A B;
-	// void main() {
-	//    B x;
-	// }
+	private static final String testUnwindTypedef_data = """
+			 typedef int A;
+			 typedef A B;
+			 void main() {
+			    B x;
+			 }
+			""";
+
 	public void testUnwindTypedef() throws IOException {
 		String code = getAboveComment();
 		IASTTranslationUnit tu = parse(code);
@@ -73,11 +76,14 @@ public class CxxAstUtilsTest extends CodanFastCxxAstTestCase {
 		assertEquals(Kind.eInt, type.getKind());
 	}
 
-	// #define AAA a
-	// void main (){
-	//    AAA;
-	//    b;
-	//}
+	private static final String testIsInMacro_data = """
+			 #define AAA a
+			 void main (){
+			    AAA;
+			    b;
+			}
+			""";
+
 	public void testIsInMacro() throws IOException {
 		String code = getAboveComment();
 		IASTTranslationUnit tu = parse(code);
@@ -104,13 +110,16 @@ public class CxxAstUtilsTest extends CodanFastCxxAstTestCase {
 		assertFalse((Boolean) result[1]);
 	}
 
-	//void f() __attribute__((noreturn));
-	//
-	//int test() {
-	//  a();
-	//  f();
-	//  exit(0);
-	//}
+	private static final String testExitStatement_data = """
+			void f() __attribute__((noreturn));
+
+			int test() {
+			  a();
+			  f();
+			  exit(0);
+			}
+			""";
+
 	public void testExitStatement() throws IOException {
 		String code = getAboveComment();
 		IASTTranslationUnit tu = parse(code);

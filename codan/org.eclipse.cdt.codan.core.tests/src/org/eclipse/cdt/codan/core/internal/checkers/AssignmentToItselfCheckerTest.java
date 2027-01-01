@@ -20,58 +20,76 @@ import org.eclipse.core.resources.IMarker;
  * Test for {@see AssignmentToItselfChecker} class
  */
 public class AssignmentToItselfCheckerTest extends CheckerTestCase {
-	// void main() {
-	// int x = 0;
-	// x = 10;
-	// }
+	private static final String testNoErrorConstants_data = """
+			 void main() {
+			 int x = 0;
+			 x = 10;
+			 }
+			""";
+
 	public void testNoErrorConstants() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrors();
 	}
 
-	// void main() {
-	// int x = 10;
-	// int s = 10;
-	// x = s;
-	// }
+	private static final String testNoErrorVariables_data = """
+			 void main() {
+			 int x = 10;
+			 int s = 10;
+			 x = s;
+			 }
+			""";
+
 	public void testNoErrorVariables() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrors();
 	}
 
-	// void main() {
-	// int x = 0;
-	// x = x;
-	// }
+	private static final String testSimpleVariableSelfAssignmentError_data = """
+			 void main() {
+			 int x = 0;
+			 x = x;
+			 }
+			""";
+
 	public void testSimpleVariableSelfAssignmentError() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(3);
 	}
 
-	// void main() {
-	// char str[] = "hello testing world";
-	// int x = 10;
-	// str[i] = str[i];
-	// }
+	private static final String testArraySelfAssignmentError_data = """
+			 void main() {
+			 char str[] = "hello testing world";
+			 int x = 10;
+			 str[i] = str[i];
+			 }
+			""";
+
 	public void testArraySelfAssignmentError() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(4);
 	}
 
-	// #define X a = 1
-	// void main() {
-	//    int a;
-	//    X;
-	// }
+	private static final String testNoError_Bug321933_data = """
+			 #define X a = 1
+			 void main() {
+			    int a;
+			    X;
+			 }
+			""";
+
 	public void testNoError_Bug321933() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrors();
 	}
 
-	// void foo() {
-	//    int x = 0; x
-	//       = x;
-	// }
+	private static final String testMarkerOffset_Bug486610_data = """
+			 void foo() {
+			    int x = 0; x
+			       = x;
+			 }
+			""";
+
 	public void testMarkerOffset_Bug486610() throws Exception {
 		String code = getAboveComment();
 		loadCodeAndRun(code);

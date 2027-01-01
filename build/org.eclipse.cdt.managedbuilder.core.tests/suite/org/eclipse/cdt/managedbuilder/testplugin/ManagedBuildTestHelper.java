@@ -74,9 +74,9 @@ import org.eclipse.ui.wizards.datatransfer.ImportOperation;
 import org.eclipse.ui.wizards.datatransfer.ZipFileStructureProvider;
 
 import junit.framework.Assert;
-import junit.framework.TestCase;
 
 public class ManagedBuildTestHelper {
+	private static final boolean ALLOW_TEST_PROJECTS_IN_ZIP_FILES = false;
 	private static final String rcbsToolId = "org.eclipse.cdt.managedbuilder.ui.rcbs"; //$NON-NLS-1$
 	private static final String rcbsToolName = "Resource Custom Build Step"; //$NON-NLS-1$
 	private static final String rcbsToolInputTypeId = "org.eclipse.cdt.managedbuilder.ui.rcbs.inputtype"; //$NON-NLS-1$
@@ -148,9 +148,8 @@ public class ManagedBuildTestHelper {
 		try {
 			return createProject(name, null, ManagedBuilderCorePlugin.MANAGED_MAKE_PROJECT_ID, projectTypeId);
 		} catch (CoreException e) {
-			TestCase.fail(e.getLocalizedMessage());
+			throw new AssertionError(e.getLocalizedMessage(), e);
 		}
-		return null;
 	}
 
 	static public IFile createFile(IProject project, String name) {
@@ -176,7 +175,7 @@ public class ManagedBuildTestHelper {
 				//				file.create( new ByteArrayInputStream( "#include <stdio.h>\n extern void bar(); \n int main() { \nprintf(\"Hello, World!!\"); \n bar();\n return 0; }".getBytes() ), false, null );
 				file.create(contents, false, null);
 			} catch (CoreException e) {
-				TestCase.fail(e.getLocalizedMessage());
+				throw new AssertionError(e.getLocalizedMessage(), e);
 			}
 		}
 		return file;
@@ -197,7 +196,7 @@ public class ManagedBuildTestHelper {
 				//				file.create( new ByteArrayInputStream( "#include <stdio.h>\n extern void bar(); \n int main() { \nprintf(\"Hello, World!!\"); \n bar();\n return 0; }".getBytes() ), false, null );
 				folder.create(true, false, null);
 			} catch (CoreException e) {
-				TestCase.fail(e.getLocalizedMessage());
+				throw new AssertionError(e.getLocalizedMessage(), e);
 			}
 		}
 		return folder;
@@ -227,7 +226,7 @@ public class ManagedBuildTestHelper {
 			try {
 				workspace.run(runnable, root, IWorkspace.AVOID_UPDATE, monitor);
 			} catch (CoreException e2) {
-				Assert.fail("failed to remove the project: " + e2.getLocalizedMessage());
+				throw new AssertionError("failed to remove the project: " + e2.getLocalizedMessage(), e2);
 			}
 		}
 	}
@@ -236,8 +235,8 @@ public class ManagedBuildTestHelper {
 	 * Import a test project into the test workspace.
 	 * Project template must be located under:
 	 * <ul>
-	 * <li>resources/{path}/{name}/{name}.zip</li>
-	 * <li>resources/{path}/{name}.zip</li>
+	 * <li>resources/{path}/{name}/{name}.unzipped</li>
+	 * <li>resources/{path}/{name}.unzipped</li>
 	 * <li>resources/{path}/{name}</li>
 	 * </ul>
 	 * Where name is either an expanded or zip compressed project.
@@ -246,31 +245,29 @@ public class ManagedBuildTestHelper {
 	 * @return IProject or throws AssertionFailedError on failure
 	 */
 	public static IProject loadProject(String name, String path) {
-		IPath zipPath = new Path("resources").append(path).append(name).append(name).addFileExtension("zip");
-		File zipFile = CTestPlugin.getFileInPlugin(zipPath);
-		if (zipFile == null) {
-			zipPath = new Path("resources").append(path).append(name).addFileExtension("zip");
-			zipFile = CTestPlugin.getFileInPlugin(zipPath);
+		IPath unzippedPath = new Path("resources").append(path).append(name).append(name).addFileExtension("unzipped");
+		File unzippedDir = CTestPlugin.getFileInPlugin(unzippedPath);
+		if (unzippedDir == null) {
+			unzippedPath = new Path("resources").append(path).append(name).addFileExtension("unzipped");
+			unzippedDir = CTestPlugin.getFileInPlugin(unzippedPath);
 		}
 		// Try loading as a project directory
-		if (zipFile == null) {
-			zipPath = new Path("resources").append(path).append(name);
-			zipFile = CTestPlugin.getFileInPlugin(zipPath);
+		if (unzippedDir == null) {
+			unzippedPath = new Path("resources").append(path).append(name);
+			unzippedDir = CTestPlugin.getFileInPlugin(unzippedPath);
 		}
 
-		if (zipFile == null) {
-			Assert.fail("zip file " + zipPath.toString() + " is missing.");
+		if (unzippedDir == null) {
+			Assert.fail("unzipped directory " + unzippedPath.toString() + " is missing.");
 			/* never get here */
 			return null;
 		}
 
 		try {
-			return createProject(name, zipFile, null, null);
+			return createProject(name, unzippedDir, null, null);
 		} catch (Exception e) {
-			Assert.fail("fail to create the project: " + e.getLocalizedMessage());
+			throw new AssertionError("fail to create the project: " + e.getLocalizedMessage(), e);
 		}
-		/* never get here */
-		return null;
 	}
 
 	static public IProject createProject(String projectName, File importFrom, IPath location, String projectTypeId)
@@ -286,6 +283,9 @@ public class ManagedBuildTestHelper {
 			IImportStructureProvider importStructure;
 			Object importRoot;
 			if (importFrom.isFile()) {
+				if (ALLOW_TEST_PROJECTS_IN_ZIP_FILES) {
+					throw new IllegalArgumentException("importFrom must be a directory");
+				}
 				importStructure = new ZipFileStructureProvider(new ZipFile(importFrom));
 				importRoot = ((ZipFileStructureProvider) importStructure).getRoot();
 			} else {
@@ -340,8 +340,7 @@ public class ManagedBuildTestHelper {
 				try {
 					newProject = ManagedBuildManager.createManagedProject(project, projType);
 				} catch (Exception e) {
-					Assert.fail("Failed to create managed project for: " + project.getName());
-					return;
+					throw new AssertionError("Failed to create managed project for: " + project.getName(), e);
 				}
 				Assert.assertEquals(newProject.getName(), projType.getName());
 				Assert.assertFalse(newProject.equals(projType));
@@ -371,7 +370,7 @@ public class ManagedBuildTestHelper {
 		try {
 			workspace.run(runnable, root, IWorkspace.AVOID_UPDATE, monitor);
 		} catch (CoreException e2) {
-			Assert.fail(e2.getLocalizedMessage());
+			throw new AssertionError(e2.getLocalizedMessage(), e2);
 		}
 		// CDT opens the Project with BACKGROUND_REFRESH enabled which causes the
 		// refresh manager to refresh the project 200ms later.  This Job interferes
@@ -405,7 +404,8 @@ public class ManagedBuildTestHelper {
 			ManagedCProjectNature.addManagedNature(project, new NullProgressMonitor());
 			ManagedCProjectNature.addManagedBuilder(project, new NullProgressMonitor());
 		} catch (CoreException e) {
-			Assert.fail("Test failed on adding managed build nature or builder: " + e.getLocalizedMessage());
+			throw new AssertionError(
+					"Test failed on adding managed build nature or builder: " + e.getLocalizedMessage(), e);
 		}
 
 		// Associate the project with the managed builder so the clients can get proper information
@@ -415,13 +415,13 @@ public class ManagedBuildTestHelper {
 			desc.remove(CCorePlugin.BUILD_SCANNER_INFO_UNIQ_ID);
 			desc.create(CCorePlugin.BUILD_SCANNER_INFO_UNIQ_ID, ManagedBuildManager.INTERFACE_IDENTITY);
 		} catch (CoreException e) {
-			Assert.fail("Test failed on adding managed builder as scanner info provider: " + e.getLocalizedMessage());
-			return;
+			throw new AssertionError(
+					"Test failed on adding managed builder as scanner info provider: " + e.getLocalizedMessage(), e);
 		}
 		try {
 			desc.saveProjectData();
 		} catch (CoreException e) {
-			Assert.fail("Test failed on saving the ICDescriptor data: " + e.getLocalizedMessage());
+			throw new AssertionError("Test failed on saving the ICDescriptor data: " + e.getLocalizedMessage(), e);
 		}
 	}
 
@@ -438,7 +438,7 @@ public class ManagedBuildTestHelper {
 			NullProgressMonitor monitor = new NullProgressMonitor();
 			workspace.run(runnable, workspace.getRoot(), IWorkspace.AVOID_UPDATE, monitor);
 		} catch (Exception e) {
-			Assert.fail("File " + files[0].lastSegment() + " - project refresh failed.");
+			throw new AssertionError("File " + files[0].lastSegment() + " - project refresh failed.", e);
 		}
 		for (int i = 0; i < files.length; i++) {
 			IPath testFileLocation = testLocationBase.append(files[i]);
@@ -707,7 +707,8 @@ public class ManagedBuildTestHelper {
 				}
 			} while (line != null);
 		} catch (IOException e) {
-			Assert.fail("File " + fullPath.toString() + " could not be read: " + e.getLocalizedMessage());
+			throw new AssertionError("File " + fullPath.toString() + " could not be read: " + e.getLocalizedMessage(),
+					e);
 		}
 		return lines;
 	}
@@ -743,7 +744,7 @@ public class ManagedBuildTestHelper {
 			NullProgressMonitor monitor = new NullProgressMonitor();
 			workspace.run(runnable, workspace.getRoot(), IWorkspace.AVOID_UPDATE, monitor);
 		} catch (Exception e) {
-			Assert.fail("File " + fileNames[0] + " - project refresh failed.");
+			throw new AssertionError("File " + fileNames[0] + " - project refresh failed.", e);
 		}
 
 		IFolder testFolder = (IFolder) project.findMember(testDir);
@@ -820,7 +821,7 @@ public class ManagedBuildTestHelper {
 			NullProgressMonitor monitor = new NullProgressMonitor();
 			workspace.run(runnable, workspace.getRoot(), IWorkspace.AVOID_UPDATE, monitor);
 		} catch (Exception e) {
-			Assert.fail("File " + files[0].lastSegment() + " - project refresh failed.");
+			throw new AssertionError("File " + files[0].lastSegment() + " - project refresh failed.", e);
 		}
 		for (int i = 0; i < files.length; i++) {
 			IPath testFile = testDir.append(files[i]);
@@ -831,7 +832,7 @@ public class ManagedBuildTestHelper {
 					return false;
 				}
 			} catch (Exception e) {
-				Assert.fail("File " + fullPath.toString() + " could not be referenced.");
+				throw new AssertionError("File " + fullPath.toString() + " could not be referenced.", e);
 			}
 		}
 		return true;
@@ -856,7 +857,8 @@ public class ManagedBuildTestHelper {
 			try {
 				input = new FileReader(fullPath.toFile());
 			} catch (Exception e) {
-				Assert.fail("File " + fullPath.toString() + " could not be read: " + e.getLocalizedMessage());
+				throw new AssertionError(
+						"File " + fullPath.toString() + " could not be read: " + e.getLocalizedMessage(), e);
 			}
 			//InputStream input = file.getContents(true);   // A different way to read the file...
 			int c;
@@ -870,7 +872,7 @@ public class ManagedBuildTestHelper {
 			} while (c != -1);
 			input.close();
 		} catch (Exception e) {
-			Assert.fail("File " + fullPath.toString() + " could not be read.");
+			throw new AssertionError("File " + fullPath.toString() + " could not be read.", e);
 		}
 		return buff;
 	}
@@ -975,7 +977,7 @@ public class ManagedBuildTestHelper {
 					System.runFinalization();
 					cproject.getProject().delete(true, true, null);
 				} catch (CoreException e2) {
-					Assert.fail(getMessage(e2.getStatus()));
+					throw new AssertionError(getMessage(e2.getStatus()), e2);
 				}
 			}
 		}

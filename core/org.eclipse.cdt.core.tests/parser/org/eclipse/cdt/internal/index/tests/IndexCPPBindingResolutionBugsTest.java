@@ -93,13 +93,18 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		setStrategy(new SinglePDOMTestStrategy(true));
 	}
 
-	// #define OBJ void foo()
-	// #define FUNC() void bar()
-	// #define FUNC2(A) void baz()
+	private static final String[] test_208558_data = new String[] { //
+			"""
+					 #define OBJ void foo()
+					 #define FUNC() void bar()
+					 #define FUNC2(A) void baz()
+					""", //
+			"""
+					 OBJ {}
+					 FUNC() {}
+					 FUNC2(1) {}
+					""" };
 
-	// OBJ {}
-	// FUNC() {}
-	// FUNC2(1) {}
 	@Test
 	public void test_208558() throws Exception {
 		IIndex index = getIndex();
@@ -148,16 +153,21 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		assertInstance(baz, ICPPFunction.class);
 	}
 
-	//	template <class T>
-	//	inline void testTemplate(T& aRef);
-	//
-	//	class Temp {
-	//	};
+	private static final String[] test_207320_data = new String[] { //
+			"""
+						template <class T>
+						inline void testTemplate(T& aRef);
 
-	//	void main(void) {
-	//	    Temp testFile;
-	//	    testTemplate(testFile);
-	//	}
+						class Temp {
+						};
+					""", //
+			"""
+						void main(void) {
+						    Temp testFile;
+						    testTemplate(testFile);
+						}
+					""" };
+
 	@Test
 	public void test_207320() {
 		IBinding b0 = getBindingFromASTName("testTemplate(", 12);
@@ -165,36 +175,41 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		assertInstance(b0, ICPPTemplateInstance.class);
 	}
 
-	//	class testdef{
-	//
-	//	public:
-	//		void testagain();
-	//	};
-	//
-	//	typedef void TAny;
-	//
-	//	inline void testCall(TAny* aExpected){}
-	//
-	//  testdef*  global_cBase;
-	//  testdef*& global_cBaseRef = global_cBase;
+	private static final String[] test_206187_data = new String[] { //
+			"""
+						class testdef{
 
-	//	int main(void)
-	//		{
-	//			testdef*  local_cBase;
-	//          testdef*& local_cBaseRef = local_cBase;
-	//
-	//			testCall( /*1*/ (void *) local_cBase);
-	//          testCall( /*2*/ local_cBase);
-	//
-	//			testCall( /*3*/ (void *) local_cBaseRef);
-	//          testCall( /*4*/ local_cBaseRef);
-	//
-	//			testCall( /*5*/ (void *) global_cBase);
-	//          testCall( /*6*/ global_cBase);
-	//
-	//			testCall( /*7*/ (void *)global_cBaseRef);
-	//          testCall( /*8*/ global_cBaseRef);
-	//		}
+						public:
+							void testagain();
+						};
+
+						typedef void TAny;
+
+						inline void testCall(TAny* aExpected){}
+
+					  testdef*  global_cBase;
+					  testdef*& global_cBaseRef = global_cBase;
+					""", //
+			"""
+						int main(void)
+							{
+								testdef*  local_cBase;
+					          testdef*& local_cBaseRef = local_cBase;
+
+								testCall( /*1*/ (void *) local_cBase);
+					          testCall( /*2*/ local_cBase);
+
+								testCall( /*3*/ (void *) local_cBaseRef);
+					          testCall( /*4*/ local_cBaseRef);
+
+								testCall( /*5*/ (void *) global_cBase);
+					          testCall( /*6*/ global_cBase);
+
+								testCall( /*7*/ (void *)global_cBaseRef);
+					          testCall( /*8*/ global_cBaseRef);
+							}
+					""" };
+
 	@Test
 	public void test_206187() throws Exception {
 		IBinding b1 = getBindingFromASTName("testCall( /*1*/", 8);
@@ -207,17 +222,22 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		IBinding b8 = getBindingFromASTName("testCall( /*8*/", 8);
 	}
 
-	// template<typename T1>
-	// class A {};
-	//
-	// template<typename T2>
-	// class B : public A<T2> {};
-	//
-	// class C {};
-	//
-	// B<C> b;
+	private static final String[] test_188274_data = new String[] { //
+			"""
+					 template<typename T1>
+					 class A {};
 
-	// void foo() {C c; B<int> b;}
+					 template<typename T2>
+					 class B : public A<T2> {};
+
+					 class C {};
+
+					 B<C> b;
+					""", //
+			"""
+					 void foo() {C c; B<int> b;}
+					""" };
+
 	@Test
 	public void test_188274() throws Exception {
 		IBinding b0 = getBindingFromASTName("C", 1);
@@ -237,10 +257,15 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		assertInstance(bases[0].getBaseClass(), ICPPClassType.class);
 	}
 
-	// namespace ns {class A{};}
+	private static final String[] test_188324_data = new String[] { //
+			"""
+					 namespace ns {class A{};}
+					""", //
+			"""
+					 ns::A a;
+					 class B {};
+					""" };
 
-	// ns::A a;
-	// class B {};
 	@Test
 	public void test_188324() throws Exception {
 		IASTName name = findName("B", 1);
@@ -250,12 +275,17 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		assertEquals(0, ns.getNamespaceScope().getBindings(name, false, false).length);
 	}
 
-	//	 template<typename T>
-	//	 class C : public C<T> {};
+	private static final String[] test_185828_data = new String[] { //
+			"""
+						 template<typename T>
+						 class C : public C<T> {};
+					""", //
+			"""
+					 	 void foo() {
+					      C<int>::unresolvable();
+					   };
+					""" };
 
-	// 	 void foo() {
-	//      C<int>::unresolvable();
-	//   };
 	@Test
 	public void test_185828() throws Exception {
 		// Bug 185828 reports a StackOverflowException is thrown before we get here.
@@ -272,22 +302,27 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		assertInstance(b1, ICPPSpecialization.class);
 	}
 
-	//	class MyClass {
-	//	public:
-	//		template<class T>
-	//		T* MopGetObject(T*& aPtr)
-	//			{ return 0; }
-	//
-	//
-	//		template<class T>
-	//		T*  MopGetObjectNoChaining(T*& aPtr)
-	//		{ return 0; }
-	//
-	//	};
+	private static final String[] test_184216_data = new String[] { //
+			"""
+						class MyClass {
+						public:
+							template<class T>
+							T* MopGetObject(T*& aPtr)
+								{ return 0; }
 
-	//	int main() {
-	//		MyClass* cls= new MyClass();
-	//	}
+
+							template<class T>
+							T*  MopGetObjectNoChaining(T*& aPtr)
+							{ return 0; }
+
+						};
+					""", //
+			"""
+						int main() {
+							MyClass* cls= new MyClass();
+						}
+					""" };
+
 	@Test
 	public void test_184216() throws Exception {
 		IBinding b0 = getBindingFromASTName("MyClass*", 7);
@@ -299,44 +334,54 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		assertInstance(ms[1], ICPPTemplateDefinition.class);
 	}
 
-	//  class cl;
-	//	typedef cl* t1;
-	//  typedef t1 t2;
+	private static final String[] test_166954_data = new String[] { //
+			"""
+					  class cl;
+						typedef cl* t1;
+					  typedef t1 t2;
+					""", //
+			"""
+					  void func(t2 a);
+					  void func(int b);
+					  void ref() {
+					     cl* a;
+					     func(a);
+					  }
+					""" };
 
-	//  void func(t2 a);
-	//  void func(int b);
-	//  void ref() {
-	//     cl* a;
-	//     func(a);
-	//  }
 	@Test
 	public void test_166954() {
 		IBinding b0 = getBindingFromASTName("func(a)", 4);
 	}
 
-	//	class Base {
-	//  public:
-	//     void foo(int i);
-	//     int  fooint();
-	//     char* fooovr();
-	//     char* fooovr(int a);
-	//     char* fooovr(char x);
-	//  };
+	private static final String[] test_168020_data = new String[] { //
+			"""
+						class Base {
+					  public:
+					     void foo(int i);
+					     int  fooint();
+					     char* fooovr();
+					     char* fooovr(int a);
+					     char* fooovr(char x);
+					  };
+					""", //
+			"""
+					 void Base::foo(int i) {}
+					 int Base::fooint() {return 0;}
+					 char* Base::fooovr() {return 0;}
+					 char* Base::fooovr(int a) {return 0;}
+					 char* Base::fooovr(char x) {return 0;}
 
-	// void Base::foo(int i) {}
-	// int Base::fooint() {return 0;}
-	// char* Base::fooovr() {return 0;}
-	// char* Base::fooovr(int a) {return 0;}
-	// char* Base::fooovr(char x) {return 0;}
-	//
-	// void refs() {
-	//   Base b;
-	//   b.foo(1);
-	//   b.fooint();
-	//   b.fooovr();
-	//   b.fooovr(1);
-	//   b.fooovr('a');
-	// }
+					 void refs() {
+					   Base b;
+					   b.foo(1);
+					   b.fooint();
+					   b.fooovr();
+					   b.fooovr(1);
+					   b.fooovr('a');
+					 }
+					""" };
+
 	@Test
 	public void test_168020() {
 		getBindingFromASTName("foo(int i)", 3);
@@ -352,27 +397,32 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		getBindingFromASTName("fooovr('", 6);
 	}
 
-	//	class Base {
-	//  public:
-	//     void foo(int i);
-	//     int  foo2(int i);
-	//  };
-	//
-	//  void func(int k);
-	//  void func2(int i);
+	private static final String[] test_168054_data = new String[] { //
+			"""
+						class Base {
+					  public:
+					     void foo(int i);
+					     int  foo2(int i);
+					  };
 
-	// void Base::foo(int i) {
-	//   i=2;
-	// }
-	// int Base::foo2(int j) {
-	//   j=2;
-	// }
-	// void func(int k) {
-	//  k=2;
-	// }
-	// void func2(int l) {
-	//  l=2;
-	// }
+					  void func(int k);
+					  void func2(int i);
+					""", //
+			"""
+					 void Base::foo(int i) {
+					   i=2;
+					 }
+					 int Base::foo2(int j) {
+					   j=2;
+					 }
+					 void func(int k) {
+					  k=2;
+					 }
+					 void func2(int l) {
+					  l=2;
+					 }
+					""" };
+
 	@Test
 	public void test_168054() {
 		getBindingFromASTName("i=2", 1);
@@ -381,15 +431,20 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		getBindingFromASTName("l=2", 1);
 	}
 
-	// namespace X {}
+	private static final String[] test_176708_CCE_data = new String[] { //
+			"""
+					 namespace X {}
+					""", //
+			"""
+					 namespace Y {
+					    class Ambiguity {};
+					    enum Ambiguity {A1,A2,A3};
+					    void foo() {
+					       Ambiguity problem;
+					    }
+					 }
+					""" };
 
-	// namespace Y {
-	//    class Ambiguity {};
-	//    enum Ambiguity {A1,A2,A3};
-	//    void foo() {
-	//       Ambiguity problem;
-	//    }
-	// }
 	@Test
 	public void test_176708_CCE() throws Exception {
 		IBinding binding = getBindingFromASTName("Y {", 1);
@@ -400,9 +455,14 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		IBinding binding2 = adapted.getNamespaceScope().getBinding(name, true);
 	}
 
-	// namespace X {int i;}
+	private static final String[] test_176708_NPE_data = new String[] { //
+			"""
+					 namespace X {int i;}
+					""", //
+			"""
+					 int a= X::i;
+					""" };
 
-	// int a= X::i;
 	@Test
 	public void test_176708_NPE() throws Exception {
 		IBinding binding = getBindingFromASTName("i;", 1);
@@ -410,11 +470,16 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		IScope scope = binding.getScope();
 	}
 
-	//	template<class T, class U, class V>
-	//	class A {};
+	private static final String[] test_180784_data = new String[] { //
+			"""
+						template<class T, class U, class V>
+						class A {};
+					""", //
+			"""
+						template<>
+						class A<int, bool, double> {};
+					""" };
 
-	//	template<>
-	//	class A<int, bool, double> {};
 	@Test
 	public void test_180784() throws Exception {
 		IBinding b0 = getBindingFromASTName("A<int, bool, double> {};", 20);
@@ -432,20 +497,25 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		assertNotNull(map.getArgument(ps[2]));
 	}
 
-	//	class A{};
-	//
-	//	template<typename T>
-	//	T id (T t) {return t;}
-	//
-	//	template<>
-	//	A id (A a) {return a;}
-	//
-	//	int id(int x) {return x;}
+	private static final String[] test_180948_data = new String[] { //
+			"""
+						class A{};
 
-	//	void foo() {
-	//		id(*new A());
-	//		id(6);
-	//	}
+						template<typename T>
+						T id (T t) {return t;}
+
+						template<>
+						A id (A a) {return a;}
+
+						int id(int x) {return x;}
+					""", //
+			"""
+						void foo() {
+							id(*new A());
+							id(6);
+						}
+					""" };
+
 	@Test
 	public void test_180948() throws Exception {
 		// Main check occurs in BaseTestCase - that no ClassCastException
@@ -454,46 +524,61 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		IBinding b1 = getBindingFromASTName("id(6", 2);
 	}
 
-	// void func1(void);
+	private static final String[] test_181735_data = new String[] { //
+			"""
+					 void func1(void);
+					""", //
+			"""
+						int main(void) {
+					      void* v= func1;
+						}
+					""" };
 
-	//	int main(void) {
-	//      void* v= func1;
-	//	}
 	@Test
 	public void test_181735() throws DOMException {
 		IBinding b0 = getBindingFromASTName("func1;", 5);
 		assertTrue(b0 instanceof IFunction);
 	}
 
-	//	class B {
-	//  public:
-	//		class BB {
-	//		public:
-	//			int field;
-	//		};
-	//	};
-	//
-	//	class A : public B::BB {};
+	private static final String[] test_183843_data = new String[] { //
+			"""
+						class B {
+					  public:
+							class BB {
+							public:
+								int field;
+							};
+						};
 
-	//  void foo() {
-	//		A c;
-	//		c.field;//comment
-	//	}
+						class A : public B::BB {};
+					""", //
+			"""
+					  void foo() {
+							A c;
+							c.field;//comment
+						}
+					""" };
+
 	@Test
 	public void test_183843() throws DOMException {
 		IBinding b0 = getBindingFromASTName("field;//", 5);
 		assertTrue(b0 instanceof ICPPField);
 	}
 
-	// typedef struct {
-	//    int utm;
-	// } usertype;
-	// void func(usertype t);
+	private static final String[] testFuncWithTypedefForAnonymousStruct_190730_data = new String[] { //
+			"""
+					 typedef struct {
+					    int utm;
+					 } usertype;
+					 void func(usertype t);
+					""", //
+			"""
+					 void test() {
+					    usertype ut;
+					    func(ut);
+					 }
+					""" };
 
-	// void test() {
-	//    usertype ut;
-	//    func(ut);
-	// }
 	@Test
 	public void testFuncWithTypedefForAnonymousStruct_190730() throws Exception {
 		IBinding b0 = getBindingFromASTName("func(", 4);
@@ -507,15 +592,20 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		assertTrue(type instanceof ICPPClassType);
 	}
 
-	// typedef enum {
-	//    eItem
-	// } userEnum;
-	// void func(userEnum t);
+	private static final String[] testFuncWithTypedefForAnonymousEnum_190730_data = new String[] { //
+			"""
+					 typedef enum {
+					    eItem
+					 } userEnum;
+					 void func(userEnum t);
+					""", //
+			"""
+					 void test() {
+					    userEnum ut;
+					    func(ut);
+					 }
+					""" };
 
-	// void test() {
-	//    userEnum ut;
-	//    func(ut);
-	// }
 	@Test
 	public void testFuncWithTypedefForAnonymousEnum_190730() throws Exception {
 		IBinding b0 = getBindingFromASTName("func(", 4);
@@ -529,20 +619,25 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		assertTrue(type instanceof IEnumeration);
 	}
 
-	// // no header needed
+	private static final String[] testIsSameAnonymousType_193962_data = new String[] { //
+			"""
+					 // no header needed
+					""", //
+			"""
+					 typedef class {
+					    int member;
+					 } t_class;
+					 typedef struct {
+					    int member;
+					 } t_struct;
+					 typedef union {
+					    int member;
+					 } t_union;
+					 typedef enum {
+					    ei
+					 } t_enum;
+					""" };
 
-	// typedef class {
-	//    int member;
-	// } t_class;
-	// typedef struct {
-	//    int member;
-	// } t_struct;
-	// typedef union {
-	//    int member;
-	// } t_union;
-	// typedef enum {
-	//    ei
-	// } t_enum;
 	@Test
 	public void testIsSameAnonymousType_193962() throws DOMException {
 		// class
@@ -606,22 +701,27 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		assertTrue(tIndex.isSameType(tAST));
 	}
 
-	// // no header needed
+	private static final String[] testIsSameNestedAnonymousType_193962_data = new String[] { //
+			"""
+					 // no header needed
+					""", //
+			"""
+					 namespace ns {
+					 typedef class {
+					    int member;
+					 } t_class;
+					 typedef struct {
+					    int member;
+					 } t_struct;
+					 typedef union {
+					    int member;
+					 } t_union;
+					 typedef enum {
+					    ei
+					 } t_enum;
+					 };
+					""" };
 
-	// namespace ns {
-	// typedef class {
-	//    int member;
-	// } t_class;
-	// typedef struct {
-	//    int member;
-	// } t_struct;
-	// typedef union {
-	//    int member;
-	// } t_union;
-	// typedef enum {
-	//    ei
-	// } t_enum;
-	// };
 	@Test
 	public void testIsSameNestedAnonymousType_193962() throws DOMException {
 		// class
@@ -685,22 +785,27 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		assertTrue(tIndex.isSameType(tAST));
 	}
 
-	//	namespace FOO {
-	//		namespace BAR {
-	//		    class Bar;
-	//		}
-	//		class Foo {
-	//			BAR::Bar * Test(BAR::Bar * bar);
-	//		};
-	//	}
+	private static final String[] testAdvanceUsingDeclaration_217102_data = new String[] { //
+			"""
+						namespace FOO {
+							namespace BAR {
+							    class Bar;
+							}
+							class Foo {
+								BAR::Bar * Test(BAR::Bar * bar);
+							};
+						}
+					""", //
+			"""
+						namespace FOO {
+						    using BAR::Bar;
 
-	//	namespace FOO {
-	//	    using BAR::Bar;
-	//
-	//	    Bar* Foo::Test(Bar* pBar) {
-	//	       return pBar;
-	//	    }
-	//	}
+						    Bar* Foo::Test(Bar* pBar) {
+						       return pBar;
+						    }
+						}
+					""" };
+
 	@Test
 	public void testAdvanceUsingDeclaration_217102() throws Exception {
 		IBinding cl = getBindingFromASTName("Bar* Foo", 3);
@@ -715,16 +820,21 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		assertEquals("BAR", cl.getScope().getScopeName().toString());
 	}
 
-	// struct outer {
-	//    union {
-	//       int var1;
-	//    };
-	// };
+	private static final String[] testAnonymousUnion_216791_data = new String[] { //
+			"""
+					 struct outer {
+					    union {
+					       int var1;
+					    };
+					 };
+					""", //
+			"""
+					 void test() {
+					    struct outer x;
+					    x.var1=1;
+					 }
+					""" };
 
-	// void test() {
-	//    struct outer x;
-	//    x.var1=1;
-	// }
 	@Test
 	public void testAnonymousUnion_216791() throws DOMException {
 		// struct
@@ -736,20 +846,25 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		assertEquals("outer", outer.getScopeName().toString());
 	}
 
-	// union outer {
-	//    struct {
-	//       int var1;
-	//    };
-	//    struct {
-	//       int var2;
-	//    } hide;
-	// };
+	private static final String[] testAnonymousStruct_216791_data = new String[] { //
+			"""
+					 union outer {
+					    struct {
+					       int var1;
+					    };
+					    struct {
+					       int var2;
+					    } hide;
+					 };
+					""", //
+			"""
+					 void test() {
+					    union outer x;
+					    x.var1=1;
+					    x.var2= 2; // must be a problem
+					 }
+					""" };
 
-	// void test() {
-	//    union outer x;
-	//    x.var1=1;
-	//    x.var2= 2; // must be a problem
-	// }
 	@Test
 	public void testAnonymousStruct_216791() throws DOMException {
 		// struct
@@ -763,14 +878,19 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		getProblemFromASTName("var2=", 4);
 	}
 
-	// namespace ns {
-	// int v;
-	// };
-	// using namespace ns;
+	private static final String[] testUsingDirective_216527_data = new String[] { //
+			"""
+					 namespace ns {
+					 int v;
+					 };
+					 using namespace ns;
+					""", //
+			"""
+					 void test() {
+					    v=1;
+					 }
+					""" };
 
-	// void test() {
-	//    v=1;
-	// }
 	@Test
 	public void testUsingDirective_216527() throws Exception {
 		IBinding b = getBindingFromASTName("v=", 1);
@@ -781,20 +901,25 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		assertEquals("ns", scope.getScopeName().toString());
 	}
 
-	// namespace NSA {
-	// int a;
-	// }
-	// namespace NSB {
-	// int b;
-	// }
-	// namespace NSAB {
-	//    using namespace NSA;
-	//    using namespace NSB;
-	// }
+	private static final String[] testNamespaceComposition_200673_data = new String[] { //
+			"""
+					 namespace NSA {
+					 int a;
+					 }
+					 namespace NSB {
+					 int b;
+					 }
+					 namespace NSAB {
+					    using namespace NSA;
+					    using namespace NSB;
+					 }
+					""", //
+			"""
+					 void f() {
+					   NSAB::a= NSAB::b;
+					 }
+					""" };
 
-	// void f() {
-	//   NSAB::a= NSAB::b;
-	// }
 	@Test
 	public void testNamespaceComposition_200673() throws Exception {
 		IBinding a = getBindingFromASTName("a=", 1);
@@ -812,20 +937,30 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		assertEquals("NSB", scope.getScopeName().toString());
 	}
 
-	// namespace N { namespace M {}}
+	private static final String[] testEndlessLoopWithUsingDeclaration_209813_data = new String[] { //
+			"""
+					 namespace N { namespace M {}}
+					""", //
+			"""
+					 namespace N {using namespace N::M;}
+					 using namespace N;
+					 void test() {x;}
+					""" };
 
-	// namespace N {using namespace N::M;}
-	// using namespace N;
-	// void test() {x;}
 	@Test
 	public void testEndlessLoopWithUsingDeclaration_209813() throws DOMException {
 		getProblemFromASTName("x;", 1);
 	}
 
-	// class MyClass {};
+	private static final String[] testClassRedeclarationAfterReference_229571_data = new String[] { //
+			"""
+					 class MyClass {};
+					""", //
+			"""
+					 void test(MyClass* ptr);
+					 class MyClass;
+					""" };
 
-	// void test(MyClass* ptr);
-	// class MyClass;
 	@Test
 	public void testClassRedeclarationAfterReference_229571() throws Exception {
 		IBinding cl = getBindingFromASTName("MyClass;", 7);
@@ -837,32 +972,37 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		assertSameType(type, (IType) cl);
 	}
 
-	// class A {
-	// public:
-	//    void foo() const volatile;
-	//    void foo() volatile;
-	//    void foo() const;
-	//    void foo();
-	//    void bar() const volatile;
-	//    void bar() volatile;
-	//    void bar() const;
-	//    void bar();
-	// };
+	private static final String[] testMemberFunctionDisambiguationByCVness_238409_data = new String[] { //
+			"""
+					 class A {
+					 public:
+					    void foo() const volatile;
+					    void foo() volatile;
+					    void foo() const;
+					    void foo();
+					    void bar() const volatile;
+					    void bar() volatile;
+					    void bar() const;
+					    void bar();
+					 };
+					""", //
+			"""
+					 void A::foo() const volatile { bar();/*1*/ }
+					 void A::foo() volatile       { bar();/*2*/ }
+					 void A::foo() const          { bar();/*3*/ }
+					 void A::foo()                { bar();/*4*/ }
+					 void test() {
+					   A a;
+					   const A ca;
+					   volatile A va;
+					   const volatile A cva;
+					   cva.bar();/*5*/
+					   va.bar();/*6*/
+					   ca.bar();/*7*/
+					   a.bar();/*8*/
+					 }
+					""" };
 
-	// void A::foo() const volatile { bar();/*1*/ }
-	// void A::foo() volatile       { bar();/*2*/ }
-	// void A::foo() const          { bar();/*3*/ }
-	// void A::foo()                { bar();/*4*/ }
-	// void test() {
-	//   A a;
-	//   const A ca;
-	//   volatile A va;
-	//   const volatile A cva;
-	//   cva.bar();/*5*/
-	//   va.bar();/*6*/
-	//   ca.bar();/*7*/
-	//   a.bar();/*8*/
-	// }
 	@Test
 	public void testMemberFunctionDisambiguationByCVness_238409() throws Exception {
 		ICPPMethod bar_cv = getBindingFromASTName("bar();/*1*/", 3, ICPPMethod.class);
@@ -902,17 +1042,22 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		assertTrue(!bar_ft.isVolatile());
 	}
 
-	//	typedef char t[12];
-	//	void test1(char *);
-	//	void test2(char []);
-	//	void test3(t);
+	private static final String[] testAdjustmentOfParameterTypes_239975_data = new String[] { //
+			"""
+						typedef char t[12];
+						void test1(char *);
+						void test2(char []);
+						void test3(t);
+					""", //
+			"""
+						void xx() {
+						   char* x= 0;
+						   test1(x);
+						   test2(x); // problem binding here
+						   test3(x); // problem binding here
+						}
+					""" };
 
-	//	void xx() {
-	//	   char* x= 0;
-	//	   test1(x);
-	//	   test2(x); // problem binding here
-	//	   test3(x); // problem binding here
-	//	}
 	@Test
 	public void testAdjustmentOfParameterTypes_239975() throws Exception {
 		getBindingFromASTName("test1(x)", 5, ICPPFunction.class);
@@ -920,70 +1065,75 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		getBindingFromASTName("test3(x)", 5, ICPPFunction.class);
 	}
 
-	// class A {
-	//    A();
-	//    void l();
-	//    void e;
-	//    class M {};
-	// };
-	// class B {
-	//    B();
-	//    void m();
-	//    void f;
-	//    class N {};
-	// };
-	// class C : B {
-	//    C();
-	//    void n();
-	//    int g;
-	//    class O {};
-	// };
-	// template<typename T> class CT : B {
-	//    CT();
-	//    void n();
-	//    T g;
-	//    class O {};
-	// };
-	// template<> class CT<char> : A {
-	//    CT(); CT(int);
-	//    void o();
-	//    int h;
-	//    class P {};
-	// };
-	// template<typename S> class Container {
-	//    class C : B {
-	//       C();
-	//       void n();
-	//       int g;
-	//       class O {};
-	//    };
-	//    template<typename T> class CT : B {
-	//       CT();
-	//       void n();
-	//       T g;
-	//       class O {};
-	//    };
-	// };
-	//	template<> class Container<char>::C : A {
-	//		C(); C(int);
-	//		void o();
-	//		int h;
-	//		class P {};
-	//	};
-	//	template<> template<typename T> class Container<char>::CT : A {
-	//		CT(); CT(int);
-	//		void o();
-	//		int h;
-	//		class P {};
-	//	};
+	private static final String[] testClassTypes_98171_data = new String[] { //
+			"""
+					 class A {
+					    A();
+					    void l();
+					    void e;
+					    class M {};
+					 };
+					 class B {
+					    B();
+					    void m();
+					    void f;
+					    class N {};
+					 };
+					 class C : B {
+					    C();
+					    void n();
+					    int g;
+					    class O {};
+					 };
+					 template<typename T> class CT : B {
+					    CT();
+					    void n();
+					    T g;
+					    class O {};
+					 };
+					 template<> class CT<char> : A {
+					    CT(); CT(int);
+					    void o();
+					    int h;
+					    class P {};
+					 };
+					 template<typename S> class Container {
+					    class C : B {
+					       C();
+					       void n();
+					       int g;
+					       class O {};
+					    };
+					    template<typename T> class CT : B {
+					       CT();
+					       void n();
+					       T g;
+					       class O {};
+					    };
+					 };
+						template<> class Container<char>::C : A {
+							C(); C(int);
+							void o();
+							int h;
+							class P {};
+						};
+						template<> template<typename T> class Container<char>::CT : A {
+							CT(); CT(int);
+							void o();
+							int h;
+							class P {};
+						};
+					""", //
+			"""
+					 C c;
+					 CT<int> ct;
+					 CT<char> ctinst;
+					 Container<int>::C spec;
+					 Container<int>::CT<int> spect;
+					 Container<char>::C espec;
+					 Container<char>::CT<int> espect;
+					""" };
 
-	// C c;
-	// CT<int> ct;
-	// CT<char> ctinst;
-	// Container<int>::C spec;
-	// Container<int>::CT<int> spect;
-	// Container<char>::C espec;
-	// Container<char>::CT<int> espect;
 	@Test
 	public void testClassTypes_98171() throws Exception {
 		// regular class
@@ -1090,46 +1240,61 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		assertBindings(new String[] { "P" }, ct.getNestedClasses());
 	}
 
-	//	void func(const int* x) {}
+	private static final String[] testOverloadedFunctionFromIndex_256240_data = new String[] { //
+			"""
+						void func(const int* x) {}
+					""", //
+			"""
+						void func(int* p) {
+					      const int* q = p;
+							func(q);
+						}
+					""" };
 
-	//	void func(int* p) {
-	//      const int* q = p;
-	//		func(q);
-	//	}
 	@Test
 	public void testOverloadedFunctionFromIndex_256240() throws Exception {
 		getBindingFromASTName("func(q", 4, ICPPFunction.class);
 	}
 
-	//	class A {
-	//	  class B;
-	//	};
-	//	class A::B {
-	//	  void m();
-	//	};
+	private static final String[] testNestedClasses_259683_data = new String[] { //
+			"""
+						class A {
+						  class B;
+						};
+						class A::B {
+						  void m();
+						};
+					""", //
+			"""
+						void A::B::m() {}
+					""" };
 
-	//	void A::B::m() {}
 	@Test
 	public void testNestedClasses_259683() throws Exception {
 		getBindingFromASTName("A::B::m", 7, ICPPMethod.class);
 	}
 
-	//	namespace ns {
-	//		struct S {
-	//			int a;
-	//		};
-	//	}
-	//	class A {
-	//		public:
-	//			template<typename T> operator T*(){return 0;};
-	//	};
+	private static final String[] testLookupScopeForConversionNames_267221_data = new String[] { //
+			"""
+						namespace ns {
+							struct S {
+								int a;
+							};
+						}
+						class A {
+							public:
+								template<typename T> operator T*(){return 0;};
+						};
+					""", //
+			"""
+						namespace ns {
+							void bla() {
+								A a;
+								a.operator S *();
+							}
+						}
+					""" };
 
-	//	namespace ns {
-	//		void bla() {
-	//			A a;
-	//			a.operator S *();
-	//		}
-	//	}
 	@Test
 	public void testLookupScopeForConversionNames_267221() throws Exception {
 		getBindingFromASTName("operator S *", 12, ICPPMethod.class);
@@ -1168,37 +1333,47 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		return buf.toString();
 	}
 
-	//	class Derived;
-	//  class X {
-	//     Derived* d;
-	//  };
-	//  class Base {};
-	//  void useBase(Base* b);
+	private static final String[] testLateDefinitionOfInheritance_292749_data = new String[] { //
+			"""
+						class Derived;
+					  class X {
+					     Derived* d;
+					  };
+					  class Base {};
+					  void useBase(Base* b);
+					""", //
+			"""
+					  class Derived : Base {};
+						void test() {
+					      X x;
+					      useBase(x.d);
+						}
+					""" };
 
-	//  class Derived : Base {};
-	//	void test() {
-	//      X x;
-	//      useBase(x.d);
-	//	}
 	@Test
 	public void testLateDefinitionOfInheritance_292749() throws Exception {
 		getBindingFromFirstIdentifier("useBase(x.d)", ICPPFunction.class);
 	}
 
-	// namespace one {
-	//   void fx();
-	//   void fx(int);
-	//   void fx(int, int);
-	// }
-	// namespace two {
-	//   using one::fx;
-	// }
+	private static final String[] testUsingDeclaration_300019_data = new String[] { //
+			"""
+					 namespace one {
+					   void fx();
+					   void fx(int);
+					   void fx(int, int);
+					 }
+					 namespace two {
+					   using one::fx;
+					 }
+					""", //
+			"""
+					 void test() {
+					    two::fx();
+					    two::fx(1);
+					    two::fx(1,1);
+					 }
+					""" };
 
-	// void test() {
-	//    two::fx();
-	//    two::fx(1);
-	//    two::fx(1,1);
-	// }
 	@Test
 	public void testUsingDeclaration_300019() throws Exception {
 		getBindingFromASTName("fx();", 2, ICPPFunction.class);
@@ -1206,31 +1381,41 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		getBindingFromASTName("fx(1,1);", 2, ICPPFunction.class);
 	}
 
-	//	struct YetAnotherTest {
-	//	  void test();
-	//	  friend class InnerClass3;
-	//	  class InnerClass3 {
-	//	    void f() {
-	//	      member=0;
-	//	    }
-	//	    int member;
-	//	  };
-	//	  InnerClass3 arr[32];
-	//	};
+	private static final String[] testElaboratedTypeSpecifier_303739_data = new String[] { //
+			"""
+						struct YetAnotherTest {
+						  void test();
+						  friend class InnerClass3;
+						  class InnerClass3 {
+						    void f() {
+						      member=0;
+						    }
+						    int member;
+						  };
+						  InnerClass3 arr[32];
+						};
+					""", //
+			"""
+						void YetAnotherTest::test() {
+						  arr[0].member=0;
+						}
+					""" };
 
-	//	void YetAnotherTest::test() {
-	//	  arr[0].member=0;
-	//	}
 	@Test
 	public void testElaboratedTypeSpecifier_303739() throws Exception {
 		getBindingFromASTName("member=0", -2, ICPPField.class);
 	}
 
-	//	typedef int xxx::* MBR_PTR;
+	private static final String[] testProblemInIndexBinding_317146_data = new String[] { //
+			"""
+						typedef int xxx::* MBR_PTR;
+					""", //
+			"""
+						void test() {
+							MBR_PTR x;
+						}
+					""" };
 
-	//	void test() {
-	//		MBR_PTR x;
-	//	}
 	@Test
 	public void testProblemInIndexBinding_317146() throws Exception {
 		ITypedef td = getBindingFromASTName("MBR_PTR", 0, ITypedef.class);
@@ -1239,75 +1424,85 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		assertInstance(t, ISemanticProblem.class);
 	}
 
-	//	void f255(
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int);
-	//	void f256(
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
-	//     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int);
+	private static final String[] testFunctionsWithManyParameters_319186_data = new String[] { //
+			"""
+						void f255(
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int);
+						void f256(
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,
+					     int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int);
+					""", //
+			"""
+						void test() {
+					     f255(
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
+					     f256(
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+					          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
+						}
+					""" };
 
-	//	void test() {
-	//     f255(
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
-	//     f256(
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-	//          0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
-	//	}
 	@Test
 	public void testFunctionsWithManyParameters_319186() throws Exception {
 		getBindingFromASTName("f255", 0);
 		getBindingFromASTName("f256", 0);
 	}
 
-	// void f(char16_t x);
-	// void f(char32_t x);
+	private static final String[] testChar16_319186_data = new String[] { //
+			"""
+					 void f(char16_t x);
+					 void f(char32_t x);
+					""", //
+			"""
+					 	void test() {
+					     char16_t c16;
+					     char32_t c32;
+					     f(c16); f(c32);
+					 }
+					""" };
 
-	// 	void test() {
-	//     char16_t c16;
-	//     char32_t c32;
-	//     f(c16); f(c32);
-	// }
 	@Test
 	public void testChar16_319186() throws Exception {
 		IFunction f = getBindingFromASTName("f(c16)", 1);
@@ -1317,21 +1512,26 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		assertEquals("char32_t", ASTTypeUtil.getType(f.getType().getParameterTypes()[0]));
 	}
 
-	//	namespace ns {
-	//		extern int* var;
-	//		void fun();
-	//		typedef int Type;
-	//	}
-	//	using ns::var;
-	//	using ns::fun;
-	//	using ns::Type;
+	private static final String[] test_326778_data = new String[] { //
+			"""
+						namespace ns {
+							extern int* var;
+							void fun();
+							typedef int Type;
+						}
+						using ns::var;
+						using ns::fun;
+						using ns::Type;
+					""", //
+			"""
+						using namespace ::ns;
+						void sabel() {
+						  var = 0;
+						  fun();
+						  Type x;
+						}
+					""" };
 
-	//	using namespace ::ns;
-	//	void sabel() {
-	//	  var = 0;
-	//	  fun();
-	//	  Type x;
-	//	}
 	@Test
 	public void test_326778() throws Exception {
 		IVariable v = getBindingFromASTName("var", 0);
@@ -1339,22 +1539,27 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		ITypedef t = getBindingFromASTName("Type", 0);
 	}
 
-	//	struct base {
-	//	  virtual void operator+(base const &) {}
-	//	  virtual void operator-(base const &) {}
-	//	};
+	private static final String[] test_356982_data = new String[] { //
+			"""
+						struct base {
+						  virtual void operator+(base const &) {}
+						  virtual void operator-(base const &) {}
+						};
+					""", //
+			"""
+						struct inter : public base {
+						  virtual void operator+(base const &) {}
+						};
+						struct sub : public inter {
+						  void doSomething() {
+						    base *left, *right;
 
-	//	struct inter : public base {
-	//	  virtual void operator+(base const &) {}
-	//	};
-	//	struct sub : public inter {
-	//	  void doSomething() {
-	//	    base *left, *right;
-	//
-	//	    *left + *right;
-	//	    *left - *right;
-	//	  }
-	//	};
+						    *left + *right;
+						    *left - *right;
+						  }
+						};
+					""" };
+
 	@Test
 	public void test_356982() throws Exception {
 		IASTName name = findName("+ ", 1);
@@ -1366,54 +1571,69 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		assertEquals("base", name.resolveBinding().getOwner().getName());
 	}
 
-	//	class A {};
+	private static final String[] test_457503_data = new String[] { //
+			"""
+						class A {};
+					""", //
+			"""
+						void waldo(A p) {}
 
-	//	void waldo(A p) {}
-	//
-	//	namespace ns {
-	//
-	//	void waldo() {}
-	//
-	//	void test(A a) {
-	//	  waldo(a);
-	//	}
-	//
-	//	}
+						namespace ns {
+
+						void waldo() {}
+
+						void test(A a) {
+						  waldo(a);
+						}
+
+						}
+					""" };
+
 	@Test
 	public void test_457503() throws Exception {
 		checkBindings();
 	}
 
-	//	class A {
-	//	  class B;
-	//	};
+	private static final String[] testInvalidOwner_412766_data = new String[] { //
+			"""
+						class A {
+						  class B;
+						};
+					""", //
+			"""
+						class D : public A {};
+						class D::B {};
+					""" };
 
-	//	class D : public A {};
-	//	class D::B {};
 	@Test
 	public void testInvalidOwner_412766() throws Exception {
 		getProblemFromFirstIdentifier("B {}");
 	}
 
-	//	template <class T>
-	//	struct A {
-	//	};
-	//
-	//	template <class U>
-	//	struct B : public A<typename U::t> {
-	//	};
-	//
-	//	template <typename T>
-	//	struct C {
-	//	  typedef T t;
-	//	  void waldo(A<t>* p);
-	//	};
+	private static final String[] testTemplateArgumentResolution_450888_data = new String[] { //
+			"""
+						template <class T>
+						struct A {
+						};
 
-	//	struct E {
-	//	  void test() {
-	//	    waldo(new B<E>());
-	//	  }
-	//	};
+						template <class U>
+						struct B : public A<typename U::t> {
+						};
+
+						template <typename T>
+						struct C {
+						  typedef T t;
+						  void waldo(A<t>* p);
+						};
+					""", //
+			"""
+						struct E {
+						  void test() {
+						    waldo(new B<E>());
+						  }
+						};
+					""" };
+
 	@Test
 	public void testTemplateArgumentResolution_450888() throws Exception {
 		getProblemFromFirstIdentifier("waldo"); // waldo is unresolved because E doesn't extend C.
@@ -1429,65 +1649,80 @@ public abstract class IndexCPPBindingResolutionBugsTest extends IndexBindingReso
 		checkBindings(ast);
 	}
 
-	// struct MyClass {
-	//   MyClass();
-	//   struct MyInnerClass;
-	// };
+	private static final String[] testIssue_254_data = new String[] { //
+			"""
+					 struct MyClass {
+					   MyClass();
+					   struct MyInnerClass;
+					 };
+					""", //
+			"""
+					 struct MyClass::MyInnerClass {
+					 	MyInnerClass(bool a, bool b) {
+					 	}
+					 };
 
-	// struct MyClass::MyInnerClass {
-	// 	MyInnerClass(bool a, bool b) {
-	// 	}
-	// };
-	//
-	// MyClass::MyClass() {
-	// 	new MyInnerClass(true, true);
-	// }
+					 MyClass::MyClass() {
+					 	new MyInnerClass(true, true);
+					 }
+					""" };
+
 	@Test
 	public void testIssue_254() throws Exception {
 		checkBindings();
 	}
 
-	// // no header needed
+	private static final String[] testStructNameIntroducedInNamespace_data = new String[] { //
+			"""
+					 // no header needed
+					""", //
+			"""
+						void introducing_in_global_ns(struct struct_in_global_ns *arg) {}
 
-	//	void introducing_in_global_ns(struct struct_in_global_ns *arg) {}
-	//
-	//	class UsingStructFromGlobalNamespace {
-	//		struct_in_global_ns *p;
-	//	};
-	//
-	//	UsingStructFromGlobalNamespace usingStructFromGlobalNs;
-	//
-	//	namespace named {
-	//	void introducing_in_named_ns(struct struct_in_named_ns *arg) {}
-	//	}
-	//
-	//	class UsingStructFromNamespaceNs {
-	//		named::struct_in_named_ns *p;
-	//	};
-	//
-	//	UsingStructFromNamespaceNs usingStructFromNamespaceNs;
-	//
-	//	namespace {
-	//	void introducing_in_anonymous_ns(struct struct_in_anonymous_ns *arg) {}
-	//	}
-	//
-	//	class UsingStructFromAnonymousNs {
-	//		struct_in_anonymous_ns *p;
-	//	};
-	//
-	//	UsingStructFromAnonymousNs usingStructFromAnonymousNs;
+						class UsingStructFromGlobalNamespace {
+							struct_in_global_ns *p;
+						};
+
+						UsingStructFromGlobalNamespace usingStructFromGlobalNs;
+
+						namespace named {
+						void introducing_in_named_ns(struct struct_in_named_ns *arg) {}
+						}
+
+						class UsingStructFromNamespaceNs {
+							named::struct_in_named_ns *p;
+						};
+
+						UsingStructFromNamespaceNs usingStructFromNamespaceNs;
+
+						namespace {
+						void introducing_in_anonymous_ns(struct struct_in_anonymous_ns *arg) {}
+						}
+
+						class UsingStructFromAnonymousNs {
+							struct_in_anonymous_ns *p;
+						};
+
+						UsingStructFromAnonymousNs usingStructFromAnonymousNs;
+					""" };
+
 	@Test
 	public void testStructNameIntroducedInNamespace() throws Exception {
 		checkBindings();
 	}
 
-	// constexpr int getNum(int) { return 3; }
-	// constexpr int getNum(long) { return 6; }
+	private static final String[] testFuncDefnFromIndex_data = new String[] { //
+			"""
+					 constexpr int getNum(int) { return 3; }
+					 constexpr int getNum(long) { return 6; }
+					""", //
+			"""
+					 constexpr int getNum(int);
+					 constexpr int getNum(long);
+					 constexpr int v3 = getNum((int)0);
+					 constexpr int v6 = getNum((long)0);
+					""" };
 
-	// constexpr int getNum(int);
-	// constexpr int getNum(long);
-	// constexpr int v3 = getNum((int)0);
-	// constexpr int v6 = getNum((long)0);
 	@Test
 	public void testFuncDefnFromIndex() throws Exception {
 		ICPPVariable v3 = getBindingFromASTName("v3 ", 2, ICPPVariable.class);

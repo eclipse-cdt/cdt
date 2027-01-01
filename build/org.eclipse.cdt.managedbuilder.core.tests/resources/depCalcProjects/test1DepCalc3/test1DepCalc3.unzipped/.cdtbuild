@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?fileVersion 3.0.0?>
+
+<ManagedProjectBuildInfo>
+<project id="test1DepCalc3.depcalc3.managedbuild.target.gnu.exe.1237657002" name="DependencyCalculator3 Tester" projectType="depcalc3.managedbuild.target.gnu.exe">
+<configuration id="depcalc3.managedbuild.config.gnu.exe.debug.1372254083" name="Debug" description="" parent="depcalc3.managedbuild.config.gnu.exe.debug" artifactName="test1DepCalc3">
+<toolChain superClass="test.dependency.calculator.3" id="test.dependency.calculator.3.38350980" name="GCC using DependencyCalculator3">
+<tool superClass="cdt.managedbuild.tool.gnu.c.compiler.exe.debug" id="cdt.managedbuild.tool.gnu.c.compiler.exe.debug.180767726" name="GCC C Compiler"/>
+<tool superClass="cdt.managedbuild.tool.gnu.cpp.compiler.exe.debug" id="cdt.managedbuild.tool.gnu.cpp.compiler.exe.debug.1766722034" name="GCC C++ Compiler"/>
+<tool superClass="cdt.managedbuild.tool.gnu.c.linker.exe.debug" id="cdt.managedbuild.tool.gnu.c.linker.exe.debug.2064004636" name="GCC C Linker"/>
+<tool superClass="cdt.managedbuild.tool.gnu.cpp.linker.exe.debug" id="cdt.managedbuild.tool.gnu.cpp.linker.exe.debug.2101714188" name="GCC C++ Linker"/>
+<tool superClass="cdt.managedbuild.tool.gnu.assembler.exe.debug" id="cdt.managedbuild.tool.gnu.assembler.exe.debug.1308689304" name="GCC Assembler"/>
+<tool superClass="depcalc3.managedbuild.tool.gnu.c.compiler" id="depcalc3.managedbuild.tool.gnu.c.compiler.793432335" name="GCC C Compiler">
+<option superClass="gnu.c.compiler.option.include.paths" id="gnu.c.compiler.option.include.paths.1252179227" valueType="includePath">
+<listOptionValue value="../Headers" builtIn="false"/>
+<listOptionValue value="../Sources/sub\ sources" builtIn="false"/>
+</option>
+</tool>
+<tool superClass="depcalc3.managedbuild.tool.gnu.cpp.compiler" id="depcalc3.managedbuild.tool.gnu.cpp.compiler.1468851386" name="GCC C++ Compiler"/>
+<macros/>
+</toolChain>
+<resourceConfiguration id="depcalc3.managedbuild.config.gnu.exe.debug.1372254083.113448520" name="func 3.c" exclude="false" resourcePath="/test1DepCalc3/Sources/sub sources/func 3.c" toolsToInvoke="depcalc3.managedbuild.tool.gnu.c.compiler.793432335./test1DepCalc3/Sources/sub sources/func 3.c;cdt.managedbuild.tool.gnu.c.compiler.exe.debug.180767726./test1DepCalc3/Sources/sub sources/func 3.c" rcbsApplicability="disable">
+<tool superClass="depcalc3.managedbuild.tool.gnu.c.compiler.793432335" id="depcalc3.managedbuild.tool.gnu.c.compiler.793432335./test1DepCalc3/Sources/sub sources/func 3.c" name="GCC C Compiler">
+<option superClass="gnu.c.compiler.option.preprocessor.def.symbols" id="gnu.c.compiler.option.preprocessor.def.symbols.1285544070" valueType="definedSymbols">
+<listOptionValue value="FUN3" builtIn="false"/>
+</option>
+</tool>
+<tool superClass="cdt.managedbuild.tool.gnu.c.compiler.exe.debug.180767726" id="cdt.managedbuild.tool.gnu.c.compiler.exe.debug.180767726./test1DepCalc3/Sources/sub sources/func 3.c" name="GCC C Compiler"/>
+</resourceConfiguration>
+</configuration>
+</project>
+</ManagedProjectBuildInfo>

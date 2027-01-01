@@ -363,18 +363,23 @@ public class IndexBugsTests extends BaseTestCase {
 		return clazz.cast(o);
 	}
 
-	// class A {
-	// public:
-	//   void one() {}
-	//   void two() {}
-	// };
+	private static final String[] test154563_data = new String[] { //
+			"""
+					 class A {
+					 public:
+					   void one() {}
+					   void two() {}
+					 };
+					""", //
+			"""
+					 class A {
+					 public:
+					   void three() {}
+					   void four() {}
+					   void five() {}
+					 };
+					""" };
 
-	// class A {
-	// public:
-	//   void three() {}
-	//   void four() {}
-	//   void five() {}
-	// };
 	public void test154563() throws Exception {
 		// Because of fix for http://bugs.eclipse.org/193779 this test case passes.
 		// However http://bugs.eclipse.org/154563 remains to be fixed.
@@ -441,7 +446,10 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// enum {e20070206};
+	private static final String test156671_data = """
+			 enum {e20070206};
+			""";
+
 	public void test156671() throws Exception {
 		waitForIndexer();
 		String content = getContentsForTest(1)[0];
@@ -534,12 +542,15 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	//  namespace ns162011 {
-	//    class Class162011 {
-	//      friend void function162011(Class162011);
-	//    };
-	//    void function162011(Class162011 x){};
-	//  }
+	private static final String test162011_data = """
+			  namespace ns162011 {
+			    class Class162011 {
+			      friend void function162011(Class162011);
+			    };
+			    void function162011(Class162011 x){};
+			  }
+			""";
+
 	public void test162011() throws Exception {
 		String content = getContentsForTest(1)[0];
 		String fileName = "bug162011.cpp";
@@ -631,9 +642,12 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// #define macro164500 1
-	// #undef macro164500
-	// #define macro164500 2
+	private static final String test164500_data = """
+			 #define macro164500 1
+			 #undef macro164500
+			 #define macro164500 2
+			""";
+
 	public void test164500() throws Exception {
 		waitForIndexer();
 		String content = getContentsForTest(1)[0];
@@ -658,14 +672,20 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// // header.h
-	// class E {};
+	private static final String[] test171834_data = new String[] { //
+			"""
+					 // header.h
+					 class E {};
+					""", //
+			"""
+					 #include "header.h"
+					 E var;
+					""", //
+			"""
+					 // header.h
+					 enum E {A,B,C};
+					""" };
 
-	// #include "header.h"
-	// E var;
-
-	// // header.h
-	// enum E {A,B,C};
 	public void test171834() throws Exception {
 		CModelListener.sSuppressUpdateOfLastRecentlyUsed = false;
 		waitForIndexer();
@@ -710,9 +730,12 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// typedef struct S20070201 {
-	//    int a;
-	// } S20070201;
+	private static final String test172454_1_data = """
+			 typedef struct S20070201 {
+			    int a;
+			 } S20070201;
+			""";
+
 	public void test172454_1() throws Exception {
 		waitForIndexer();
 		String content = getContentsForTest(1)[0];
@@ -744,9 +767,12 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// typedef struct S20070201 {
-	//    int a;
-	// } S20070201;
+	private static final String test172454_2_data = """
+			 typedef struct S20070201 {
+			    int a;
+			 } S20070201;
+			""";
+
 	public void test172454_2() throws Exception {
 		waitForIndexer();
 		String content = getContentsForTest(1)[0];
@@ -781,7 +807,10 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// typedef int T20070213;
+	private static final String test173997_data = """
+			 typedef int T20070213;
+			""";
+
 	public void test173997() throws Exception {
 		waitForIndexer();
 		String content = getContentsForTest(1)[0];
@@ -831,13 +860,18 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// class A {};
-	// class B {};
-	// A var;
+	private static final String[] test173997_2_data = new String[] { //
+			"""
+					 class A {};
+					 class B {};
+					 A var;
+					""", //
+			"""
+					 class A {};
+					 class B {};
+					 B var;
+					""" };
 
-	// class A {};
-	// class B {};
-	// B var;
 	public void test173997_2() throws Exception {
 		String[] content = getContentsForTest(2);
 
@@ -872,19 +906,25 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	//  // header.h
-	//	template <class T1> class Test {};
-	//	template <class T2> void f() {}
+	private static final String[] test253080_data = new String[] { //
+			"""
+					  // header.h
+						template <class T1> class Test {};
+						template <class T2> void f() {}
+					""", //
+			"""
+					  #include "header.h"
+						struct A {};
+						Test<A> a;
+					  void func() {
+					    f<A>();
+					  }
+					""", //
+			"""
+						template <class U1> class Test;
+						template <class U2> void f();
+					""" };
 
-	//  #include "header.h"
-	//	struct A {};
-	//	Test<A> a;
-	//  void func() {
-	//    f<A>();
-	//  }
-
-	//	template <class U1> class Test;
-	//	template <class U2> void f();
 	public void test253080() throws Exception {
 		waitForIndexer();
 
@@ -906,25 +946,32 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	//	// test1.h
-	//	template<class U> struct A {
-	//	  typedef U value_type;
-	//	};
+	private static final String[] test257818_1_data = new String[] { //
+			"""
+						// test1.h
+						template<class U> struct A {
+						  typedef U value_type;
+						};
+					""", //
+			"""
+						// test2.h
+						#include "test1.h"
+						template<class T> struct B {
+						  typedef A<T> container_type;
+						  typedef typename container_type::value_type value_type;
+						};
+					""", //
+			"""
+						#include "test1.h"
+					""", //
+			"""
+						#include "test2.h"
+						void f(int x);
+						void test(B<int>::value_type x) {
+						  f(x);
+						}
+					""" };
 
-	//	// test2.h
-	//	#include "test1.h"
-	//	template<class T> struct B {
-	//	  typedef A<T> container_type;
-	//	  typedef typename container_type::value_type value_type;
-	//	};
-
-	//	#include "test1.h"
-
-	//	#include "test2.h"
-	//	void f(int x);
-	//	void test(B<int>::value_type x) {
-	//	  f(x);
-	//	}
 	public void test257818_1() throws Exception {
 		waitForIndexer();
 
@@ -946,26 +993,33 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	//	// test1.h
-	//	template<class U> struct A {
-	//	  typedef U value_type;
-	//	};
+	private static final String[] test257818_2_data = new String[] { //
+			"""
+						// test1.h
+						template<class U> struct A {
+						  typedef U value_type;
+						};
+					""", //
+			"""
+						// test2.h
+						#include "test1.h"
+						template<class T> struct B {
+						  typedef A<T> container_type;
+						  typedef typename container_type::value_type value_type;
+						  void m(value_type* p);
+						};
+					""", //
+			"""
+						#include "test1.h"
+					""", //
+			"""
+						#include "test2.h"
+						class C {};
+						void test(B<C> x, C y) {
+						  x.m(&y);
+						}
+					""" };
 
-	//	// test2.h
-	//	#include "test1.h"
-	//	template<class T> struct B {
-	//	  typedef A<T> container_type;
-	//	  typedef typename container_type::value_type value_type;
-	//	  void m(value_type* p);
-	//	};
-
-	//	#include "test1.h"
-
-	//	#include "test2.h"
-	//	class C {};
-	//	void test(B<C> x, C y) {
-	//	  x.m(&y);
-	//	}
 	public void test257818_2() throws Exception {
 		waitForIndexer();
 
@@ -987,7 +1041,10 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// class A {}; class B {}; class C {};
+	private static final String testIndexContentOverProjectDelete_data = """
+			 class A {}; class B {}; class C {};
+			""";
+
 	public void testIndexContentOverProjectDelete() throws Exception {
 		waitForIndexer();
 
@@ -1015,7 +1072,10 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// class A {}; class B {}; class C {}; class D {};
+	private static final String testIndexContentOverProjectMove_data = """
+			 class A {}; class B {}; class C {}; class D {};
+			""";
+
 	public void testIndexContentOverProjectMove() throws Exception {
 		waitForIndexer();
 
@@ -1046,15 +1106,18 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// class a {};
-	// class A {};
-	// namespace aa {
-	//   class a {
-	//     class e {
-	//      class AA {class A{};};
-	//     };
-	//   };
-	// };
+	private static final String testFindBindingsWithPrefix_data = """
+			 class a {};
+			 class A {};
+			 namespace aa {
+			   class a {
+			     class e {
+			      class AA {class A{};};
+			     };
+			   };
+			 };
+			""";
+
 	public void testFindBindingsWithPrefix() throws Exception {
 		waitForIndexer();
 		String content = getContentsForTest(1)[0];
@@ -1087,7 +1150,10 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// class a { class b { class c { void f(); }; }; };
+	private static final String testFilterFindBindingsFQCharArray_data = """
+			 class a { class b { class c { void f(); }; }; };
+			""";
+
 	public void testFilterFindBindingsFQCharArray() throws Exception {
 		waitForIndexer();
 		String content = getContentsForTest(1)[0];
@@ -1113,16 +1179,22 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// typedef struct {
-	//    float   fNumber;
-	//    int     iIdx;
-	// } StructA_T;
+	private static final String[] testFileInMultipleFragments_bug192352_data = new String[] { //
+			"""
+					 typedef struct {
+					    float   fNumber;
+					    int     iIdx;
+					 } StructA_T;
+					""", //
+			"""
+					 #include "../__bugsTest__/common.h"
+					 StructA_T gvar1;
+					""", //
+			"""
+					 #include "../__bugsTest__/common.h"
+					 StructA_T gvar2;
+					""" };
 
-	// #include "../__bugsTest__/common.h"
-	// StructA_T gvar1;
-
-	// #include "../__bugsTest__/common.h"
-	// StructA_T gvar2;
 	public void testFileInMultipleFragments_bug192352() throws Exception {
 		String[] contents = getContentsForTest(3);
 
@@ -1151,25 +1223,33 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// #ifndef _h1
-	// #define _h1
-	// #define M v
-	// #endif
+	private static final String[] testIncludeGuardsOutsideOfHeader_Bug167100_data = new String[] { //
+			"""
+					 #ifndef _h1
+					 #define _h1
+					 #define M v
+					 #endif
+					""", //
+			"""
+					 #ifndef _h1
+					 #include "header1.h"   // is inactive, but must be resolved
+					 #endif
+					""", //
+			"""
+					 #include "header1.h"
+					 #include "header2.h"
+					""", //
+			"""
+					 #include "header2.h"
+					 int M;
+					""", //
+			"""
+					 #include "header2.h"
+					 #ifndef _h1
+					 #include "header1.h"   // inactive but resolved.
+					 #endif
+					""" };
 
-	// #ifndef _h1
-	// #include "header1.h"   // is inactive, but must be resolved
-	// #endif
-
-	// #include "header1.h"
-	// #include "header2.h"
-
-	// #include "header2.h"
-	// int M;
-
-	// #include "header2.h"
-	// #ifndef _h1
-	// #include "header1.h"   // inactive but resolved.
-	// #endif
 	public void testIncludeGuardsOutsideOfHeader_Bug167100() throws Exception {
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
 		String[] contents = getContentsForTest(5);
@@ -1207,13 +1287,18 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// #define MAC(...) Bug200239
+	private static final String[] testVariadicMacros_Bug200239_1_data = new String[] { //
+			"""
+					 #define MAC(...) Bug200239
+					""", //
+			"""
+					 #include "header.h"
+					 int MAC(1);
+					 void func() {
+					    MAC()= MAC(1) + MAC(1,2);
+					 }
+					""" };
 
-	// #include "header.h"
-	// int MAC(1);
-	// void func() {
-	//    MAC()= MAC(1) + MAC(1,2);
-	// }
 	public void testVariadicMacros_Bug200239_1() throws Exception {
 		String[] contents = getContentsForTest(2);
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1233,13 +1318,18 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// #define GMAC(x...) Bug200239
+	private static final String[] testVariadicMacros_Bug200239_2_data = new String[] { //
+			"""
+					 #define GMAC(x...) Bug200239
+					""", //
+			"""
+					 #include "header.h"
+					 int GMAC(1);
+					 void func() {
+					    GMAC()= GMAC(1) + GMAC(1,2);
+					 }
+					""" };
 
-	// #include "header.h"
-	// int GMAC(1);
-	// void func() {
-	//    GMAC()= GMAC(1) + GMAC(1,2);
-	// }
 	public void testVariadicMacros_Bug200239_2() throws Exception {
 		String[] contents = getContentsForTest(2);
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1259,8 +1349,11 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// typedef bug200553_A bug200553_B;
-	// typedef bug200553_B bug200553_A;
+	private static final String testTypedefRecursionCpp_Bug200553_data = """
+			 typedef bug200553_A bug200553_B;
+			 typedef bug200553_B bug200553_A;
+			""";
+
 	public void testTypedefRecursionCpp_Bug200553() throws Exception {
 		String[] contents = getContentsForTest(1);
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1308,8 +1401,11 @@ public class IndexBugsTests extends BaseTestCase {
 		assertTrue(maxDepth > 0);
 	}
 
-	// typedef bug200553_A bug200553_B;
-	// typedef bug200553_B bug200553_A;
+	private static final String testTypedefRecursionC_Bug200553_data = """
+			 typedef bug200553_A bug200553_B;
+			 typedef bug200553_B bug200553_A;
+			""";
+
 	public void testTypedefRecursionC_Bug200553() throws Exception {
 		String[] contents = getContentsForTest(1);
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1348,9 +1444,12 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// #ifndef GUARD
-	// #include "source.cpp"
-	// #endif
+	private static final String testIncludeSource_Bug199412_data = """
+			 #ifndef GUARD
+			 #include "source.cpp"
+			 #endif
+			""";
+
 	public void testIncludeSource_Bug199412() throws Exception {
 		String[] contents = getContentsForTest(1);
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1378,7 +1477,10 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// void func_209049(long long x);
+	private static final String testGPPTypes_Bug209049_data = """
+			 void func_209049(long long x);
+			""";
+
 	public void testGPPTypes_Bug209049() throws Exception {
 		String[] contents = getContentsForTest(1);
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1394,12 +1496,17 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// static inline void staticInHeader() {};
+	private static final String[] testStaticFunctionsInHeader_Bug180305_data = new String[] { //
+			"""
+					 static inline void staticInHeader() {};
+					""", //
+			"""
+					 #include "header.h"
+					 void f1() {
+					    staticInHeader();
+					 }
+					""" };
 
-	// #include "header.h"
-	// void f1() {
-	//    staticInHeader();
-	// }
 	public void testStaticFunctionsInHeader_Bug180305() throws Exception {
 		String[] contents = getContentsForTest(2);
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1420,12 +1527,17 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// static const int staticConstInHeader= 12;
+	private static final String[] testStaticVariableInHeader_Bug180305_data = new String[] { //
+			"""
+					 static const int staticConstInHeader= 12;
+					""", //
+			"""
+					 #include "header.h"
+					 void f1() {
+					    int a= staticConstInHeader;
+					 }
+					""" };
 
-	// #include "header.h"
-	// void f1() {
-	//    int a= staticConstInHeader;
-	// }
 	public void testStaticVariableInHeader_Bug180305() throws Exception {
 		String[] contents = getContentsForTest(2);
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1446,12 +1558,17 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// static inline void staticInHeader() {};
+	private static final String[] testStaticFunctionsInHeaderC_Bug180305_data = new String[] { //
+			"""
+					 static inline void staticInHeader() {};
+					""", //
+			"""
+					 #include "header.h"
+					 void f1() {
+					    staticInHeader();
+					 }
+					""" };
 
-	// #include "header.h"
-	// void f1() {
-	//    staticInHeader();
-	// }
 	public void testStaticFunctionsInHeaderC_Bug180305() throws Exception {
 		String[] contents = getContentsForTest(2);
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1473,12 +1590,17 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// static const int staticConstInHeader= 12;
+	private static final String[] testStaticVariableInHeaderC_Bug180305_data = new String[] { //
+			"""
+					 static const int staticConstInHeader= 12;
+					""", //
+			"""
+					 #include "header.h"
+					 void f1() {
+					    int a= staticConstInHeader;
+					 }
+					""" };
 
-	// #include "header.h"
-	// void f1() {
-	//    int a= staticConstInHeader;
-	// }
 	public void testStaticVariableInHeaderC_Bug180305() throws Exception {
 		String[] contents = getContentsForTest(2);
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1500,9 +1622,14 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// int ok;
+	private static final String[] testNonStandardSuffix_Bug205778_data = new String[] { //
+			"""
+					 int ok;
+					""", //
+			"""
+					 #include "header.x"
+					""" };
 
-	// #include "header.x"
 	public void testNonStandardSuffix_Bug205778() throws Exception {
 		String[] contents = getContentsForTest(2);
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1519,14 +1646,20 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// inline void MyClass::method() {}
+	private static final String[] testAddingMemberBeforeContainer_Bug203170_data = new String[] { //
+			"""
+					 inline void MyClass::method() {}
+					""", //
+			"""
+					 class MyClass {
+					    void method();
+					 };
+					 #include "MyClass_inline.h"
+					""", //
+			"""
+					 #include "MyClass.h"
+					""" };
 
-	// class MyClass {
-	//    void method();
-	// };
-	// #include "MyClass_inline.h"
-
-	// #include "MyClass.h"
 	public void testAddingMemberBeforeContainer_Bug203170() throws Exception {
 		String[] contents = getContentsForTest(3);
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1547,17 +1680,23 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// typedef int unrelated;
+	private static final String[] testUnrelatedTypedef_Bug214146_data = new String[] { //
+			"""
+					 typedef int unrelated;
+					""", //
+			"""
+					 class unrelated {
+					 public: int b;
+					 };
+					""", //
+			"""
+					 #include "h1.h"
+					 void test() {
+					    unrelated a;
+					    a.b;
+					 }
+					""" };
 
-	// class unrelated {
-	// public: int b;
-	// };
-
-	// #include "h1.h"
-	// void test() {
-	//    unrelated a;
-	//    a.b;
-	// }
 	public void testUnrelatedTypedef_Bug214146() throws Exception {
 		String[] contents = getContentsForTest(3);
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1578,55 +1717,62 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	//	// h1.h
-	//	typedef struct {
-	//	  int ts1;
-	//	} ts;
-	//
-	//	using tu = struct {
-	//	  int tu1;
-	//	};
-	//
-	//	struct A {
-	//	  int a1;
-	//	};
+	private static final String[] testUnrelatedTypedefInHeader_Bug214146_data = new String[] { //
+			"""
+						// h1.h
+						typedef struct {
+						  int ts1;
+						} ts;
 
-	//	// h2.h
-	//	typedef struct {
-	//	  int ts2;
-	//	} ts;
-	//
-	//	using tu = struct {
-	//	  int tu2;
-	//	};
-	//
-	//	struct A {
-	//	  int a2;
-	//	};
+						using tu = struct {
+						  int tu1;
+						};
 
-	//	// s1.cpp
-	//	#include "h1.h"
-	//	int test1() {
-	//	  ts t;
-	//	  t.ts1 = 1;
-	//	  tu u;
-	//	  u.tu1 = 2;
-	//	  A a;
-	//	  a.a1 = 3;
-	//	  return u.u1 + a.a1;
-	//	}
+						struct A {
+						  int a1;
+						};
+					""", //
+			"""
+						// h2.h
+						typedef struct {
+						  int ts2;
+						} ts;
 
-	//	// s2.cpp
-	//	#include "h2.h"
-	//	int test2() {
-	//	  ts t;
-	//	  t.ts2 = 4;
-	//	  tu u;
-	//	  u.tu2 = 5;
-	//	  A a;
-	//	  a.a2 = 6;
-	//	  return u.u2 + a.a2;
-	//	}
+						using tu = struct {
+						  int tu2;
+						};
+
+						struct A {
+						  int a2;
+						};
+					""", //
+			"""
+						// s1.cpp
+						#include "h1.h"
+						int test1() {
+						  ts t;
+						  t.ts1 = 1;
+						  tu u;
+						  u.tu1 = 2;
+						  A a;
+						  a.a1 = 3;
+						  return u.u1 + a.a1;
+						}
+					""", //
+			"""
+						// s2.cpp
+						#include "h2.h"
+						int test2() {
+						  ts t;
+						  t.ts2 = 4;
+						  tu u;
+						  u.tu2 = 5;
+						  A a;
+						  a.a2 = 6;
+						  return u.u2 + a.a2;
+						}
+					""" };
+
 	public void testUnrelatedTypedefInHeader_Bug214146() throws Exception {
 		String[] contents = getContentsForTest(4);
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1681,15 +1827,20 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// #undef BBB
+	private static final String[] testUndefInHeader_Bug227088_data = new String[] { //
+			"""
+					 #undef BBB
+					""", //
+			"""
+					 #define BBB
+					 #include "header.h"
+					 #ifdef BBB
+					    int bug227088;
+					 #else
+					    int ok;
+					 #endif
+					""" };
 
-	// #define BBB
-	// #include "header.h"
-	// #ifdef BBB
-	//    int bug227088;
-	// #else
-	//    int ok;
-	// #endif
 	public void testUndefInHeader_Bug227088() throws Exception {
 		String[] contents = getContentsForTest(2);
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1711,12 +1862,18 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// #define BUG ok
+	private static final String[] testCommonHeader_Bug228012_data = new String[] { //
+			"""
+					 #define BUG ok
+					""", //
+			"""
+					 int BUG;
+					""", //
+			"""
+					 #include "common.h"
+					 #include "header.h"
+					""" };
 
-	// int BUG;
-
-	// #include "common.h"
-	// #include "header.h"
 	public void testCommonHeader_Bug228012() throws Exception {
 		String[] contents = getContentsForTest(3);
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1737,12 +1894,18 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// #include "h2.h"
+	private static final String[] testIndirectContext_Bug267907_data = new String[] { //
+			"""
+					 #include "h2.h"
+					""", //
+			"""
+					 int BUG;
+					""", //
+			"""
+					 #define BUG ok
+					 #include "h1.h"
+					""" };
 
-	// int BUG;
-
-	// #define BUG ok
-	// #include "h1.h"
 	public void testIndirectContext_Bug267907() throws Exception {
 		String[] contents = getContentsForTest(3);
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1763,9 +1926,12 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// #include <header.h>
-	// #define _CONCAT(x,y) x##y
-	// #define CONCAT(x,y) _CONCAT(x,y)
+	private static final String testIncludeHeuristics_Bug213562_data = """
+			 #include <header.h>
+			 #define _CONCAT(x,y) x##y
+			 #define CONCAT(x,y) _CONCAT(x,y)
+			""";
+
 	public void testIncludeHeuristics_Bug213562() throws Exception {
 		String contents = getContentsForTest(1)[0];
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1813,8 +1979,11 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// #include "dir"
-	// #include "header.h"
+	private static final String testInclusionOfFolders_Bug243682_data = """
+			 #include "dir"
+			 #include "header.h"
+			""";
+
 	public void testInclusionOfFolders_Bug243682() throws Exception {
 		String contents = getContentsForTest(1)[0];
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1836,25 +2005,31 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// #ifndef B_H
-	// #include "b.h"
-	// #endif
-	//
-	// #ifndef A_H_
-	// #define A_H_
-	// int aOK;
-	// #endif /* A_H_ */
+	private static final String[] testStrangeIncludeStrategy_Bug249884_data = new String[] { //
+			"""
+					 #ifndef B_H
+					 #include "b.h"
+					 #endif
 
-	// #ifndef B_H_
-	// #define B_H_
-	// #ifndef A_H_
-	// #include "a.h"
-	// #endif
-	//
-	// int bOK;
-	// #endif
+					 #ifndef A_H_
+					 #define A_H_
+					 int aOK;
+					 #endif /* A_H_ */
+					""", //
+			"""
+					 #ifndef B_H_
+					 #define B_H_
+					 #ifndef A_H_
+					 #include "a.h"
+					 #endif
 
-	// #include "a.h"
+					 int bOK;
+					 #endif
+					""", //
+			"""
+					 #include "a.h"
+					""" };
+
 	public void testStrangeIncludeStrategy_Bug249884() throws Exception {
 		String[] contents = getContentsForTest(3);
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1882,8 +2057,11 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// struct s {int a;};
-	// struct s x[]= {{.a=1,},{.a=2}};
+	private static final String testReferencesInDesignators_Bug253690_data = """
+			 struct s {int a;};
+			 struct s x[]= {{.a=1,},{.a=2}};
+			""";
+
 	public void testReferencesInDesignators_Bug253690() throws Exception {
 		String code = getContentsForTest(1)[0];
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1900,11 +2078,14 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	//	namespace ns {
-	//		template<typename T> class X {};
-	//	}
-	//	class Y : public ns::X<int> {
-	//	};
+	private static final String testInstanceInheritance_258745_data = """
+				namespace ns {
+					template<typename T> class X {};
+				}
+				class Y : public ns::X<int> {
+				};
+			""";
+
 	public void testInstanceInheritance_258745() throws Exception {
 		String code = getContentsForTest(1)[0];
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1924,10 +2105,15 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// #include "B.cpp"
+	private static final String[] testStaticVarInSourceIncluded_Bug265821_data = new String[] { //
+			"""
+					 #include "B.cpp"
+					""", //
+			"""
+					 static int STATIC;
+					 void ref() {STATIC=1;}
+					""" };
 
-	// static int STATIC;
-	// void ref() {STATIC=1;}
 	public void testStaticVarInSourceIncluded_Bug265821() throws Exception {
 		String[] contents = getContentsForTest(2);
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1949,10 +2135,15 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// int a;
+	private static final String[] testDeclarationForBinding_Bug254844_data = new String[] { //
+			"""
+					 int a;
+					""", //
+			"""
+					 #include "a.h"
+					 void test() {a=0;}
+					""" };
 
-	// #include "a.h"
-	// void test() {a=0;}
 	public void testDeclarationForBinding_Bug254844() throws Exception {
 		String[] contents = getContentsForTest(2);
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -1987,32 +2178,39 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	//  // a.h
-	//	namespace ns {
-	//	struct A {
-	//	  int i;
-	//	};
-	//  }
+	private static final String[] testDisambiguationByReachability_268704_1_data = new String[] { //
+			"""
+					  // a.h
+						namespace ns {
+						struct A {
+						  int i;
+						};
+					  }
+					""", //
+			"""
+					  #include "a.h"
+						using ns::A;
+					  void test() {
+					    A a;
+					    a.i = 0;
+					    a.j = 0;
+					  }
+					""", //
+			"""
+					  // b.h
+						struct A {
+						  int j;
+						};
+					""", //
+			"""
+					  #include "b.h"
+					  void test() {
+					    A a;
+					    a.i = 0;
+					    a.j = 0;
+					  }
+					""" };
 
-	//  #include "a.h"
-	//	using ns::A;
-	//  void test() {
-	//    A a;
-	//    a.i = 0;
-	//    a.j = 0;
-	//  }
-
-	//  // b.h
-	//	struct A {
-	//	  int j;
-	//	};
-
-	//  #include "b.h"
-	//  void test() {
-	//    A a;
-	//    a.i = 0;
-	//    a.j = 0;
-	//  }
 	public void testDisambiguationByReachability_268704_1() throws Exception {
 		waitForIndexer();
 
@@ -2040,20 +2238,27 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	//  // a.h
-	//	namespace ns {
-	//	  enum E1 { e = 1 };
-	//	}
+	private static final String[] testDisambiguationByReachability_268704_2_data = new String[] { //
+			"""
+					  // a.h
+						namespace ns {
+						  enum E1 { e = 1 };
+						}
+					""", //
+			"""
+					  #include "a.h"
+						using namespace ns;
+						int i = e;
+					""", //
+			"""
+					  // b.h
+						enum E2 { e = 2 };
+					""", //
+			"""
+					  #include "b.h"
+						int i = e;
+					""" };
 
-	//  #include "a.h"
-	//	using namespace ns;
-	//	int i = e;
-
-	//  // b.h
-	//	enum E2 { e = 2 };
-
-	//  #include "b.h"
-	//	int i = e;
 	public void testDisambiguationByReachability_268704_2() throws Exception {
 		waitForIndexer();
 
@@ -2079,19 +2284,26 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	//  // a.h
-	//  int xx;
+	private static final String[] testDisambiguationByReachability_268704_3_data = new String[] { //
+			"""
+					  // a.h
+					  int xx;
+					""", //
+			"""
+					  #include "a.h"
+					  int yy= xx;
+					""", //
+			"""
+					  // b.h
+					  int xx();
+					""", //
+			"""
+						#include "b.h"
+						void test() {
+						  xx();
+						}
+					""" };
 
-	//  #include "a.h"
-	//  int yy= xx;
-
-	//  // b.h
-	//  int xx();
-
-	//	#include "b.h"
-	//	void test() {
-	//	  xx();
-	//	}
 	public void testDisambiguationByReachability_268704_3() throws Exception {
 		String[] testData = getContentsForTest(4);
 		TestSourceReader.createFile(fCProject.getProject(), "a.h", testData[0]);
@@ -2113,23 +2325,29 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	//  // header.h
-	//	template<class T>
-	//	struct A {
-	//	  void m(const T& p);
-	//	};
+	private static final String[] testDisambiguationByReachability_281782_data = new String[] { //
+			"""
+					  // header.h
+						template<class T>
+						struct A {
+						  void m(const T& p);
+						};
+					""", //
+			"""
+					  #include "header.h"
+						namespace {
+						enum E { e1 };
+						}
 
-	//  #include "header.h"
-	//	namespace {
-	//	enum E { e1 };
-	//	}
-	//
-	//	void test() {
-	//	  A<E> a;
-	//	  a.m(e1);
-	//	}
+						void test() {
+						  A<E> a;
+						  a.m(e1);
+						}
+					""", //
+			"""
+						enum E { e2	};
+					""" };
 
-	//	enum E { e2	};
 	public void testDisambiguationByReachability_281782() throws Exception {
 		waitForIndexer();
 
@@ -2150,19 +2368,25 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	//  // header.h
-	//	namespace ns2 { class A {}; }
+	private static final String[] testNamespaceReachability_319632_data = new String[] { //
+			"""
+					  // header.h
+						namespace ns2 { class A {}; }
+					""", //
+			"""
+					  #include "header.h"
+						namespace ns1 {
+						class B : public ns2::A {};
+						}
+					""", //
+			"""
+						namespace ns1 {
+						namespace ns2 {
+						typedef int A;
+						}
+						}
+					""" };
 
-	//  #include "header.h"
-	//	namespace ns1 {
-	//	class B : public ns2::A {};
-	//	}
-
-	//	namespace ns1 {
-	//	namespace ns2 {
-	//	typedef int A;
-	//	}
-	//	}
 	public void testNamespaceReachability_319632() throws Exception {
 		waitForIndexer();
 
@@ -2183,18 +2407,24 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	//  // a.h
-	//	#undef AAA
+	private static final String[] testPreprocessingStatementOrder_270806_1_data = new String[] { //
+			"""
+					  // a.h
+						#undef AAA
+					""", //
+			"""
+					  // b.h
+					  #include "a.h"
+						#define AAA
+					""", //
+			"""
+					  // source.c
+						#include "b.h"
+					  #ifdef AAA
+					  int ok;
+					  #endif
+					""" };
 
-	//  // b.h
-	//  #include "a.h"
-	//	#define AAA
-
-	//  // source.c
-	//	#include "b.h"
-	//  #ifdef AAA
-	//  int ok;
-	//  #endif
 	public void testPreprocessingStatementOrder_270806_1() throws Exception {
 		waitForIndexer();
 		String[] testData = getContentsForTest(3);
@@ -2217,18 +2447,24 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	//  // a.h
-	//	#undef AAA
+	private static final String[] testPreprocessingStatementOrder_270806_2_data = new String[] { //
+			"""
+					  // a.h
+						#undef AAA
+					""", //
+			"""
+					  // b.h
+						#define AAA
+					  #include "a.h"
+					""", //
+			"""
+					  // source.c
+						#include "b.h"
+					  #ifdef AAA
+					  int bug;
+					  #endif
+					""" };
 
-	//  // b.h
-	//	#define AAA
-	//  #include "a.h"
-
-	//  // source.c
-	//	#include "b.h"
-	//  #ifdef AAA
-	//  int bug;
-	//  #endif
 	public void testPreprocessingStatementOrder_270806_2() throws Exception {
 		waitForIndexer();
 		String[] testData = getContentsForTest(3);
@@ -2251,14 +2487,17 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	//	namespace X {}
-	//	namespace Y {}
-	//	#define AAA
-	//	#define BBB
-	//  #include "inc.h"
-	//  #include <inc.h>
-	//  using namespace X;
-	//  using namespace Y;
+	private static final String testPreprocessingStatementOrder_270806_3_data = """
+				namespace X {}
+				namespace Y {}
+				#define AAA
+				#define BBB
+			  #include "inc.h"
+			  #include <inc.h>
+			  using namespace X;
+			  using namespace Y;
+			""";
+
 	public void testPreprocessingStatementOrder_270806_3() throws Exception {
 		waitForIndexer();
 		String[] testData = getContentsForTest(1);
@@ -2290,7 +2529,10 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	//	template<typename T> void f(T t) throw (T) {}
+	private static final String testFunctionTemplateWithThrowsException_293021_data = """
+				template<typename T> void f(T t) throw (T) {}
+			""";
+
 	public void testFunctionTemplateWithThrowsException_293021() throws Exception {
 		waitForIndexer();
 		String testData = getContentsForTest(1)[0].toString();
@@ -2314,19 +2556,26 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	//  // a.h
-	//	class P {};
+	private static final String[] testDisambiguateClassVsNamespace_297686_data = new String[] { //
+			"""
+					  // a.h
+						class P {};
+					""", //
+			"""
+					  // b.h
+						namespace P {class C {};}
+					""", //
+			"""
+					  // source1.cpp
+					 #include "a.h"
+					 P p;
+					""", //
+			"""
+					  // source2.cpp
+					 #include "b.h"
+					 P::C c;
+					""" };
 
-	//  // b.h
-	//	namespace P {class C {};}
-
-	//  // source1.cpp
-	// #include "a.h"
-	// P p;
-
-	//  // source2.cpp
-	// #include "b.h"
-	// P::C c;
 	public void testDisambiguateClassVsNamespace_297686() throws Exception {
 		waitForIndexer();
 		String[] testData = getContentsForTest(4);
@@ -2356,18 +2605,25 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	//  // a.h
-	//	struct Error{};
+	private static final String[] testDisambiguateObjectVsType_304479_data = new String[] { //
+			"""
+					  // a.h
+						struct Error{};
+					""", //
+			"""
+					  // b.h
+						void Error(int errCode) {}
+					""", //
+			"""
+					  // source1.cpp
+					 #include "a.h"
+					 Error d;
+					""", //
+			"""
+					  // source2.cpp
+					 Error d;  // Problem, without inclusion we need to prefer the function.
+					""" };
 
-	//  // b.h
-	//	void Error(int errCode) {}
-
-	//  // source1.cpp
-	// #include "a.h"
-	// Error d;
-
-	//  // source2.cpp
-	// Error d;  // Problem, without inclusion we need to prefer the function.
 	public void testDisambiguateObjectVsType_304479() throws Exception {
 		waitForIndexer();
 		String[] testData = getContentsForTest(4);
@@ -2568,13 +2824,18 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	//	// context.c
-	//	#define A B
-	//	#include "b.h" // file name is important to reproduce the issue
-	//	#include "a.h" // file name is important to reproduce the issue
+	private static final String[] testUpdatingHeaderInContext_367315_data = new String[] { //
+			"""
+						// context.c
+						#define A B
+						#include "b.h" // file name is important to reproduce the issue
+						#include "a.h" // file name is important to reproduce the issue
+					""", //
+			"""
+						// a.h and b.h
+						int A;
+					""" };
 
-	//	// a.h and b.h
-	//	int A;
 	public void testUpdatingHeaderInContext_367315() throws Exception {
 		String[] contents = getContentsForTest(2);
 		final IIndexManager indexManager = CCorePlugin.getIndexManager();
@@ -2608,15 +2869,21 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	//	// test.cpp
-	//	#include "a.h"
-	//	using ns::INT;
+	private static final String[] testUpdateUnresolvedIncludes_378317_data = new String[] { //
+			"""
+						// test.cpp
+						#include "a.h"
+						using ns::INT;
+					""", //
+			"""
+						// a.h
+						#include "b.h"
+					""", //
+			"""
+						// b.h
+						namespace ns { typedef int INT; }
+					""" };
 
-	//	// a.h
-	//	#include "b.h"
-
-	//	// b.h
-	//	namespace ns { typedef int INT; }
 	public void testUpdateUnresolvedIncludes_378317() throws Exception {
 		// Turn off indexing of unused headers.
 		IndexerPreferences.set(fCProject.getProject(), IndexerPreferences.KEY_INDEX_UNUSED_HEADERS_WITH_DEFAULT_LANG,
@@ -2664,13 +2931,19 @@ public class IndexBugsTests extends BaseTestCase {
 		}
 	}
 
-	// extern int h1;
+	private static final String[] test429196StackOverflow_data = new String[] { //
+			"""
+					 extern int h1;
+					""", //
+			"""
+					 extern int h2;
+					""", //
+			"""
+					 #include "../p1/h1.hh"
+					 #include "h2.hh"
+					 static int i = h1;
+					""" };
 
-	// extern int h2;
-
-	// #include "../p1/h1.hh"
-	// #include "h2.hh"
-	// static int i = h1;
 	public void test429196StackOverflow() throws Exception {
 		// Bug429196: StackOverflow when creating a PDOMBinding in the following case: 	2550
 		//            1) The variable is file-local 	2551

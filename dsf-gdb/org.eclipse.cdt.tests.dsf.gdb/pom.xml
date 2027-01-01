@@ -17,11 +17,11 @@
 	<parent>
 		<groupId>org.eclipse.cdt</groupId>
 		<artifactId>cdt-parent</artifactId>
-		<version>12.7.0-SNAPSHOT</version>
+		<version>13.0.0-SNAPSHOT</version>
 		<relativePath>../../pom.xml</relativePath>
 	</parent>
 
-	<version>2.3.200-SNAPSHOT</version>
+	<version>2.4.0-SNAPSHOT</version>
 	<artifactId>org.eclipse.cdt.tests.dsf.gdb</artifactId>
 	<packaging>eclipse-test-plugin</packaging>
 
@@ -65,8 +65,7 @@
 				<artifactId>tycho-surefire-plugin</artifactId>
 				<configuration>
 					<useUIHarness>false</useUIHarness>
-					<providerHint>junit5vintage</providerHint>
-					<argLine>${tycho.testArgLine} ${base.ui.test.vmargs} -ea -Xms256m -Xmx512m -Dcdt.tests.dsf.gdb.path=${dsf.gdb.tests.gdbPath} -Ddsf.gdb.tests.timeout.multiplier=${dsf.gdb.tests.timeout.multiplier} -Dcdt.tests.dsf.gdb.versions=${cdt.tests.dsf.gdb.versions}</argLine>
+					<argLine>${base.ui.test.vmargs} -ea -Xms256m -Xmx512m -Dcdt.tests.dsf.gdb.path=${dsf.gdb.tests.gdbPath} -Ddsf.gdb.tests.timeout.multiplier=${dsf.gdb.tests.timeout.multiplier} -Dcdt.tests.dsf.gdb.versions=${cdt.tests.dsf.gdb.versions}</argLine>
 					<appArgLine>-debug ./dsf.debug.options -pluginCustomization ${basedir}/../../releng/disable_intro_in_tests.ini</appArgLine>
 					<environmentVariables>
 						<!-- See org.eclipse.cdt.tests.dsf.gdb.tests.CommandLineArgsTest.setLaunchAttributes() for why -->

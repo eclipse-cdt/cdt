@@ -31,22 +31,28 @@ public class GotoStatementCheckerTest extends CheckerTestCase {
 		return true;
 	}
 
-	//void foo() {
-	//while(1) {
-	//   goto label;
-	//}
-	//label:
-	//return 1;
-	//}
+	private static final String testWithGoto_data = """
+			void foo() {
+			while(1) {
+			   goto label;
+			}
+			label:
+			return 1;
+			}
+			""";
+
 	public void testWithGoto() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkErrorLine(3, ERR_ID);
 	}
 
-	//void foo() {
-	//while(1) {
-	//   return 1;
-	//}
+	private static final String testWithoutGoto_data = """
+			void foo() {
+			while(1) {
+			   return 1;
+			}
+			""";
+
 	public void testWithoutGoto() throws Exception {
 		loadCodeAndRun(getAboveComment());
 		checkNoErrorsOfKind(ERR_ID);

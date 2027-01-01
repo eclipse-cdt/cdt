@@ -2,7 +2,7 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: %pluginName
 Bundle-SymbolicName: org.eclipse.cdt.managedbuilder.llvm.ui;singleton:=true
-Bundle-Version: 1.4.700.qualifier
+Bundle-Version: 1.5.0.qualifier
 Bundle-Activator: org.eclipse.cdt.managedbuilder.llvm.ui.LlvmUIPlugin
 Bundle-Vendor: %providerName
 Bundle-Localization: plugin
@@ -12,7 +12,7 @@ Require-Bundle: org.eclipse.ui;bundle-version="[3.207.200,4)",
  org.eclipse.cdt.managedbuilder.core;bundle-version="[9.7.100,10)",
  org.eclipse.cdt.managedbuilder.gnu.ui;bundle-version="[8.7.200,9)",
  org.eclipse.cdt.core;bundle-version="[9.3.0,10.0.0)"
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-ActivationPolicy: lazy
 Export-Package: org.eclipse.cdt.managedbuilder.llvm.makegen;
   uses:="org.eclipse.core.runtime,

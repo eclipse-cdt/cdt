@@ -16,21 +16,17 @@
 
 	<groupId>org.eclipse.cdt</groupId>
 	<artifactId>cdt-parent</artifactId>
-	<version>12.7.0-SNAPSHOT</version>
+	<version>13.0.0-SNAPSHOT</version>
 	<packaging>pom</packaging>
 	<name>CDT Parent</name>
 
 	<properties>
 		<required-maven-version>3.9.9</required-maven-version>
-		<tycho-version>5.0.1</tycho-version>
-		<cbi-plugins.version>1.5.2</cbi-plugins.version>
-		<sonar.core.codeCoveragePlugin>jacoco</sonar.core.codeCoveragePlugin>
+		<tycho-version>5.0.4</tycho-version>
+		<cbi-plugins.version>1.5.8</cbi-plugins.version>
 		<cdt-site>https://ci.eclipse.org/cdt/job/cdt/job/main/lastSuccessfulBuild/artifact/releng/org.eclipse.cdt.repo/target/repository</cdt-site>
-		<simrel-site>https://download.eclipse.org/staging/2026-12/</simrel-site>
+		<simrel-site>https://download.eclipse.org/staging/2027-03/</simrel-site>
 		<repo-path>tools/cdt/builds/master/nightly</repo-path>
-		<sonar.dynamicAnalysis>reuseReports</sonar.dynamicAnalysis>
-		<sonar.jacoco.reportPath>${project.basedir}/../../target/jacoco.exec</sonar.jacoco.reportPath>
-		<sonar.java.source>11</sonar.java.source>
 		<target-platform>cdt</target-platform>
 
 		<!-- When changing this value, consider also bumping the version numbers of all the docs plug-ins (those with build-doc profile in pom.xml)
@@ -40,9 +36,9 @@
 		<tycho.scmUrl>scm:git:https://github.com/eclipse-cdt/cdt</tycho.scmUrl>
 		<!-- Some old tests, like CDescriptorOldTests, fail due to reflection access. Therefore we add-opens to make that pass -->
 		<base.test.vmargs>-Xms256m -Xmx512m -ea --add-opens=java.xml/com.sun.org.apache.xerces.internal.dom=ALL-UNNAMED</base.test.vmargs>
-		<comparator.repo>https://download.eclipse.org/tools/cdt/releases/12.6/cdt-12.6.0/</comparator.repo>
-		<api-baseline.repo>https://download.eclipse.org/tools/cdt/releases/12.6/cdt-12.6.0/</api-baseline.repo>
-		<api-baseline.repo.simrel>https://download.eclipse.org/releases/2026-09/</api-baseline.repo.simrel>
+		<comparator.repo>https://download.eclipse.org/tools/cdt/releases/12.7/cdt-12.7.0/</comparator.repo>
+		<api-baseline.repo>https://download.eclipse.org/tools/cdt/releases/12.7/cdt-12.7.0/</api-baseline.repo>
+		<api-baseline.repo.simrel>https://download.eclipse.org/releases/2026-12/</api-baseline.repo.simrel>
 		<!-- these parameters are to control baseline replace and compare. On a local build you want
 		     to avoid baseline replace and compare, especially if you have different versions of Java than
 			 the baseline was built with. This is the default.
@@ -53,7 +49,7 @@
 		<compare-version-with-baselines.skip>true</compare-version-with-baselines.skip>
 		<replace-version-with-baselines.mode>disable</replace-version-with-baselines.mode>
 		<replace-version-with-baselines.replace>none</replace-version-with-baselines.replace>
-		<releaseNumberCDT>12.7.0</releaseNumberCDT>
+		<releaseNumberCDT>13.0.0</releaseNumberCDT>
 		<!--
 			Valid options: error, warning, and ignore
 			jgit.dirtyWorkingTree checking was added as of Tycho 0.19.0
@@ -285,6 +281,7 @@
 		<module>releng/org.eclipse.cdt.sdk-feature</module>
 		<module>releng/org.eclipse.cdt.repo</module>
 
+		<module>build/org.eclipse.cdt.build.gcc.core.tests</module>
 		<module>build/org.eclipse.cdt.managedbuilder.core.tests</module>
 		<module>build/org.eclipse.cdt.managedbuilder.ui.tests</module>
 		<module>build/org.eclipse.cdt.make.core.tests</module>
@@ -450,7 +447,7 @@
 					<configuration>
 						<useUIHarness>true</useUIHarness>
 						<useUIThread>true</useUIThread>
-						<argLine>${tycho.testArgLine} ${base.ui.test.vmargs}</argLine>
+						<argLine>${base.ui.test.vmargs}</argLine>
 						<appArgLine>-pluginCustomization ${basedir}/../../releng/disable_intro_in_tests.ini</appArgLine>
 						<!-- using tags can cause all tests to be excluded, which is ok and should not fail the build -->
 						<failIfNoTests>false</failIfNoTests>
@@ -475,7 +472,7 @@
 					<configuration>
 						<useUIHarness>true</useUIHarness>
 						<useUIThread>false</useUIThread>
-						<argLine>${tycho.testArgLine} ${base.ui.test.vmargs}</argLine>
+						<argLine>${base.ui.test.vmargs}</argLine>
 						<appArgLine>-pluginCustomization ${basedir}/../../releng/disable_intro_in_tests.ini</appArgLine>
 						<!-- using tags can cause all tests to be excluded, which is ok and should not fail the build -->
 						<failIfNoTests>false</failIfNoTests>
@@ -630,7 +627,7 @@
 				<inherited>true</inherited>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-enforcer-plugin</artifactId>
-				<version>3.5.0</version>
+				<version>3.7.0</version>
 				<executions>
 				<execution>
 					<id>enforce-maven-version</id>
@@ -651,11 +648,6 @@
 					</configuration>
 				</execution>
 				</executions>
-			</plugin>
-			<plugin>
-				<groupId>org.codehaus.mojo</groupId>
-				<artifactId>sonar-maven-plugin</artifactId>
-				<version>3.10.0.2594</version>
 			</plugin>
 			<plugin>
 				<groupId>org.eclipse.tycho</groupId>
@@ -778,27 +770,6 @@
 				</executions>
 			</plugin>
 			<plugin>
-				<groupId>org.jacoco</groupId>
-				<artifactId>jacoco-maven-plugin</artifactId>
-				<version>0.8.12</version>
-				<executions>
-					<execution>
-						<id>pre-test</id>
-						<goals>
-							<goal>prepare-agent</goal>
-						</goals>
-						<configuration>
-						<!-- Where to put jacoco coverage report -->
-							<destFile>${sonar.jacoco.reportPath}</destFile>
-							<includes>
-								<include>org.eclipse.cdt.*</include>
-							</includes>
-							<append>true</append>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
 				<groupId>org.eclipse.tycho.extras</groupId>
 				<artifactId>tycho-p2-extras-plugin</artifactId>
 				<version>${tycho-version}</version>
@@ -906,11 +877,11 @@
 							</dependency>
 						</dependencies>
 						<product>org.eclipse.platform.ide</product>
-						<argLine>${tycho.testArgLine} ${base.test.vmargs}</argLine>
+						<argLine>${base.test.vmargs}</argLine>
 						<appArgLine>-pluginCustomization ${basedir}/../../releng/disable_intro_in_tests.ini</appArgLine>
 						<!-- using tags can cause all tests to be excluded, which is ok and should not fail the build -->
 						<failIfNoTests>false</failIfNoTests>
-						<providerHint>junit5</providerHint>
+						<providerHint>junit5vintage</providerHint>
 					</configuration>
 				</plugin>
 				<plugin>
@@ -948,7 +919,7 @@
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-resources-plugin</artifactId>
-					<version>3.3.1</version>
+					<version>3.5.0</version>
 					<configuration>
 						<encoding>ISO-8859-1</encoding>
 					</configuration>
@@ -956,12 +927,12 @@
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-antrun-plugin</artifactId>
-					<version>3.1.0</version>
+					<version>3.2.0</version>
 				</plugin>
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-compiler-plugin</artifactId>
-					<version>3.13.0</version>
+					<version>3.16.0</version>
 				</plugin>
 				<plugin>
 					<groupId>org.codehaus.mojo</groupId>
@@ -983,7 +954,7 @@
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-pmd-plugin</artifactId>
-					<version>3.26.0</version>
+					<version>3.28.0</version>
 					<configuration>
 						<inputEncoding>utf-8</inputEncoding>
 						<minimumTokens>100</minimumTokens>
@@ -1044,12 +1015,12 @@
 				<plugin>
 					<groupId>org.codehaus.mojo</groupId>
 					<artifactId>build-helper-maven-plugin</artifactId>
-					<version>3.6.0</version>
+					<version>3.9.0</version>
 				</plugin>
 				<plugin>
 					<groupId>org.asciidoctor</groupId>
 					<artifactId>asciidoctor-maven-plugin</artifactId>
-					<version>3.1.1</version>
+					<version>3.2.0</version>
 				</plugin>
 			</plugins>
 		</pluginManagement>

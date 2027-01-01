@@ -30,24 +30,32 @@ public class SuggestedParenthesisQuickFixTest extends QuickFixTestCase {
 		return new SuggestedParenthesisQuickFix();
 	}
 
-	//	 main() {
-	//	   int a=1,b=3;
-	//	   if (b+a && a>b || b-a) b--; // error here
-	//	 }
+	private static final String testSimple_data = """
+				 main() {
+				   int a=1,b=3;
+				   if (b+a && a>b || b-a) b--; // error here
+				 }
+			""";
+
 	public void testSimple() throws Exception {
 		loadcode(getAboveComment());
 		String result = runQuickFixOneFile();
 		assertContainedIn("(b+a && a>b)", result); //$NON-NLS-1$
 	}
 
-	// @file:header.h
-	// int foo();
+	private static final String[] test2FilesExample_data = new String[] { //
+			"""
+					 @file:header.h
+					 int foo();
+					""", //
+			"""
+					 @file:main.c
+					 #include "header.h"
+					 main() {
+					   foo();
+					 }
+					""" };
 
-	// @file:main.c
-	// #include "header.h"
-	// main() {
-	//   foo();
-	// }
 	public void test2FilesExample() throws Exception {
 		/*
 		 * There are no problems in either of the two files, so quick fix is not called.

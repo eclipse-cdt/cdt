@@ -103,34 +103,44 @@ public class FindReferencesTest extends SearchTestBase {
 		return new TextSelection(contextOffset + offset, section.length());
 	}
 
-	//	struct A {
-	//	  virtual void waldo();
-	//	};
-	//
-	//	struct B : public A {
-	//	  virtual void waldo() override;
-	//	};
-	//
-	//	int main() {
-	//	  A* a = new B();
-	//	  a->waldo();
-	//	}
+	private static final String[] testOnlyPolymorphicMatches_bug491343_data = new String[] { //
+			"""
+						struct A {
+						  virtual void waldo();
+						};
 
-	// // empty file
+						struct B : public A {
+						  virtual void waldo() override;
+						};
+
+						int main() {
+						  A* a = new B();
+						  a->waldo();
+						}
+					""", //
+			"""
+					 // empty file
+					""" };
+
 	public void testOnlyPolymorphicMatches_bug491343() throws Exception {
 		CSearchQuery query = makeSearchQuery(fHeaderFile, selectSection("waldo", "waldo() override", fHeaderContents));
 		assertOccurrences(query, 1);
 	}
 
-	//	#define waldo()
-	//
-	//	struct S {
-	//	  void foo() {
-	//	    waldo();
-	//	  }
-	//	};
+	private static final String[] testEnclosingDefinitionOfMacroReference_508216_data = new String[] { //
+			"""
+						#define waldo()
 
-	//	// empty file
+						struct S {
+						  void foo() {
+						    waldo();
+						  }
+						};
+					""", //
+			"""
+						// empty file
+					""" };
+
 	public void testEnclosingDefinitionOfMacroReference_508216() throws Exception {
 		CSearchQuery query = makeSearchQuery(fHeaderFile, selectSection("waldo", "#define waldo", fHeaderContents));
 		CSearchResult result = getSearchResult(query);
@@ -142,44 +152,59 @@ public class FindReferencesTest extends SearchTestBase {
 		assertNotNull(matches[0].getEnclosingElement());
 	}
 
-	//	namespace N {
-	//		void foo();
-	//	}
-	//	using N::foo;
+	private static final String[] testUsingDeclaration_399147_data = new String[] { //
+			"""
+						namespace N {
+							void foo();
+						}
+						using N::foo;
+					""", //
+			"""
+						// empty file
+					""" };
 
-	//	// empty file
 	public void testUsingDeclaration_399147() throws Exception {
 		CSearchQuery query = makeSearchQuery(fHeaderFile, selectSection("foo", "void foo", fHeaderContents));
 		assertOccurrences(query, 1);
 	}
 
-	//	// empty file
+	private static final String[] testAnonymousNamespace_509749_data = new String[] { //
+			"""
+						// empty file
+					""", //
+			"""
+						namespace { struct A {}; }
 
-	//	namespace { struct A {}; }
-	//
-	//	template <typename T>
-	//	class B {};
-	//
-	//	void findMe(B<A> b) {}
-	//
-	//	void test(B<A> b) {
-	//	  findMe(b);
-	//	}
+						template <typename T>
+						class B {};
+
+						void findMe(B<A> b) {}
+
+						void test(B<A> b) {
+						  findMe(b);
+						}
+					""" };
+
 	public void testAnonymousNamespace_509749() throws Exception {
 		CSearchQuery query = makeSearchQuery(fSourceFile, selectSection("findMe", "findMe(b)", fSourceContents));
 		assertOccurrences(query, 1);
 	}
 
-	//	template <typename T>
-	//	class Waldo {
-	//		void find();
-	//	};
+	private static final String[] testMethodOfClassTemplate_509734_data = new String[] { //
+			"""
+						template <typename T>
+						class Waldo {
+							void find();
+						};
+					""", //
+			"""
+						#include "header.h"
+						void foo() {
+							Waldo<int> waldo;
+							waldo.find();
+						}
+					""" };
 
-	//	#include "header.h"
-	//	void foo() {
-	//		Waldo<int> waldo;
-	//		waldo.find();
-	//	}
 	public void testMethodOfClassTemplate_509734() throws Exception {
 		CSearchQuery query = makeSearchQuery(fHeaderFile, selectSection("find", "void find()", fHeaderContents));
 		assertOccurrences(query, 1);

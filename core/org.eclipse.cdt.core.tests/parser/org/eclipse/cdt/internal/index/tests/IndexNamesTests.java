@@ -103,13 +103,16 @@ public class IndexNamesTests extends BaseTestCase {
 		TestSourceReader.waitUntilFileIsIndexed(fIndex, file, time);
 	}
 
-	// void func();
-	// int var;
-	//
-	// void main() {
-	//    func();
-	//    var=1;
-	// };
+	private static final String testNestingWithFunction_data = """
+			 void func();
+			 int var;
+
+			 void main() {
+			    func();
+			    var=1;
+			 };
+			""";
+
 	public void testNestingWithFunction() throws Exception {
 		waitForIndexer();
 		String content = getComment();
@@ -153,21 +156,24 @@ public class IndexNamesTests extends BaseTestCase {
 		assertEquals(length, array.length);
 	}
 
-	// class C {
-	// public:
-	//    void func();
-	//    int var;
-	// };
-	//
-	// void main() {
-	//    C c;
-	//    c.func();
-	//    c.var=1;
-	// };
-	// void C::func() {
-	//    func();
-	//    var=1;
-	// };
+	private static final String testNestingWithMethod_data = """
+			 class C {
+			 public:
+			    void func();
+			    int var;
+			 };
+
+			 void main() {
+			    C c;
+			    c.func();
+			    c.var=1;
+			 };
+			 void C::func() {
+			    func();
+			    var=1;
+			 };
+			""";
+
 	public void testNestingWithMethod() throws Exception {
 		waitForIndexer();
 		String content = getComment();
@@ -237,32 +243,35 @@ public class IndexNamesTests extends BaseTestCase {
 		}
 	}
 
-	//	class X {
-	//		public:
-	//			virtual void vm() {
-	//			}
-	//		};
-	//
-	//	class Y : public X {
-	//	public:
-	//		virtual void vm() {
-	//		}
-	//		void test();
-	//	};
-	//	void Y::test() {
-	//		X* x= this;
-	//		X& xr= *this;
-	//		X xc= *this;
-	//
-	//		vm();		// polymorphic
-	//		X::vm(); 	// call to X::vm()
-	//		x->vm(); 	// polymorphic
-	//		x->X::vm(); // call to X::vm()
-	//		xr.vm(); 	// polymorphic
-	//		xr.X::vm(); // call to X::vm()
-	//		xc.vm();    // call to X::vm()
-	//		xc.X::vm(); // call to X::vm()
-	//	}
+	private static final String testCouldBePolymorphicMethodCall_Bug156691_data = """
+				class X {
+					public:
+						virtual void vm() {
+						}
+					};
+
+				class Y : public X {
+				public:
+					virtual void vm() {
+					}
+					void test();
+				};
+				void Y::test() {
+					X* x= this;
+					X& xr= *this;
+					X xc= *this;
+
+					vm();		// polymorphic
+					X::vm(); 	// call to X::vm()
+					x->vm(); 	// polymorphic
+					x->X::vm(); // call to X::vm()
+					xr.vm(); 	// polymorphic
+					xr.X::vm(); // call to X::vm()
+					xc.vm();    // call to X::vm()
+					xc.X::vm(); // call to X::vm()
+				}
+			""";
+
 	public void testCouldBePolymorphicMethodCall_Bug156691() throws Exception {
 		waitForIndexer();
 		String content = getComment();
@@ -292,16 +301,19 @@ public class IndexNamesTests extends BaseTestCase {
 		}
 	}
 
-	//	class A {
-	//	    virtual void foo(){}
-	//	    template<typename C> void SetCallback(C callback){}
-	//	    void InitCallback() {
-	//	        SetCallback(&A::foo); // Can be A::foo or B::foo
-	//	    }
-	//	};
-	//	class B: public A {
-	//	    virtual void foo(){}
-	//	};
+	private static final String testAddressOfPolymorphicMethod_Bug363731_data = """
+				class A {
+				    virtual void foo(){}
+				    template<typename C> void SetCallback(C callback){}
+				    void InitCallback() {
+				        SetCallback(&A::foo); // Can be A::foo or B::foo
+				    }
+				};
+				class B: public A {
+				    virtual void foo(){}
+				};
+			""";
+
 	public void testAddressOfPolymorphicMethod_Bug363731() throws Exception {
 		waitForIndexer();
 		String content = getComment();
@@ -328,33 +340,36 @@ public class IndexNamesTests extends BaseTestCase {
 		}
 	}
 
-	//	int _i, ri, wi, rwi;
-	//  int* rp; int* wp; int* rwp;
-	//  const int* cip= &ri;
-	//  int* bla= &rwi;
-	//  void fi(int);
-	//  void fp(int*);
-	//  void fcp(const int*);
-	//  void fpp(int**);
-	//  void fcpp(int const**);
-	//  void fpcp(int *const*);
-	//  void fcpcp(int const *const*);
-	//
-	//	void test() {
-	//      _i;
-	//		wi= ri, _i, _i;
-	//      rwi %= ri;
-	//      ri ? _i : _i;
-	//      (ri ? wi : wi)= ri;
-	//      if (ri) _i;
-	//      for(wi=1; ri>ri; rwi++) _i;
-	//		do {_i;} while (ri);
-	//      while(ri) {_i;};
-	//      switch(ri) {case ri: _i;};
-	//      fi(ri); fp(&rwi); fcp(&ri);
-	//      fi(*rp); fp(rp); fcp(rp); fpp(&rwp); fcpp(&rwp); fpcp(&rp); fcpcp(&rp);
-	//      return ri;
-	//	}
+	private static final String testReadWriteFlagsC_data = """
+				int _i, ri, wi, rwi;
+			  int* rp; int* wp; int* rwp;
+			  const int* cip= &ri;
+			  int* bla= &rwi;
+			  void fi(int);
+			  void fp(int*);
+			  void fcp(const int*);
+			  void fpp(int**);
+			  void fcpp(int const**);
+			  void fpcp(int *const*);
+			  void fcpcp(int const *const*);
+
+				void test() {
+			      _i;
+					wi= ri, _i, _i;
+			      rwi %= ri;
+			      ri ? _i : _i;
+			      (ri ? wi : wi)= ri;
+			      if (ri) _i;
+			      for(wi=1; ri>ri; rwi++) _i;
+					do {_i;} while (ri);
+			      while(ri) {_i;};
+			      switch(ri) {case ri: _i;};
+			      fi(ri); fp(&rwi); fcp(&ri);
+			      fi(*rp); fp(rp); fcp(rp); fpp(&rwp); fcpp(&rwp); fpcp(&rp); fcpcp(&rp);
+			      return ri;
+				}
+			""";
+
 	public void testReadWriteFlagsC() throws Exception {
 		waitForIndexer();
 		String content = getComment();
@@ -390,42 +405,45 @@ public class IndexNamesTests extends BaseTestCase {
 		}
 	}
 
-	//	int _i, ri, wi, rwi;
-	//	int* rp; int* wp; int* rwp;
-	//	int* const rpc= 0;
-	//	const int * const rcpc= 0;
-	//	const int* rwcp= &ri;
-	//	void fi(int);
-	//	void fp(int*);
-	//	void fr(int&);
-	//	void fcp(const int*);
-	//	void fcr(const int&);
-	//	void fpp(int**);
-	//	void fpr(int*&);
-	//	void fcpp(int const**);
-	//	void fcpr(int const*&);
-	//	void fpcp(int *const*);
-	//	void fpcr(int *const&);
-	//	void fcpcp(int const *const*);
-	//	void fcpcr(int const *const&);
-	//	int test() {
-	//		_i;
-	//		wi= ri, _i, _i; // expr-list
-	//		rwi %= ri;     // assignment
-	//		ri ? _i : _i;   // conditional
-	//		(ri ? wi : wi)= ri; // conditional
-	//		if (ri) _i;
-	//		for(wi=1; ri>ri; rwi++) _i;
-	//		do {_i;} while (ri);
-	//		while(ri) {_i;};
-	//		switch(ri) {case ri: _i;};
-	//		fi(ri); fp(&rwi); fcp(&ri);
-	//		fi(*rp); fp(rp); fcp(rp); fpp(&rwp); fcpp(&rwcp); fpcp(&rpc); fcpcp(&rcpc);
-	//		fr(rwi); fcr(ri);
-	//		fpcr(&rwi); fcpcr(&ri);
-	//		fpr(rwp); fcpr(rwcp); fpcr(rp); fcpcr(rp);
-	//		return ri;
-	//	}
+	private static final String testReadWriteFlagsCpp_data = """
+				int _i, ri, wi, rwi;
+				int* rp; int* wp; int* rwp;
+				int* const rpc= 0;
+				const int * const rcpc= 0;
+				const int* rwcp= &ri;
+				void fi(int);
+				void fp(int*);
+				void fr(int&);
+				void fcp(const int*);
+				void fcr(const int&);
+				void fpp(int**);
+				void fpr(int*&);
+				void fcpp(int const**);
+				void fcpr(int const*&);
+				void fpcp(int *const*);
+				void fpcr(int *const&);
+				void fcpcp(int const *const*);
+				void fcpcr(int const *const&);
+				int test() {
+					_i;
+					wi= ri, _i, _i; // expr-list
+					rwi %= ri;     // assignment
+					ri ? _i : _i;   // conditional
+					(ri ? wi : wi)= ri; // conditional
+					if (ri) _i;
+					for(wi=1; ri>ri; rwi++) _i;
+					do {_i;} while (ri);
+					while(ri) {_i;};
+					switch(ri) {case ri: _i;};
+					fi(ri); fp(&rwi); fcp(&ri);
+					fi(*rp); fp(rp); fcp(rp); fpp(&rwp); fcpp(&rwcp); fpcp(&rpc); fcpcp(&rcpc);
+					fr(rwi); fcr(ri);
+					fpcr(&rwi); fcpcr(&ri);
+					fpr(rwp); fcpr(rwcp); fpcr(rp); fcpcr(rp);
+					return ri;
+				}
+			""";
+
 	public void testReadWriteFlagsCpp() throws Exception {
 		waitForIndexer();
 		String content = getComment();
@@ -435,13 +453,16 @@ public class IndexNamesTests extends BaseTestCase {
 		checkReadWriteFlags(file, ILinkage.CPP_LINKAGE_ID, 48);
 	}
 
-	//	int _i, ri, wi, rwi;
-	//	void f(int&, int);
-	//	void g(int, int&);
-	//	void test() {
-	//		f(rwi, ri);
-	//		g(ri, rwi);
-	//	}
+	private static final String testRWInSecondArg_data = """
+				int _i, ri, wi, rwi;
+				void f(int&, int);
+				void g(int, int&);
+				void test() {
+					f(rwi, ri);
+					g(ri, rwi);
+				}
+			""";
+
 	public void testRWInSecondArg() throws Exception {
 		waitForIndexer();
 		String content = getComment();
@@ -451,14 +472,17 @@ public class IndexNamesTests extends BaseTestCase {
 		checkReadWriteFlags(file, ILinkage.CPP_LINKAGE_ID, 4);
 	}
 
-	//	struct A {
-	//		A(int p) {}
-	//	};
-	//  int r;
-	//  A a(r); 	// Should be read-access
-	//	void test() {
-	//		A b(r); // Should be read-access
-	//	}
+	private static final String testRWInConstructorCall_328528_data = """
+				struct A {
+					A(int p) {}
+				};
+			  int r;
+			  A a(r); 	// Should be read-access
+				void test() {
+					A b(r); // Should be read-access
+				}
+			""";
+
 	public void testRWInConstructorCall_328528() throws Exception {
 		waitForIndexer();
 		String content = getComment();
@@ -468,14 +492,17 @@ public class IndexNamesTests extends BaseTestCase {
 		checkReadWriteFlags(file, ILinkage.CPP_LINKAGE_ID, 2);
 	}
 
-	//	struct A {
-	//		A(int p) {}
-	//	};
-	//  int r;
-	//  int a[2] = {0, r}; 	// Should be read-access
-	//	void test() {
-	//      int b[2] = {0, r}; 	// Should be read-access
-	//	}
+	private static final String testRWInArrayInitializer_328528_data = """
+				struct A {
+					A(int p) {}
+				};
+			  int r;
+			  int a[2] = {0, r}; 	// Should be read-access
+				void test() {
+			      int b[2] = {0, r}; 	// Should be read-access
+				}
+			""";
+
 	public void testRWInArrayInitializer_328528() throws Exception {
 		waitForIndexer();
 		String content = getComment();

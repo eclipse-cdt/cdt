@@ -34,16 +34,19 @@ public class QuickFixAddCaseTest extends QuickFixTestCase {
 		enableProblems(SwitchCaseChecker.MISS_CASE_ID);
 	}
 
-	//enum FRUIT {
-	// APPLE, PEAR, BANANA
-	//};
-	//void func() {
-	//	FRUIT f = APPLE;
-	//	switch(f) {
-	//	case APPLE:
-	//		break;
-	//	}
-	//}
+	private static final String testAddCase_data = """
+			enum FRUIT {
+			 APPLE, PEAR, BANANA
+			};
+			void func() {
+				FRUIT f = APPLE;
+				switch(f) {
+				case APPLE:
+					break;
+				}
+			}
+			""";
+
 	public void testAddCase() throws Exception {
 		loadcode(getAboveComment());
 		String result = runQuickFixOneFile();
@@ -51,16 +54,19 @@ public class QuickFixAddCaseTest extends QuickFixTestCase {
 		assertContainedIn("BANANA:", result); //$NON-NLS-1$
 	}
 
-	//enum FRUIT {
-	// APPLE, PEAR, BANANA
-	//};
-	//void func() {
-	//FRUIT f = APPLE;
-	//switch (f)
-	//{
-	//
-	//}
-	//}
+	private static final String testAddCase2_data = """
+			enum FRUIT {
+			 APPLE, PEAR, BANANA
+			};
+			void func() {
+			FRUIT f = APPLE;
+			switch (f)
+			{
+
+			}
+			}
+			""";
+
 	public void testAddCase2() throws Exception {
 		loadcode(getAboveComment());
 		String result = runQuickFixOneFile();
@@ -69,14 +75,17 @@ public class QuickFixAddCaseTest extends QuickFixTestCase {
 		assertContainedIn("APPLE:", result); //$NON-NLS-1$
 	}
 
-	//enum FRUIT {
-	// APPLE, PEAR, BANANA
-	//};
-	//void func() {
-	//FRUIT f = APPLE;
-	//switch (f)
-	//	;
-	//}
+	private static final String testAddCase3_data = """
+			enum FRUIT {
+			 APPLE, PEAR, BANANA
+			};
+			void func() {
+			FRUIT f = APPLE;
+			switch (f)
+				;
+			}
+			""";
+
 	public void testAddCase3() throws Exception {
 		loadcode(getAboveComment());
 		String result = runQuickFixOneFile();
@@ -85,15 +94,18 @@ public class QuickFixAddCaseTest extends QuickFixTestCase {
 		assertContainedIn("APPLE:", result); //$NON-NLS-1$
 	}
 
-	//enum FRUIT {
-	// APPLE, PEAR, BANANA
-	//};
-	//void func() {
-	//FRUIT f = APPLE;
-	//switch (f)
-	//	case APPLE:
-	//		break;
-	//}
+	private static final String testAddCase4_data = """
+			enum FRUIT {
+			 APPLE, PEAR, BANANA
+			};
+			void func() {
+			FRUIT f = APPLE;
+			switch (f)
+				case APPLE:
+					break;
+			}
+			""";
+
 	public void testAddCase4() throws Exception {
 		loadcode(getAboveComment());
 		String result = runQuickFixOneFile();

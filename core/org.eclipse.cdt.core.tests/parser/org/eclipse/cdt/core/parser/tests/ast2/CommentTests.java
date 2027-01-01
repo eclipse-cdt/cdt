@@ -202,11 +202,14 @@ public class CommentTests extends AST2TestBase {
 		return buffer.toString();
 	}
 
-	// #ifdef xxx
-	// // comment1
-	// #else
-	// // comment2
-	// #endif
+	private static final String testCommentsInInactiveCode_bug183930_data = """
+			 #ifdef xxx
+			 // comment1
+			 #else
+			 // comment2
+			 #endif
+			""";
+
 	@Test
 	public void testCommentsInInactiveCode_bug183930() throws Exception {
 		CharSequence code = getContents(1)[0];
@@ -218,7 +221,10 @@ public class CommentTests extends AST2TestBase {
 		assertEquals("// comment2", new String(comments[1].getComment()));
 	}
 
-	// //comment
+	private static final String testCommentLocation_bug186337_data = """
+			 //comment
+			""";
+
 	@Test
 	public void testCommentLocation_bug186337() throws Exception {
 		CharSequence code = getContents(1)[0];
@@ -237,12 +243,15 @@ public class CommentTests extends AST2TestBase {
 		assertNotNull(comments[0].getNodeLocations());
 	}
 
-	// // TODO: shows up in task list
-	// #include "somefile.h"  // TODO: ignored
-	//
-	// #ifdef WHATEVA // TODO: ignored
-	// #endif // TODO: ignored
-	// // TODO: shows up in task list
+	private static final String testCommentInDirectives_bug192546_data = """
+			 // TODO: shows up in task list
+			 #include "somefile.h"  // TODO: ignored
+
+			 #ifdef WHATEVA // TODO: ignored
+			 #endif // TODO: ignored
+			 // TODO: shows up in task list
+			""";
+
 	@Test
 	public void testCommentInDirectives_bug192546() throws Exception {
 		CharSequence code = getContents(1)[0];
